@@ -1,0 +1,8 @@
+vocabulary.json : {str: int}
+    dictionary where a key is a unique lemmatized word and a 
+    value a word_id for that word. It's a str -> int mapper
+
+document_frequency : {int: int}
+    dictionary where a key is a word_id and a value the number
+    of documents with that word. Data contained here can be used
+    for Tf-Idf transformation later.
