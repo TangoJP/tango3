@@ -29,9 +29,9 @@ class DocumentAnalyzer:
         doc = self.nlp(text)
 
         for token in doc:
-            tk_id = mapper_vocab.get(token.txt)
+            tk_id = mapper_vocab.get(token.lemma_)
             if tk_id is None:
-                mapper_vocab[token.text] = len(mapper_vocab)
+                mapper_vocab[token.lemma_] = len(mapper_vocab)
 
             if self.vocabulary_and_counts.get(tk_id):
                 self.vocabulary_and_counts[tk_id] += 1
