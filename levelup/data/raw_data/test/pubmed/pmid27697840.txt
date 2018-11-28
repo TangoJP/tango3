@@ -1,0 +1,10 @@
+Properly condensed chromosomes are necessary for accurate segregation of the
+sisters after DNA replication. The Escherichia coli condesin is MukB, a
+structural maintenance of chromosomes (SMC)-like protein, which forms a complex
+with MukE and the kleisin MukF. MukB is known to be able to mediate knotting of a
+DNA ring, an intramolecular reaction. In our investigations of how MukB condenses
+DNA we discovered that it can also mediate catenation of two DNA rings, an
+intermolecular reaction. This activity of MukB requires DNA binding by the head
+domains of the protein but does not require either ATP or its partner proteins
+MukE or MukF. The ability of MukB to mediate DNA catenation underscores its
+potential for bringing distal regions of a chromosome together.
