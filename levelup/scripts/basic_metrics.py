@@ -19,7 +19,7 @@ class SentenceMetrics:
         self._sentence_id = sent_id
         self.pos_structures = []        # Use of part-of-speech structures
         self.relative_pronouns = []     # Use of relative pronouns
-        self.tense_structures = []      # Use of certain tenses
+        self.tense = []                 # Tense of the sentence
         self.difficulty = 0             # Assigned measure of difficult
 
 
