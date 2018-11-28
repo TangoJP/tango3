@@ -1,0 +1,17 @@
+Intrinsically disordered proteins (IDPs) play important roles in many biological 
+systems. Given the vast conformational space that IDPs can explore, the
+thermodynamics of the interactions with their partners is closely linked to their
+biological functions. Intrinsically disordered regions of Phe-Gly nucleoporins
+(FG Nups) that contain multiple phenylalanine-glycine repeats are of particular
+interest, as their interactions with transport factors (TFs) underlie the
+paradoxically rapid yet also highly selective transport of macromolecules
+mediated by the nuclear pore complex. Here, we used NMR and isothermal titration 
+calorimetry to thermodynamically characterize these multivalent interactions.
+These analyses revealed that a combination of low per-FG motif affinity and the
+enthalpy-entropy balance prevents high-avidity interaction between FG Nups and
+TFs, whereas the large number of FG motifs promotes frequent FG-TF contacts,
+resulting in enhanced selectivity. Our thermodynamic model underlines the
+importance of functional disorder of FG Nups. It helps explain the rapid and
+selective translocation of TFs through the nuclear pore complex and further
+expands our understanding of the mechanisms of "fuzzy" interactions involving
+IDPs.
