@@ -14,13 +14,20 @@ class WordMetrics:
 
 
 class SentenceMetrics:
-    def __init__(self, _doc_id, sent_id):
-        self._doc_id = _doc_id
+    def __init__(self, doc_id, sent_id, in_doc_sentence_index, sentence):
+        """
+        sentence : Spacy "sentence" from doc iterator
+        """
         self._sentence_id = sent_id
-        self.pos_structures = []        # Use of part-of-speech structures
-        self.relative_pronouns = []     # Use of relative pronouns
-        self.tense = []                 # Tense of the sentence
-        self.difficulty = 0             # Assigned measure of difficult
+        self._doc_id = doc_id
+        self._in_doc_sentence_index = in_doc_sentence_index
+        self.raw_text = sentence.text
+        self._word_ids = []
+        self._pos_tags = []
+        self._pos_structure = ""        # Use of part-of-speech structures
+        self._relative_pronouns = []    # Use of relative pronouns
+        self._tense = ""                # Tense of the sentence
+        self._difficualty = 0           # Assigned measure of difficult        
 
 
 class DocumentMetrics:
