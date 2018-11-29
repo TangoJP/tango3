@@ -1,5 +1,5 @@
 import unittest
-from levelup.scripts.vocabulary_mapper import VocabularyMapper
+from levelup.scripts.vocabulary import VocabularyMapper
 
 class TestVocabularyMapper(unittest.TestCase):
 

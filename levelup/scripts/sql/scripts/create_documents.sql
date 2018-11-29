@@ -7,5 +7,5 @@ CREATE TABLE documents (
     published_on TIMESTAMP,
     title TEXT,
     authors TEXT [],
-    categories TEXT []
+    categories TEXT [],
 );
