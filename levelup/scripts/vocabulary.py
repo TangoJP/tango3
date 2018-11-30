@@ -13,6 +13,10 @@ class VocabularyMapper(dict):
         else:
             pass
 
+    def get_word_id(self, lemmatized_word):
+        self.insert_if_new(lemmatized_word)
+        return self[lemmatized_word]
+
     def auto_update(self):
         """
         Automatically save/write into a file/db
@@ -25,10 +29,9 @@ class VocabularyCounter(dict):
         self.store = dict()
         self.update(dict(*args, **kwargs))
     
-    def increment_or_insert(self, token, mapper_vocab):
-        mapper_vocab.insert_if_new(token)
-        _word_id = self.get(token)
-        if _word_id is None:
+    def increment_or_insert(self, lemmatized_word, mapper_vocab):
+        _word_id = mapper_vocab.get_word_id(lemmatized_word)
+        if self.get(_word_id) is None:
             self[_word_id] = 1
         else:
-            self[_word_id] = +1
+            self[_word_id] += 1

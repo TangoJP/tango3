@@ -1,28 +1,28 @@
 import numpy as np
 import pandas as pd
 import spacy
-import time
+import datetime as dt
 
 class WordMetrics:
     def __init__(self, word_id, token):
         self._word_id = word_id
         self._lemmatized_word = token.lemma_
         self._pos_tag = token.tag_
-        self._date_added = time.time()
         self._num_appearance_cumulative = 0  # cumulative frequency of appearance of the word
         self._num_appearance_daily = 0       # trailing daily frequency of the word 
         self._num_appearance_weekly = 0      # trailing weekly frequency of the word
         self._num_appearance_weekly = 0     # trailing montly frequency of the word
         self._num_appearance_yearly = 0      # trailing yearly frequency of the word
         self.difficulty = 0
-
+        self._date_added = dt.datetime.now()
+        
 class SentenceMetrics:
     def __init__(self, doc_id, sent_id, in_doc_sentence_index, sentence):
         """
         sentence : Spacy "sentence" from doc iterator
         """
-        self._sentence_id = sent_id
         self._doc_id = doc_id
+        self._sentence_id = sent_id
         self._in_doc_sentence_index = in_doc_sentence_index
         self.raw_text = sentence.text
         self._word_ids = []
@@ -31,7 +31,7 @@ class SentenceMetrics:
         self._relative_pronouns = []    # Use of relative pronouns
         self._tense = ""                # Tense of the sentence
         self._difficualty = 0           # Assigned measure of difficult        
-
+        self._date_added = dt.datetime.now()
 
 class DocumentMetrics:
     def __init__(self, doc_id):

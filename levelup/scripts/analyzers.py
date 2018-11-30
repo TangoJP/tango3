@@ -4,22 +4,32 @@ import spacy
 import json
 from levelup.scripts.basic_metrics import (
     WordMetrics, SentenceMetrics, DocumentMetrics)
+from levelup.scripts.vocabulary import (
+    VocabularyCounter, VocabularyMapper
+)
 
 PATH_DATA_ROOT = 'levelup/data/'
 PATH_DB_DOCUMENTS = 'levelup/data/db_documents.csv'
 PATH_DB_SENTENCES = 'levelup/data/db_sentences.csv'
 PATH_DB_WORDS = 'levelup/data/db_words.csv'
-PATH_VOCAB = 'levelup/data/vocabulary.json'
+PATH_MAPPER_VOCAB = 'levelup/data/mapper_vocabulary.json'
+PATH_VOCAB_COUNTS = 'levelup/data/vocabulary_counts.json'
 PATH_DOCUMENT_FREQ = 'levelup/data/document_frequency.json'
 
 # Load databases
-db_documents = pd.read_csv(PATH_DB_DOCUMENTS)
-db_sents = pd.read_csv(PATH_DB_SENTENCES)
-db_words = pd.read_csv(PATH_DB_WORDS)
+# db_documents = pd.read_csv(PATH_DB_DOCUMENTS)
+# db_sents = pd.read_csv(PATH_DB_SENTENCES)
+# db_words = pd.read_csv(PATH_DB_WORDS)
 
 # Load vocabulary mapper
-with open(PATH_VOCAB, 'rb') as infile:
+with open(PATH_MAPPER_VOCAB, 'rb') as infile:
     mapper_vocab = json.load(infile)
+    mapper_vocab = VocabularyMapper(mapper_vocab)
+
+# Load vocabulary mapper
+with open(PATH_VOCAB_COUNTS, 'rb') as infile:
+    vocab_counts = json.load(infile)
+    vocab_counts = VocabularyCounter(vocab_counts)
 
 # Load Document Frequency master file
 with open(PATH_DOCUMENT_FREQ, 'rb') as infile:
@@ -28,37 +38,38 @@ with open(PATH_DOCUMENT_FREQ, 'rb') as infile:
 
 class WordAnalyzer:
     def __init__(self,
-                word_id,
-                token,
-                mapper_vocab,
-                db_words):
-        self._metrics = WordMetrics(word_id, token)
+                 token,
+                 mapper_vocab,
+                 vocab_counts,
+                 db_words):
         self.mapper_vocab = mapper_vocab
+        self.is_new = False if self.mapper_vocab.get(token.lemma_) else True
+        self._word_id = self.mapper_vocab.get_word_id(token.lemma_)
+        self._word_metrics = WordMetrics(self._word_id, token)
         self._db_words = db_words
-    
-    def analyze(self):
-        # Update the master vocabulary
-        self.mapper_vocab.insert_if_new(self._metrics._lemmatized_word)
 
     def _write2csv(self, path=PATH_DB_WORDS):
         dict_attrs = {
-            "word_id": self._metrics._word_id,
-            "lemmatized_word": self._metrics._lemmatized_word._doc_id,
-            "pos_tag": self._metrics._pos_tag,
-            "date_added": self._metrics._date_added,
+            "word_id": self._word_metrics._word_id,
+            "lemmatized_word": self._word_metrics._lemmatized_word._doc_id,
+            "pos_tag": self._word_metrics._pos_tag,
+            "date_added": self._word_metrics._date_added,
             "num_appearance_cumulative": self._metrics._num_appearance_cumulative,
-            "num_appearance_daily": self._metrics._num_appearance_daily,
-            "num_appearance_weekly": self._metrics._num_appearance_weekly,
-            "num_appearance_weekly": self._metrics._num_appearance_weekly,
-            "num_appearance_yearly": self._metrics._num_appearance_yearly,
-            "difficulty": self._metrics._difficualty
+            "num_appearance_daily": self._word_metrics._num_appearance_daily,
+            "num_appearance_weekly": self._word_metrics._num_appearance_weekly,
+            "num_appearance_weekly": self._word_metrics._num_appearance_weekly,
+            "num_appearance_yearly": self._word_metrics._num_appearance_yearly,
+            "difficulty": self._word_metrics.difficulty
         }
         df = pd.DataFrame(dict_attrs)
         self._db_words = self._db_words.append(df, axis=0)
         self._db_words.to_csv(path, index=False)
 
-    def write(self):
-        self._write2csv()
+    def write(self, overwrite=False):
+        if self.is_new or overwrite == True:
+            self._write2csv()
+        else:
+            pass
 
     
 class SentenceAnalyser:
@@ -68,46 +79,64 @@ class SentenceAnalyser:
                  sent_id, 
                  in_doc_sentence_index,
                  sentence,
-                 vocab_mapper):
+                 mapper_vocab,
+                 vocab_counts, 
+                 db_words,
+                 db_sentences):
         """
         sentence : Spacy "sentence" from doc iterator
         """
         # Attribute initialization and/or declarations
         self.sentence = sentence
-        self.vocab_mapper = vocab_mapper
-        self.metrics = SentenceMetrics(
+        self.mapper_vocab = mapper_vocab
+        self.vocab_counts = vocab_counts
+        self._sent_metrics = SentenceMetrics(
             doc_id, sent_id, in_doc_sentence_index, self.sentence
         )
+        self._db_words = db_words
+        self._db_sentences = db_sentences
 
-    def _deconstruct(self):
+    def _check_words(self):
+        """
+        Tokenize the sentence, update the vocabulary as needed, and update the 
+        words database.
+        """
         for token in self.sentence:
-            # Analyze the token and write it out to a db (*plcholder code)
-            word_analyzer = WordAnalyzer()
-            word_analyzer.analyze(token)
-            word_analyzer.write()
-
-            self.vocab_mapper.insert_if_new(token.lemma_)
-            self.metrics._word_ids.append(self.vocab_mapper[token.lemma_])
-            self.metrics._pos_tags.append(token.tag_)
+            word_analyzer = WordAnalyzer(token, self.mapper_vocab, self.vocab_counts, self._db_words)
+            self._sent_metrics._word_ids.append(word_analyzer._word_id)
+            self._sent_metrics._pos_tags.append(word_analyzer._word_metrics._pos_tag)
+            word_analyzer.write()       # placeholder
 
     def _check_pos_structure(self):
         pass
+
+    def _find_relative_nouns(self):
+        pass
+
+    def _find_tense(self):
+        pass
     
-    def write2DataFrame(self, db_DF):
+    def analyze(self):
+        self._check_words()
+        self._check_pos_structure()
+        self._find_relative_nouns()
+        self._find_tense()
+
+    def write2DF(self, db_DF):
         """
         db : Database in DataFrame format (for now)
         """
         dict_attrs = {
-            "sentence_id": self.metrics._sentence_id,
-            "document_id": self.metrics._doc_id,
-            "in_doc_sentence_index": self.metrics._in_doc_sentence_index,
-            "raw_text": self.metrics.raw_text,
-            "word_ids": self.metrics._word_ids,
-            "pos_tags": self.metrics._pos_tags,
-            "pos_structure": self.metrics._pos_structure,
-            "relative_pronouns": self.metrics._relative_pronouns,
-            "tense": self.metrics._tense,
-            "difficulty": self.metrics._difficualty
+            "sentence_id": self._sent_metrics._sentence_id,
+            "document_id": self._sent_metrics._doc_id,
+            "in_doc_sentence_index": self._sent_metrics._in_doc_sentence_index,
+            "raw_text": self._sent_metrics.raw_text,
+            "word_ids": self._sent_metrics._word_ids,
+            "pos_tags": self._sent_metrics._pos_tags,
+            "pos_structure": self._sent_metrics._pos_structure,
+            "relative_pronouns": self._sent_metrics._relative_pronouns,
+            "tense": self._sent_metrics._tense,
+            "difficulty": self._sent_metrics._difficualty
         }
         df = pd.DataFrame(dict_attrs)
         db_DF = db_DF.append(df, axis=0)

@@ -1,5 +1,5 @@
 import unittest
-from levelup.scripts.vocabulary import VocabularyMapper
+from levelup.scripts.vocabulary import VocabularyMapper, VocabularyCounter
 
 class TestVocabularyMapper(unittest.TestCase):
 
@@ -37,6 +37,28 @@ class TestVocabularyMapper(unittest.TestCase):
         self.assertDictEqual(self.vocab_mapper, 
             {"apple": 0, "orange": 1, "banana": 2, "kiwi": 3, "cider": 4})
         print(self.vocab_mapper)
+
+
+class TestVocabularyCounter(unittest.TestCase):
+
+    def setUp(self):
+        self.tokens = [
+            "apple", "orange", "banana", "orange", "banana", "banana",
+            "kiwi", "kiwi"
+        ]
+        self.mapper_vocab = VocabularyMapper({})
+        self.vocab_counts = VocabularyCounter({})
+    
+
+    def test_increment_or_insert(self):
+        for tk in self.tokens:
+            self.vocab_counts.increment_or_insert(tk, self.mapper_vocab)
+
+        print("="*10, "Test VocabularyCounter", "="*10)
+        print(self.vocab_counts)
+        print(self.mapper_vocab)
+        print('\n')
+
 
 if __name__ == "__main__":
     unittest.main()
