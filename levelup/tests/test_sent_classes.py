@@ -35,6 +35,7 @@ class TestSentenceMetrics(unittest.TestCase):
         doc = npl(self.raw_text)
         self.tokens = [tk for tk in doc]
         self.mapper_vocab = VocabularyMapper({})
+        self.vocab_counts = VocabularyCounter({})
         self.db_words = {}
         self.db_sentences = {}
 
@@ -42,7 +43,7 @@ class TestSentenceMetrics(unittest.TestCase):
         for i, sent in enumerate(doc.sents):
             dict_ = {
                 "doc_id": 1,
-                "sent_id": i,
+                "sent_id": i + 10,
                 "in_doc_sentence_index": i,
                 "sentence": sent,
             }
@@ -55,12 +56,23 @@ class TestSentenceMetrics(unittest.TestCase):
 
         analyzer1 = SentenceAnalyser(
             s1['doc_id'], s1['sent_id'], s1['in_doc_sentence_index'], s1['sentence'], 
-            self.mapper_vocab, self.db_words, self.db_sentences)
+            self.mapper_vocab, self.vocab_counts, self.db_words)
         analyzer2 = SentenceAnalyser(
-            s2['doc_id'], s1['sent_id'], s2['in_doc_sentence_index'], s2['sentence'], 
-            self.mapper_vocab, self.db_words, self.db_sentences)
+            s2['doc_id'], s2['sent_id'], s2['in_doc_sentence_index'], s2['sentence'], 
+            self.mapper_vocab, self.vocab_counts, self.db_words)
         analyzer3 = SentenceAnalyser(
             s3['doc_id'], s3['sent_id'], s3['in_doc_sentence_index'], s3['sentence'], 
-            self.mapper_vocab, self.db_words, self.db_sentences)
-        
-        
+            self.mapper_vocab, self.vocab_counts, self.db_words)
+
+        analyzer1._check_words()
+        analyzer2._check_words()
+        analyzer3._check_words()
+
+        df = analyzer1.to_frame()
+        df = df.append(analyzer2.to_frame())
+        df = df.append(analyzer3.to_frame())
+        print(df[['document_id', 'sentence_id', 'word_ids']])
+
+
+if __name__ == "__main__":
+    unittest.main()

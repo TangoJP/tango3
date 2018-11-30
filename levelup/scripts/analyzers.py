@@ -62,7 +62,7 @@ class WordAnalyzer:
         return dict_attrs
 
     def to_frame(self):
-        df = pd.DataFrame(self.to_dict())
+        df = pd.DataFrame([self.to_dict()])
         return df
 
     def write2csv(self, db_words, path=PATH_DB_WORDS):
@@ -73,14 +73,11 @@ class WordAnalyzer:
         else:
             raise TypeError("db_words must be a path (str) or DataFrame")
 
-        db = db.append(self.to_frame(), axis=0)
+        db = db.append(self.to_frame())
         db.to_csv(path, index=False)
 
-    def write(self, db_words, overwrite=False, path=PATH_DB_WORDS):
-        if self.is_new or overwrite == True:
-            self.write2csv(db_words)
-        else:
-            pass
+    def write(self, db_words, overwrite=False):
+        pass
 
     
 class SentenceAnalyser:
@@ -92,8 +89,7 @@ class SentenceAnalyser:
                  sentence,
                  mapper_vocab,
                  vocab_counts, 
-                 db_words,
-                 db_sentences):
+                 db_words):
         """
         sentence : Spacy "sentence" from doc iterator
         """
@@ -102,10 +98,8 @@ class SentenceAnalyser:
         self.mapper_vocab = mapper_vocab
         self.vocab_counts = vocab_counts
         self._sent_metrics = SentenceMetrics(
-            doc_id, sent_id, in_doc_sentence_index, self.sentence
-        )
+            doc_id, sent_id, in_doc_sentence_index, self.sentence)
         self._db_words = db_words
-        self._db_sentences = db_sentences
 
     def _check_words(self):
         """
@@ -152,10 +146,23 @@ class SentenceAnalyser:
         """
         db : Database in DataFrame format (for now)
         """
-        df = pd.DataFrame(self.to_dict)
+        df = pd.DataFrame([self.to_dict()])
 
         return df
     
+    def write2csv(self, db_sentences, path=PATH_DB_SENTENCES):
+        if type(db_sentences) == str:
+            db = pd.read_csv(db_sentences)
+        elif isinstance(db_sentences, pd.DataFrame):
+            db = db_sentences
+        else:
+            raise TypeError("db_words must be a path (str) or DataFrame")
+
+        db = db.append(self.to_frame())
+        db.to_csv(path, index=False)
+
+    def write(self, db_sentences):
+        pass
 
 
 class DocumentAnalyzer:
