@@ -8,53 +8,29 @@ from levelup.scripts.vocabulary import (
     VocabularyCounter, VocabularyMapper
 )
 
-PATH_DATA_ROOT = 'levelup/data/'
-PATH_DB_DOCUMENTS = 'levelup/data/db_documents.csv'
-PATH_DB_SENTENCES = 'levelup/data/db_sentences.csv'
-PATH_DB_WORDS = 'levelup/data/db_words.csv'
-PATH_MAPPER_VOCAB = 'levelup/data/mapper_vocabulary.json'
-PATH_VOCAB_COUNTS = 'levelup/data/vocabulary_counts.json'
-PATH_DOCUMENT_FREQ = 'levelup/data/document_frequency.json'
-
-# Load databases
-# db_documents = pd.read_csv(PATH_DB_DOCUMENTS)
-# db_sents = pd.read_csv(PATH_DB_SENTENCES)
-# db_words = pd.read_csv(PATH_DB_WORDS)
-
-# Load vocabulary mapper
-with open(PATH_MAPPER_VOCAB, 'rb') as infile:
-    mapper_vocab = json.load(infile)
-    mapper_vocab = VocabularyMapper(mapper_vocab)
-
-# Load vocabulary mapper
-with open(PATH_VOCAB_COUNTS, 'rb') as infile:
-    vocab_counts = json.load(infile)
-    vocab_counts = VocabularyCounter(vocab_counts)
-
-# Load Document Frequency master file
-with open(PATH_DOCUMENT_FREQ, 'rb') as infile:
-    master_doc_freq = json.load(infile)
-
 
 class WordAnalyzer:
-    def __init__(self,
-                 token,
-                 mapper_vocab,
-                 vocab_counts):
+    def __init__(self, token, mapper_vocab):
+        self.token = token
+        self.lemmatized_token = token.lemma_
         self.mapper_vocab = mapper_vocab
-        self.is_new = False if self.mapper_vocab.get(token.lemma_) else True
-        self._word_id = self.mapper_vocab.get_word_id(token.lemma_)
-        self._word_metrics = WordMetrics(self._word_id, token)
+        self.is_new = False if self.mapper_vocab.get(self.lemmatized_token) else True
+        self._word_id = self.mapper_vocab.get_word_id(self.lemmatized_token)
+        self._word_metrics = WordMetrics(self._word_id, self.token)
+
+    def add_word_count(self, vocab_counts):
+        vocab_counts.increment_or_insert(self.lemmatized_token, self.mapper_vocab)
+        self._word_metrics._num_appearance_cumulative = \
+            vocab_counts[self.mapper_vocab[self.lemmatized_token]]
 
     def to_dict(self):
         dict_attrs = {
             "word_id": self._word_metrics._word_id,
-            "lemmatized_word": self._word_metrics._lemmatized_word._doc_id,
+            "lemmatized_word": self._word_metrics._lemmatized_word,
             "pos_tag": self._word_metrics._pos_tag,
             "date_added": self._word_metrics._date_added,
-            "num_appearance_cumulative": self._metrics._num_appearance_cumulative,
+            "num_appearance_cumulative": self._word_metrics._num_appearance_cumulative,
             "num_appearance_daily": self._word_metrics._num_appearance_daily,
-            "num_appearance_weekly": self._word_metrics._num_appearance_weekly,
             "num_appearance_weekly": self._word_metrics._num_appearance_weekly,
             "num_appearance_yearly": self._word_metrics._num_appearance_yearly,
             "difficulty": self._word_metrics.difficulty
@@ -64,23 +40,26 @@ class WordAnalyzer:
     def to_frame(self):
         df = pd.DataFrame([self.to_dict()])
         return df
+        
+    def write2DF(self, db_words):
+        # if type(db_words) == str:
+        #     db = pd.read_csv(db_words)
+        # elif isinstance(db_words, pd.DataFrame):
+        #     db = db_words
+        # else:
+        #     raise TypeError("db_words must be a path (str) or DataFrame")
+        db_words = db_words.append(self.to_frame())
+        return db_words
 
-    def write2csv(self, db_words, path=PATH_DB_WORDS):
-        if type(db_words) == str:
-            db = pd.read_csv(db_words)
-        elif isinstance(db_words, pd.DataFrame):
-            db = db_words
-        else:
-            raise TypeError("db_words must be a path (str) or DataFrame")
-
-        db = db.append(self.to_frame())
-        db.to_csv(path, index=False)
+    def write2csv(self, db_words, path):
+        self.write2DF(db_words)
+        db_words.to_csv(path, index=False)
 
     def write(self, db_words, overwrite=False):
         pass
 
     
-class SentenceAnalyser:
+class SentenceAnalyzer:
 
     def __init__(self, 
                  doc_id, 
@@ -88,7 +67,7 @@ class SentenceAnalyser:
                  in_doc_sentence_index,
                  sentence,
                  mapper_vocab,
-                 vocab_counts, 
+                 cumu_vocab_counts, 
                  db_words):
         """
         sentence : Spacy "sentence" from doc iterator
@@ -96,7 +75,7 @@ class SentenceAnalyser:
         # Attribute initialization and/or declarations
         self.sentence = sentence
         self.mapper_vocab = mapper_vocab
-        self.vocab_counts = vocab_counts
+        self.cumu_vocab_counts = cumu_vocab_counts
         self._sent_metrics = SentenceMetrics(
             doc_id, sent_id, in_doc_sentence_index, self.sentence)
         self._db_words = db_words
@@ -106,11 +85,12 @@ class SentenceAnalyser:
         Tokenize the sentence, update the vocabulary as needed, and update the 
         words database.
         """
-        for token in self.sentence:
-            word_analyzer = WordAnalyzer(token, self.mapper_vocab, self.vocab_counts)
+        for i, token in enumerate(self.sentence):
+            word_analyzer = WordAnalyzer(token, self.mapper_vocab)
+            word_analyzer.add_word_count(self.cumu_vocab_counts)
             self._sent_metrics._word_ids.append(word_analyzer._word_id)
             self._sent_metrics._pos_tags.append(word_analyzer._word_metrics._pos_tag)
-            word_analyzer.write(self._db_words)       # placeholder
+            self._db_words = word_analyzer.write2DF(self._db_words)       # placeholder
 
     def _check_pos_structure(self):
         pass
@@ -150,7 +130,7 @@ class SentenceAnalyser:
 
         return df
     
-    def write2csv(self, db_sentences, path=PATH_DB_SENTENCES):
+    def write2csv(self, db_sentences, path):
         if type(db_sentences) == str:
             db = pd.read_csv(db_sentences)
         elif isinstance(db_sentences, pd.DataFrame):
@@ -191,3 +171,12 @@ class DocumentAnalyzer:
         #         self.vocabulary_and_counts[tk_id] += 1
         #     else:
         #         self.vocabulary_and_counts[tk_id] = 1
+    
+    def to_dict(self):
+        pass
+    
+    def to_frame(self):
+        pass
+    
+    def to_csv(self):
+        pass
