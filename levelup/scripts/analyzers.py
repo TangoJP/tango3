@@ -40,15 +40,13 @@ class WordAnalyzer:
     def __init__(self,
                  token,
                  mapper_vocab,
-                 vocab_counts,
-                 db_words):
+                 vocab_counts):
         self.mapper_vocab = mapper_vocab
         self.is_new = False if self.mapper_vocab.get(token.lemma_) else True
         self._word_id = self.mapper_vocab.get_word_id(token.lemma_)
         self._word_metrics = WordMetrics(self._word_id, token)
-        self._db_words = db_words
 
-    def _write2csv(self, path=PATH_DB_WORDS):
+    def to_dict(self):
         dict_attrs = {
             "word_id": self._word_metrics._word_id,
             "lemmatized_word": self._word_metrics._lemmatized_word._doc_id,
@@ -61,13 +59,26 @@ class WordAnalyzer:
             "num_appearance_yearly": self._word_metrics._num_appearance_yearly,
             "difficulty": self._word_metrics.difficulty
         }
-        df = pd.DataFrame(dict_attrs)
-        self._db_words = self._db_words.append(df, axis=0)
-        self._db_words.to_csv(path, index=False)
+        return dict_attrs
 
-    def write(self, overwrite=False):
+    def to_frame(self):
+        df = pd.DataFrame(self.to_dict())
+        return df
+
+    def write2csv(self, db_words, path=PATH_DB_WORDS):
+        if type(db_words) == str:
+            db = pd.read_csv(db_words)
+        elif isinstance(db_words, pd.DataFrame):
+            db = db_words
+        else:
+            raise TypeError("db_words must be a path (str) or DataFrame")
+
+        db = db.append(self.to_frame(), axis=0)
+        db.to_csv(path, index=False)
+
+    def write(self, db_words, overwrite=False, path=PATH_DB_WORDS):
         if self.is_new or overwrite == True:
-            self._write2csv()
+            self.write2csv(db_words)
         else:
             pass
 
@@ -102,10 +113,10 @@ class SentenceAnalyser:
         words database.
         """
         for token in self.sentence:
-            word_analyzer = WordAnalyzer(token, self.mapper_vocab, self.vocab_counts, self._db_words)
+            word_analyzer = WordAnalyzer(token, self.mapper_vocab, self.vocab_counts)
             self._sent_metrics._word_ids.append(word_analyzer._word_id)
             self._sent_metrics._pos_tags.append(word_analyzer._word_metrics._pos_tag)
-            word_analyzer.write()       # placeholder
+            word_analyzer.write(self._db_words)       # placeholder
 
     def _check_pos_structure(self):
         pass
@@ -122,10 +133,7 @@ class SentenceAnalyser:
         self._find_relative_nouns()
         self._find_tense()
 
-    def write2DF(self, db_DF):
-        """
-        db : Database in DataFrame format (for now)
-        """
+    def to_dict(self):
         dict_attrs = {
             "sentence_id": self._sent_metrics._sentence_id,
             "document_id": self._sent_metrics._doc_id,
@@ -138,8 +146,16 @@ class SentenceAnalyser:
             "tense": self._sent_metrics._tense,
             "difficulty": self._sent_metrics._difficualty
         }
-        df = pd.DataFrame(dict_attrs)
-        db_DF = db_DF.append(df, axis=0)
+        return dict_attrs
+
+    def to_frame(self):
+        """
+        db : Database in DataFrame format (for now)
+        """
+        df = pd.DataFrame(self.to_dict)
+
+        return df
+    
 
 
 class DocumentAnalyzer:
