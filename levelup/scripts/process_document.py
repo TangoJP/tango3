@@ -7,7 +7,7 @@ from levelup.scripts.basic_metrics import (
 from levelup.scripts.analyzers import WordAnalyzer, SentenceAnalyzer#, DocumentAnalyzer
 from levelup.scripts.vocabulary import (
     VocabularyCounter, VocabularyMapper)
-
+from levelup.scripts.custom_database import CSVDatabase, JSONDatabase
 
 PATH_DATA_ROOT = 'levelup/data/'
 PATH_DB_DOCUMENTS = 'levelup/data/db_documents.csv'
@@ -21,9 +21,9 @@ PATH_DOCUMENT_FREQ = 'levelup/data/document_frequency.json'
 global db_documents
 global db_sents
 global db_words
-db_documents = pd.read_csv(PATH_DB_DOCUMENTS)
-db_sents = pd.read_csv(PATH_DB_SENTENCES)
-db_words = pd.read_csv(PATH_DB_WORDS)
+db_documents = CSVDatabase(PATH_DB_DOCUMENTS)
+db_sents = CSVDatabase(PATH_DB_SENTENCES)
+db_words = CSVDatabase(PATH_DB_WORDS)
 
 # Load vocabulary mapper
 with open(PATH_MAPPER_VOCAB, 'rb') as infile:
@@ -39,8 +39,9 @@ with open(PATH_CUMU_VOCAB_COUNTS, 'rb') as infile:
 with open(PATH_DOCUMENT_FREQ, 'rb') as infile:
     master_doc_freq = json.load(infile)
 
-global document
-document = 'Inactivation of multiple endocrine neoplasia (MEN) type 1 gene (Men1) results in \
+global document1
+global document2
+document1 = 'Inactivation of multiple endocrine neoplasia (MEN) type 1 gene (Men1) results in \
 development of multiple endocrine tumors in Men1(+/-) mice and in humans. \
 Intriguingly, loss of the wild-type retinoblastoma 1 (Rb) gene also leads to \
 MEN-like phenotype in Rb(+/-) mice. To evaluate potential genetic interactions \
@@ -61,46 +62,57 @@ either redundant or detrimental to neoplastic growth. Identification of cell \
 lineage-specific interactions between Men1 and Rb may have important implications \
 for development of rationally designed therapeutic approaches.'
 
-nlp = spacy.load('en')
-doc = nlp(document)
-sentences = [sent for sent in doc.sents]
+document2 = 'Intrinsically disordered proteins (IDPs) play important roles in many biological \
+systems. Given the vast conformational space that IDPs can explore, the \
+thermodynamics of the interactions with their partners is closely linked to their \
+biological functions. Intrinsically disordered regions of Phe-Gly nucleoporins \
+(FG Nups) that contain multiple phenylalanine-glycine repeats are of particular \
+interest, as their interactions with transport factors (TFs) underlie the \
+paradoxically rapid yet also highly selective transport of macromolecules \
+mediated by the nuclear pore complex. Here, we used NMR and isothermal titration \
+calorimetry to thermodynamically characterize these multivalent interactions. \
+These analyses revealed that a combination of low per-FG motif affinity and the \
+enthalpy-entropy balance prevents high-avidity interaction between FG Nups and \
+TFs, whereas the large number of FG motifs promotes frequent FG-TF contacts, \
+resulting in enhanced selectivity. Our thermodynamic model underlines the \
+importance of functional disorder of FG Nups. It helps explain the rapid and \
+selective translocation of TFs through the nuclear pore complex and further \
+expands our understanding of the mechanisms of "fuzzy" interactions involving \
+IDPs.'
 
-print('Vocabulary:')
-print(mapper_vocab)
-print('\n')
 
-print('Cumulative Vocabulary Counts:')
-print(cumu_vocab_counts)
-print('\n')
+def process_sentences(text):
+    nlp = spacy.load('en')
+    doc = nlp(text)
+    sentences = [sent for sent in doc.sents]
 
-print('Word Database:')
-print(db_words)
-print('\n')
+    for i, s in enumerate(sentences):
+        print('Processing sentence {:d}'.format(i))
+        sent_analyzer = SentenceAnalyzer(0, i+10, i, s, 
+            mapper_vocab, cumu_vocab_counts, db_words)
+        sent_analyzer.analyze()
 
-for i, s in enumerate(sentences):
-    print('Processing sentence {:d}'.format(i))
-    sent_analyzer = SentenceAnalyzer(0, i+10, i, s, 
-        mapper_vocab, cumu_vocab_counts, db_words)
-    sent_analyzer.analyze()
+        sent_analyzer.write2csvdb(db_sents)
 
-    db_words = db_words.append(sent_analyzer._db_words)
+    print('Vocabulary (length={:d}):'.format(len(mapper_vocab)))
+    print(mapper_vocab)
+    print('\n')
 
-    sent_df = sent_analyzer.to_frame()
-    db_sents = db_sents.append(sent_df)
+    print('Cumulative Vocabulary Counts (length={:d}):'.format(len(cumu_vocab_counts)))
+    print(cumu_vocab_counts)
+    print('\n')
 
-print('Vocabulary (length={:d}):'.format(len(mapper_vocab)))
-print(mapper_vocab)
-print('\n')
+    print('Word Database (length={:d}) (unique words={:d}):'\
+        .format(len(db_words), int(db_words.df['word_id'].nunique())))
+    print(db_words.df[['word_id', 'lemmatized_word', 'pos_tag', 'date_added']])
+    print('\n')
 
-print('Cumulative Vocabulary Counts (length={:d}):'.format(len(cumu_vocab_counts)))
-print(cumu_vocab_counts)
-print('\n')
+    print('Sentence Database (length={:d})'.format(len(db_sents)))
+    print(db_sents.df[['document_id', 'sentence_id', 'raw_text', 'word_ids']])
+    print('\n')
 
-print('Word Database (length={:d}) (unique words={:d}):'\
-    .format(len(db_words), int(db_words['word_id'].nunique())))
-print(db_words[['word_id', 'lemmatized_word', 'pos_tag', 'date_added']])
-print('\n')
+print("========== Men1 paper ==========")
+process_sentences(document1)
 
-print('Sentence Database (length={:d})'.format(len(db_sents)))
-print(db_sents[['document_id', 'sentence_id', 'raw_text', 'word_ids']])
-print('\n')
+print("========== NPC paper ==========")
+process_sentences(document2)

@@ -5,8 +5,8 @@ import json
 from levelup.scripts.basic_metrics import (
     WordMetrics, SentenceMetrics, DocumentMetrics)
 from levelup.scripts.vocabulary import (
-    VocabularyCounter, VocabularyMapper
-)
+    VocabularyCounter, VocabularyMapper)
+from levelup.scripts.custom_database import CSVDatabase
 
 
 class WordAnalyzer:
@@ -14,7 +14,7 @@ class WordAnalyzer:
         self.token = token
         self.lemmatized_token = token.lemma_
         self.mapper_vocab = mapper_vocab
-        self.is_new = False if self.mapper_vocab.get(self.lemmatized_token) else True
+        self.is_new = True if self.mapper_vocab.get(self.lemmatized_token) is None else False
         self._word_id = self.mapper_vocab.get_word_id(self.lemmatized_token)
         self._word_metrics = WordMetrics(self._word_id, self.token)
 
@@ -41,20 +41,14 @@ class WordAnalyzer:
         df = pd.DataFrame([self.to_dict()])
         return df
         
-    def write2DF(self, db_words):
-        # if type(db_words) == str:
-        #     db = pd.read_csv(db_words)
-        # elif isinstance(db_words, pd.DataFrame):
-        #     db = db_words
-        # else:
-        #     raise TypeError("db_words must be a path (str) or DataFrame")
-        db_words = db_words.append(self.to_frame())
-        return db_words
-
-    def write2csv(self, db_words, path):
-        self.write2DF(db_words)
-        db_words.to_csv(path, index=False)
-
+    def write2csvdb(self, csvdb_words):
+        """
+        Write to CSVDatabase object
+        """
+        if self.is_new:
+            csvdb_words.append(self.to_frame())
+        csvdb_words.write(index=False)
+    
     def write(self, db_words, overwrite=False):
         pass
 
@@ -71,6 +65,7 @@ class SentenceAnalyzer:
                  db_words):
         """
         sentence : Spacy "sentence" from doc iterator
+        db_words : CSVDatabase instance (for now)
         """
         # Attribute initialization and/or declarations
         self.sentence = sentence
@@ -85,12 +80,16 @@ class SentenceAnalyzer:
         Tokenize the sentence, update the vocabulary as needed, and update the 
         words database.
         """
-        for i, token in enumerate(self.sentence):
+        for token in self.sentence:
             word_analyzer = WordAnalyzer(token, self.mapper_vocab)
+
+            # Update the cumu_vocab and words database
             word_analyzer.add_word_count(self.cumu_vocab_counts)
+            word_analyzer.write2csvdb(self._db_words)   # placeholder DB
+
+            # Assign values to Sentence Metrics attributes
             self._sent_metrics._word_ids.append(word_analyzer._word_id)
             self._sent_metrics._pos_tags.append(word_analyzer._word_metrics._pos_tag)
-            self._db_words = word_analyzer.write2DF(self._db_words)       # placeholder
 
     def _check_pos_structure(self):
         pass
@@ -130,16 +129,11 @@ class SentenceAnalyzer:
 
         return df
     
-    def write2csv(self, db_sentences, path):
-        if type(db_sentences) == str:
-            db = pd.read_csv(db_sentences)
-        elif isinstance(db_sentences, pd.DataFrame):
-            db = db_sentences
-        else:
-            raise TypeError("db_words must be a path (str) or DataFrame")
-
-        db = db.append(self.to_frame())
-        db.to_csv(path, index=False)
+    def write2csvdb(self, db_sentences):
+        """
+        Write to CSVDatabase object
+        """
+        db_sentences.append_and_write(self.to_frame(), index=False)
 
     def write(self, db_sentences):
         pass
