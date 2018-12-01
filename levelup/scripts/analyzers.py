@@ -34,12 +34,12 @@ class WordAnalyzer:
             "word_id": self._word_metrics._word_id,
             "lemmatized_word": self._word_metrics._lemmatized_word,
             "pos_tag": self._word_metrics._pos_tag,
-            "date_added": self._word_metrics._date_added,
             "num_appearance_cumulative": self._word_metrics._num_appearance_cumulative,
             "num_appearance_daily": self._word_metrics._num_appearance_daily,
             "num_appearance_weekly": self._word_metrics._num_appearance_weekly,
             "num_appearance_yearly": self._word_metrics._num_appearance_yearly,
-            "difficulty": self._word_metrics.difficulty
+            "difficulty": self._word_metrics.difficulty,
+            "date_added": self._word_metrics._date_added
         }
         return dict_attrs
 
@@ -128,7 +128,8 @@ class SentenceAnalyzer:
             "pos_structure": self._sent_metrics._pos_structure,
             "relative_pronouns": self._sent_metrics._relative_pronouns,
             "tense": self._sent_metrics._tense,
-            "difficulty": self._sent_metrics._difficualty
+            "difficulty": self._sent_metrics._difficualty,
+            "date_added": self._sent_metrics._date_added
         }
         return dict_attrs
 
@@ -152,20 +153,22 @@ class SentenceAnalyzer:
 
 class DocumentAnalyzer:
 
-    def __init__(self, doc_id, 
+    def __init__(self, text, doc_id, 
                  mapper_vocab, cumu_vocab_counts,
                  db_words, db_sents, model='en'):
         self.nlp = spacy.load(model)
+        self.text = text
         self._doc_id = doc_id
-        self.mapper_vocab = mapper_vocab.json
-        self.cumu_vocab_counts = cumu_vocab_counts.json
+        self.mapper_vocab = mapper_vocab
+        self.cumu_vocab_counts = cumu_vocab_counts
+        self._doc_metrics = DocumentMetrics(self._doc_id)
         self._db_words = db_words
         self._db_sents = db_sents
         self.document_metrics = DocumentMetrics(doc_id)
 
-    def analyze(self, text):
+    def _check_words(self):
         print("Processing document with Spacy...")
-        doc = self.nlp(text)
+        doc = self.nlp(self.text)
 
         next_sent_id = len(self._db_sents)
         for i, sent in enumerate(doc.sents):
@@ -173,26 +176,56 @@ class DocumentAnalyzer:
                 self._doc_id,
                 next_sent_id + i,
                 i, sent,
-
+                self.mapper_vocab,
+                self.cumu_vocab_counts,
+                self._db_words
             )
             sent_analyzer.analyze()
-            sent_analyzer.write()
+            sent_analyzer.write2csvdb(self._db_sents)
 
-        # for token in doc:
-        #     tk_id = mapper_vocab.get(token.lemma_)
-        #     if tk_id is None:
-        #         mapper_vocab[token.lemma_] = len(mapper_vocab)
+            self._doc_metrics.num_sentences += 1
+            self._doc_metrics.num_words += len(sent_analyzer._sent_metrics._word_ids)
+    
+    def _count_pos_structures(self):
+        pass
+    
+    def _count_relative_pronouns(self):
+        pass
+    
+    def _count_tenses(self):
+        pass
+    
+    def analyze(self):
+        self._check_words()
+        self._count_pos_structures()
+        self._count_relative_pronouns()
+        self._count_tenses()
 
-        #     if self.vocabulary_and_counts.get(tk_id):
-        #         self.vocabulary_and_counts[tk_id] += 1
-        #     else:
-        #         self.vocabulary_and_counts[tk_id] = 1
     
     def to_dict(self):
-        pass
+        dict_attrs = {
+            "document_id": self._doc_metrics._doc_id,
+            "num_characters": self._doc_metrics.num_characters,
+            "num_words": self._doc_metrics.num_words,
+            "num_sentences": self._doc_metrics.num_sentences,
+            "pos_structure_counts": self._doc_metrics._pos_structure_counts,
+            "relative_pronoun_counts": self._doc_metrics._relative_pronoun_counts,
+            "tense_counts": self._doc_metrics._counts,
+            "difficulty": self._doc_metrics.difficulty,
+            "date_added": self._doc_metrics._date_added
+        }
+        return dict_attrs
     
     def to_frame(self):
-        pass
+        """
+        db : Database in DataFrame format (for now)
+        """
+        df = pd.DataFrame([self.to_dict()])
+
+        return df
     
-    def to_csv(self):
-        pass
+    def write2csvdb(self, db_documents):
+        """
+        Write to CSVDatabase object
+        """
+        db_documents.append_and_write(self.to_frame(), index=False)

@@ -36,11 +36,9 @@ class SentenceMetrics:
 class DocumentMetrics:
     def __init__(self, doc_id):
         self._doc_id = doc_id
-        self.vocabulary_lemma = {}
         self.num_characters = 0     # w/o white spaces
         self.num_words = 0
         self.num_sentences = 0
-        self.num_tokens = 0
         self._pos_structure_counts = {
             "SV": 0,
             "SVC": 0,
@@ -57,7 +55,7 @@ class DocumentMetrics:
             "why": 0,       # the reason why...
             "how": 0        # the way how...
         }
-        self._tense_structure_counts = {
+        self._counts = {
             "present_perfect": 0,               # I have finished...
             "present_perfect_continuous": 0,    # It's been raining
             "past_perfect": 0,                  # I had done...
@@ -67,3 +65,4 @@ class DocumentMetrics:
             "future_perfect_continuous": 0      # I will ahve been reading for...
         }  
         self.difficulty = 0
+        self._date_added = dt.datetime.now()

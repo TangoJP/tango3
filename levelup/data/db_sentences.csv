@@ -1,17 +1,173 @@
-sentence_id,document_id,raw_text,word_ids,pos_tags,pos_structure,relative_pronouns,tense,difficulty,in_doc_sentence_index
-10,0,Inactivation of multiple endocrine neoplasia (MEN) type 1 gene (Men1) results in development of multiple endocrine tumors in Men1(+/-) mice and in humans.,"[0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 5, 11, 7, 12, 13, 14, 1, 2, 3, 15, 13, 16, 7, 17, 18, 13, 19, 20]","['NN', 'IN', 'JJ', 'JJ', 'NN', '-LRB-', 'NNS', '-RRB-', 'NN', 'CD', 'NN', '-LRB-', 'NNP', '-RRB-', 'VBZ', 'IN', 'NN', 'IN', 'JJ', 'JJ', 'NNS', 'IN', 'NNP', '-RRB-', 'NNS', 'CC', 'IN', 'NNS', '.']",,[],,0,0.0
-11,0,"Intriguingly, loss of the wild-type retinoblastoma 1 (Rb) gene also leads to MEN-like phenotype in Rb(+/-) mice.","[21, 22, 23, 1, 24, 25, 26, 8, 27, 9, 5, 28, 7, 10, 29, 30, 31, 6, 26, 32, 33, 13, 34, 7, 17, 20]","['RB', ',', 'NN', 'IN', 'DT', 'JJ', 'HYPH', 'NN', 'NN', 'CD', '-LRB-', 'NNP', '-RRB-', 'NN', 'RB', 'VBZ', 'IN', 'NNS', 'HYPH', 'JJ', 'NN', 'IN', 'NNP', '-RRB-', 'NNS', '.']",,[],,0,1.0
-12,0,"To evaluate potential genetic interactions between these genes, we prepared and characterized Men1(+/-)Rb(+/-) compound mice in parallel with their parental genotypes.","[31, 35, 36, 37, 38, 39, 40, 10, 22, 41, 42, 18, 43, 44, 7, 45, 17, 13, 46, 47, 41, 48, 49, 20]","['TO', 'VB', 'JJ', 'JJ', 'NNS', 'IN', 'DT', 'NNS', ',', 'PRP', 'VBD', 'CC', 'VBD', 'NNP', '-RRB-', 'NN', 'NNS', 'IN', 'NN', 'IN', 'PRP$', 'JJ', 'NNS', '.']",,[],,0,2.0
-13,0,"Men1 and Rb did not cooperate in tumor suppression, as demonstrated by comparable survival rates of Rb(+/-) and Men1(+/-)Rb(+/-) mice, absence of tumor growth acceleration and lack of novel neoplasms.","[11, 18, 28, 50, 51, 52, 13, 15, 53, 22, 54, 55, 56, 57, 58, 59, 1, 34, 7, 18, 44, 7, 17, 22, 60, 1, 15, 61, 62, 18, 63, 1, 64, 65, 20]","['NNP', 'CC', 'NNP', 'VBD', 'RB', 'VB', 'IN', 'NN', 'NN', ',', 'IN', 'VBN', 'IN', 'JJ', 'NN', 'NNS', 'IN', 'NNP', '-RRB-', 'CC', 'NNP', '-RRB-', 'NNS', ',', 'NN', 'IN', 'NN', 'NN', 'NN', 'CC', 'NN', 'IN', 'JJ', 'NNS', '.']",,[],,0,3.0
-14,0,"Notably, the loss of the remaining copy of the wild-type Men1 and Rb was mutually exclusive in all tumors of Men1(+/-)Rb(+/-) mice, including pituitary anterior lobe and adrenal medulla neoplasms shared by Rb- and Men1-deficient phenotypes.","[66, 22, 24, 23, 1, 24, 67, 68, 1, 24, 25, 26, 8, 11, 18, 28, 69, 70, 71, 13, 72, 15, 1, 44, 7, 17, 22, 73, 74, 75, 76, 18, 77, 78, 65, 79, 56, 80, 18, 81, 33, 20]","['RB', ',', 'DT', 'NN', 'IN', 'DT', 'VBG', 'NN', 'IN', 'DT', 'JJ', 'HYPH', 'NN', 'NNP', 'CC', 'NNP', 'VBD', 'RB', 'JJ', 'IN', 'DT', 'NNS', 'IN', 'NNP', '-RRB-', 'NNS', ',', 'VBG', 'JJ', 'NN', 'NN', 'CC', 'JJ', 'NN', 'NNS', 'VBN', 'IN', 'NNP', 'CC', 'NNP', 'NNS', '.']",,[],,0,4.0
-15,0,Down-regulation of Men1 targets p18 and p27 and increased presence of phosphorylated-Rb were observed in Men1-deficient pheochromocytomas of Men1(+/-)Rb(+/-) and Men1(+/-) mice.,"[82, 26, 83, 1, 11, 84, 85, 18, 86, 18, 87, 88, 1, 89, 26, 28, 69, 90, 13, 81, 91, 1, 44, 7, 18, 16, 7, 17, 20]","['IN', 'HYPH', 'NN', 'IN', 'NNP', 'NNS', 'VBP', 'CC', 'NN', 'CC', 'VBN', 'NN', 'IN', 'VBN', 'HYPH', 'NNP', 'VBD', 'VBN', 'IN', 'NNP', 'NNS', 'IN', 'NNP', '-RRB-', 'CC', 'NNP', '-RRB-', 'NNS', '.']",,[],,0,5.0
-16,0,"At the same time, the RNA interference (RNAi) knock-down of Men1 mRNA resulted in increased apoptosis of Rb-deficient medullary thyroid carcinoma cells.","[92, 24, 93, 94, 22, 24, 95, 96, 5, 97, 7, 98, 26, 82, 1, 11, 99, 12, 13, 87, 100, 1, 28, 26, 101, 102, 103, 104, 105, 20]","['IN', 'DT', 'JJ', 'NN', ',', 'DT', 'NNP', 'NN', '-LRB-', 'NNPS', '-RRB-', 'VB', 'HYPH', 'NN', 'IN', 'NNP', 'NNS', 'VBD', 'IN', 'VBN', 'NN', 'IN', 'NNP', 'HYPH', 'JJ', 'NN', 'NN', 'NN', 'NNS', '.']",,[],,0,6.0
-17,0,"These results demonstrate that, depending on cell lineage context, combined Men1 and Rb deficiency may be either redundant or detrimental to neoplastic growth.","[40, 12, 55, 106, 22, 107, 108, 105, 109, 110, 22, 111, 11, 18, 28, 112, 113, 69, 114, 115, 116, 117, 31, 118, 61, 20]","['DT', 'NNS', 'VBP', 'IN', ',', 'VBG', 'IN', 'NN', 'NN', 'NN', ',', 'VBN', 'NNP', 'CC', 'NNP', 'NN', 'MD', 'VB', 'CC', 'JJ', 'CC', 'JJ', 'IN', 'JJ', 'NN', '.']",,[],,0,7.0
-18,0,Identification of cell lineage-specific interactions between Men1 and Rb may have important implications for development of rationally designed therapeutic approaches.,"[119, 1, 105, 109, 26, 120, 38, 39, 11, 18, 28, 113, 121, 122, 123, 124, 14, 1, 125, 126, 127, 128, 20]","['NN', 'IN', 'NN', 'NN', 'HYPH', 'JJ', 'NNS', 'IN', 'NNP', 'CC', 'NNP', 'MD', 'VB', 'JJ', 'NNS', 'IN', 'NN', 'IN', 'RB', 'VBN', 'JJ', 'NNS', '.']",,[],,0,8.0
-10,0,Intrinsically disordered proteins (IDPs) play important roles in many biological systems.,"[129, 130, 131, 5, 132, 7, 133, 122, 134, 13, 135, 136, 137, 20]","['RB', 'VBN', 'NNS', '-LRB-', 'NNS', '-RRB-', 'VBP', 'JJ', 'NNS', 'IN', 'JJ', 'JJ', 'NNS', '.']",,[],,0,0.0
-11,0,"Given the vast conformational space that IDPs can explore, the thermodynamics of the interactions with their partners is closely linked to their biological functions.","[138, 24, 139, 140, 141, 106, 132, 142, 143, 22, 24, 144, 1, 24, 38, 47, 41, 145, 69, 146, 147, 31, 41, 136, 148, 20]","['VBN', 'DT', 'JJ', 'JJ', 'NN', 'WDT', 'NNS', 'MD', 'VB', ',', 'DT', 'NNS', 'IN', 'DT', 'NNS', 'IN', 'PRP$', 'NNS', 'VBZ', 'RB', 'VBN', 'IN', 'PRP$', 'JJ', 'NNS', '.']",,[],,0,1.0
-12,0,"Intrinsically disordered regions of Phe-Gly nucleoporins (FG Nups) that contain multiple phenylalanine-glycine repeats are of particular interest, as their interactions with transport factors (TFs) underlie the paradoxically rapid yet also highly selective transport of macromolecules mediated by the nuclear pore complex.","[129, 130, 149, 1, 150, 26, 151, 152, 5, 153, 154, 7, 106, 155, 2, 156, 26, 157, 158, 69, 1, 159, 160, 22, 54, 41, 38, 47, 161, 162, 5, 163, 7, 164, 24, 165, 166, 167, 29, 168, 169, 161, 1, 170, 171, 56, 24, 172, 173, 174, 20]","['RB', 'VBN', 'NNS', 'IN', 'NNP', 'HYPH', 'NNP', 'NNS', '-LRB-', 'NNP', 'NNPS', '-RRB-', 'WDT', 'VBP', 'JJ', 'NN', 'HYPH', 'NN', 'NNS', 'VBP', 'IN', 'JJ', 'NN', ',', 'IN', 'PRP$', 'NNS', 'IN', 'NN', 'NNS', '-LRB-', 'NNS', '-RRB-', 'VBP', 'DT', 'RB', 'JJ', 'CC', 'RB', 'RB', 'JJ', 'NN', 'IN', 'NNS', 'VBN', 'IN', 'DT', 'JJ', 'NN', 'JJ', '.']",,[],,0,2.0
-13,0,"Here, we used NMR and isothermal titration calorimetry to thermodynamically characterize these multivalent interactions.","[175, 22, 41, 176, 177, 18, 178, 179, 180, 31, 181, 43, 40, 182, 38, 20]","['RB', ',', 'PRP', 'VBD', 'NNP', 'CC', 'JJ', 'NN', 'NN', 'TO', 'RB', 'VB', 'DT', 'JJ', 'NNS', '.']",,[],,0,3.0
-14,0,"These analyses revealed that a combination of low per-FG motif affinity and the enthalpy-entropy balance prevents high-avidity interaction between FG Nups and TFs, whereas the large number of FG motifs promotes frequent FG-TF contacts, resulting in enhanced selectivity.","[40, 183, 184, 106, 185, 186, 1, 187, 188, 26, 153, 189, 190, 18, 24, 191, 26, 192, 193, 194, 195, 26, 196, 38, 39, 153, 154, 18, 163, 22, 197, 24, 198, 199, 1, 153, 189, 200, 201, 153, 26, 163, 202, 22, 12, 13, 203, 204, 20]","['DT', 'NNS', 'VBD', 'IN', 'DT', 'NN', 'IN', 'JJ', 'IN', 'HYPH', 'NN', 'NN', 'NN', 'CC', 'DT', 'NN', 'HYPH', 'NN', 'NN', 'VBZ', 'JJ', 'HYPH', 'NN', 'NN', 'IN', 'NNP', 'NNPS', 'CC', 'NNS', ',', 'IN', 'DT', 'JJ', 'NN', 'IN', 'NN', 'NNS', 'VBZ', 'JJ', 'NN', 'HYPH', 'NNP', 'NNS', ',', 'VBG', 'IN', 'VBN', 'NN', '.']",,[],,0,4.0
-15,0,Our thermodynamic model underlines the importance of functional disorder of FG Nups.,"[41, 144, 205, 206, 24, 207, 1, 208, 130, 1, 153, 154, 20]","['PRP$', 'JJ', 'NN', 'VBZ', 'DT', 'NN', 'IN', 'JJ', 'NN', 'IN', 'NNP', 'NNPS', '.']",,[],,0,5.0
-16,0,"It helps explain the rapid and selective translocation of TFs through the nuclear pore complex and further expands our understanding of the mechanisms of ""fuzzy"" interactions involving IDPs.","[41, 209, 210, 24, 166, 18, 169, 211, 1, 163, 212, 24, 172, 173, 174, 18, 213, 214, 41, 215, 1, 24, 216, 1, 217, 218, 217, 38, 219, 132, 20]","['PRP', 'VBZ', 'VB', 'DT', 'JJ', 'CC', 'JJ', 'NN', 'IN', 'NNS', 'IN', 'DT', 'JJ', 'NN', 'JJ', 'CC', 'RB', 'VBZ', 'PRP$', 'NN', 'IN', 'DT', 'NNS', 'IN', '``', 'JJ', ""''"", 'NNS', 'VBG', 'NNS', '.']",,[],,0,6.0
+sentence_id,document_id,raw_text,word_ids,pos_tags,pos_structure,relative_pronouns,tense,difficulty,date_added,in_doc_sentence_index
+0,0,"Inactivation of multiple endocrine neoplasia (MEN) type 1 gene (Men1) results in 
+development of multiple endocrine tumors in Men1(+/-) mice and in humans.
+","[0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 5, 11, 7, 12, 13, 14, 15, 1, 2, 3, 16, 13, 17, 7, 18, 19, 13, 20, 21, 14]","['NN', 'IN', 'JJ', 'JJ', 'NN', '-LRB-', 'NNS', '-RRB-', 'NN', 'CD', 'NN', '-LRB-', 'NNP', '-RRB-', 'VBZ', 'IN', '', 'NN', 'IN', 'JJ', 'JJ', 'NNS', 'IN', 'NNP', '-RRB-', 'NNS', 'CC', 'IN', 'NNS', '.', '']",,[],,0,2018-11-30 23:31:17.429914,0.0
+1,0,"Intriguingly, loss of the wild-type retinoblastoma 1 (Rb) gene also leads to
+MEN-like phenotype in Rb(+/-) mice.","[22, 23, 24, 1, 25, 26, 27, 8, 28, 9, 5, 29, 7, 10, 30, 31, 32, 14, 33, 27, 34, 35, 13, 36, 7, 18, 21]","['RB', ',', 'NN', 'IN', 'DT', 'JJ', 'HYPH', 'NN', 'NN', 'CD', '-LRB-', 'NNP', '-RRB-', 'NN', 'RB', 'VBZ', 'IN', '', 'NNPS', 'HYPH', 'JJ', 'NN', 'IN', 'NNP', '-RRB-', 'NNS', '.']",,[],,0,2018-11-30 23:31:17.555824,1.0
+2,0,"To evaluate potential genetic interactions
+between these genes, we prepared and characterized Men1(+/-)Rb(+/-) compound mice
+in parallel with their parental genotypes.","[32, 37, 38, 39, 40, 14, 41, 42, 10, 23, 43, 44, 19, 45, 46, 7, 47, 18, 14, 13, 48, 49, 43, 50, 51, 21]","['TO', 'VB', 'JJ', 'JJ', 'NNS', '', 'IN', 'DT', 'NNS', ',', 'PRP', 'VBD', 'CC', 'VBD', 'NNP', '-RRB-', 'NN', 'NNS', '', 'IN', 'NN', 'IN', 'PRP$', 'JJ', 'NNS', '.']",,[],,0,2018-11-30 23:31:17.623282,2.0
+3,0,"Men1 and Rb did not cooperate in tumor
+suppression, as demonstrated by comparable survival rates of Rb(+/-) and
+Men1(+/-)Rb(+/-)","[11, 19, 29, 52, 53, 54, 13, 16, 14, 55, 23, 56, 57, 58, 59, 60, 61, 1, 36, 7, 19, 14, 46, 7]","['NNP', 'CC', 'NNP', 'VBD', 'RB', 'VB', 'IN', 'NN', '', 'NN', ',', 'IN', 'VBN', 'IN', 'JJ', 'NN', 'NNS', 'IN', 'NNP', '-RRB-', 'CC', '', 'NNP', '-RRB-']",,[],,0,2018-11-30 23:31:17.690621,3.0
+4,0,"mice, absence of tumor growth acceleration and lack of novel
+neoplasms.","[18, 23, 62, 1, 16, 63, 64, 19, 65, 1, 66, 14, 67, 21]","['NNS', ',', 'NN', 'IN', 'NN', 'NN', 'NN', 'CC', 'NN', 'IN', 'JJ', '', 'NNS', '.']",,[],,0,2018-11-30 23:31:17.746963,4.0
+5,0,"Notably, the loss of the remaining copy of the wild-type Men1 and Rb
+was mutually exclusive in all tumors of Men1(+/-)Rb(+/-) mice, including
+pituitary anterior lobe and adrenal medulla neoplasms shared by Rb- and
+Men1-deficient phenotypes.","[68, 23, 25, 24, 1, 25, 69, 70, 1, 25, 26, 27, 8, 11, 19, 29, 14, 71, 72, 73, 13, 74, 16, 1, 46, 7, 18, 23, 75, 14, 76, 77, 78, 19, 79, 80, 67, 81, 58, 82, 19, 14, 83, 35, 21]","['RB', ',', 'DT', 'NN', 'IN', 'DT', 'VBG', 'NN', 'IN', 'DT', 'JJ', 'HYPH', 'NN', 'NNP', 'CC', 'NNP', '', 'VBD', 'RB', 'JJ', 'IN', 'DT', 'NNS', 'IN', 'NNP', '-RRB-', 'NNS', ',', 'VBG', '', 'JJ', 'NN', 'NN', 'CC', 'JJ', 'NN', 'NNS', 'VBN', 'IN', 'NNP', 'CC', '', 'NNP', 'NNS', '.']",,[],,0,2018-11-30 23:31:17.781850,5.0
+6,0,"Down-regulation of Men1 targets p18 and p27 and
+increased presence of phosphorylated-Rb were observed in Men1-deficient
+pheochromocytomas of Men1(+/-)Rb(+/-) and Men1(+/-) mice.","[84, 27, 85, 1, 11, 86, 87, 19, 88, 19, 14, 89, 90, 1, 91, 27, 29, 71, 92, 13, 83, 14, 93, 1, 46, 7, 19, 17, 7, 18, 21]","['IN', 'HYPH', 'NN', 'IN', 'NNP', 'NNS', 'VBP', 'CC', 'NN', 'CC', '', 'VBN', 'NN', 'IN', 'VBN', 'HYPH', 'NNP', 'VBD', 'VBN', 'IN', 'NNP', '', 'NNS', 'IN', 'NNP', '-RRB-', 'CC', 'NNP', '-RRB-', 'NNS', '.']",,[],,0,2018-11-30 23:31:17.890920,6.0
+7,0,"At the same time, the
+RNA interference (RNAi) knock-down of Men1 mRNA resulted in increased apoptosis
+of Rb-deficient medullary thyroid carcinoma cells.","[94, 25, 95, 96, 23, 25, 14, 97, 98, 5, 99, 7, 100, 27, 84, 1, 11, 101, 12, 13, 89, 102, 14, 1, 29, 27, 103, 104, 105, 106, 107, 21]","['IN', 'DT', 'JJ', 'NN', ',', 'DT', '', 'NNP', 'NN', '-LRB-', 'NNPS', '-RRB-', 'VB', 'HYPH', 'NN', 'IN', 'NNP', 'NNS', 'VBD', 'IN', 'VBN', 'NN', '', 'IN', 'NNP', 'HYPH', 'JJ', 'NN', 'NN', 'NN', 'NNS', '.']",,[],,0,2018-11-30 23:31:17.962147,7.0
+8,0,"These results demonstrate
+that, depending on cell lineage context, combined Men1 and Rb deficiency may be
+either redundant or detrimental to neoplastic growth.","[42, 12, 57, 14, 108, 23, 109, 110, 107, 111, 112, 23, 113, 11, 19, 29, 114, 115, 71, 14, 116, 117, 118, 119, 32, 120, 63, 21]","['DT', 'NNS', 'VBP', '', 'WDT', ',', 'VBG', 'IN', 'NN', 'NN', 'NN', ',', 'VBN', 'NNP', 'CC', 'NNP', 'NN', 'MD', 'VB', '', 'CC', 'JJ', 'CC', 'JJ', 'IN', 'JJ', 'NN', '.']",,[],,0,2018-11-30 23:31:18.044633,8.0
+9,0,"Identification of cell
+lineage-specific interactions between Men1 and Rb may have important implications
+for development of rationally designed therapeutic approaches.
+","[121, 1, 107, 14, 111, 27, 122, 40, 41, 11, 19, 29, 115, 123, 124, 125, 14, 126, 15, 1, 127, 128, 129, 130, 21, 14]","['NN', 'IN', 'NN', '', 'NN', 'HYPH', 'JJ', 'NNS', 'IN', 'NNP', 'CC', 'NNP', 'MD', 'VB', 'JJ', 'NNS', '', 'IN', 'NN', 'IN', 'RB', 'VBN', 'JJ', 'NNS', '.', '']",,[],,0,2018-11-30 23:31:18.122806,9.0
+10,1,"Proper geometric and topological organization of DNA is essential for all
+chromosomal processes.","[131, 132, 19, 133, 134, 1, 135, 71, 136, 126, 74, 14, 137, 138, 21]","['JJ', 'JJ', 'CC', 'JJ', 'NN', 'IN', 'NNP', 'VBZ', 'JJ', 'IN', 'DT', '', 'NN', 'NNS', '.']",,[],,0,2018-11-30 23:31:18.586082,0.0
+11,1,"Two classes of proteins play major roles in organizing
+chromosomes: condensin complexes and type II topoisomerases.","[139, 140, 1, 141, 142, 143, 144, 13, 145, 14, 146, 147, 148, 149, 19, 8, 150, 151, 21]","['CD', 'NNS', 'IN', 'NNS', 'VBP', 'JJ', 'NNS', 'IN', 'VBG', '', 'NNS', ':', 'NN', 'NNS', 'CC', 'NN', 'NNP', 'NNS', '.']",,[],,0,2018-11-30 23:31:18.654899,1.0
+12,1,"In Escherichia coli,
+MukB, a structural maintenance of chromosome-like component of the bacterial
+condensin, and topoisomerase IV (Topo IV), a type II topoisomerase that
+decatenates the newly replicated daughter chromosomes, are both essential for
+chromosome segregation in rapidly growing cells.","[13, 152, 153, 23, 14, 154, 23, 155, 156, 157, 1, 146, 27, 34, 158, 1, 25, 159, 14, 148, 23, 19, 160, 161, 5, 162, 161, 7, 23, 155, 8, 150, 160, 108, 14, 163, 25, 164, 165, 166, 146, 23, 71, 167, 136, 126, 14, 146, 168, 13, 169, 170, 107, 21]","['IN', 'NNP', 'NNS', ',', '', 'NN', ',', 'DT', 'JJ', 'NN', 'IN', 'NN', 'HYPH', 'JJ', 'NN', 'IN', 'DT', 'JJ', '', 'NN', ',', 'CC', 'VB', 'NNP', '-LRB-', 'NNP', 'NNP', '-RRB-', ',', 'DT', 'NN', 'NN', 'NN', 'WDT', '', 'VBZ', 'DT', 'RB', 'VBN', 'NN', 'NNS', ',', 'VBP', 'DT', 'JJ', 'IN', '', 'NN', 'NN', 'IN', 'RB', 'VBG', 'NNS', '.']",,[],,0,2018-11-30 23:31:18.723160,2.0
+13,1,"However, little is known about
+the interplay between MukB and Topo IV.","[171, 23, 172, 71, 173, 174, 14, 25, 175, 41, 154, 19, 162, 161, 21]","['RB', ',', 'JJ', 'VBZ', 'VBN', 'IN', '', 'DT', 'NN', 'IN', 'NNP', 'CC', 'NNP', 'NNP', '.']",,[],,0,2018-11-30 23:31:18.873462,3.0
+14,1,"Here we demonstrate a physical and
+functional interaction between MukB and ParC, a subunit of Topo IV, in vitro.","[176, 43, 57, 155, 177, 19, 14, 178, 40, 41, 154, 19, 179, 23, 155, 180, 1, 162, 161, 23, 13, 181, 21]","['RB', 'PRP', 'VBP', 'DT', 'JJ', 'CC', '', 'JJ', 'NN', 'IN', 'NN', 'CC', 'NNP', ',', 'DT', 'NN', 'IN', 'NNP', 'NNP', ',', 'IN', 'FW', '.']",,[],,0,2018-11-30 23:31:18.929010,4.0
+15,1,"The
+site of MukB interaction was located on the C-terminal domain of ParC and a
+loss-of-interaction mutant, ParC R705E R729A, was isolated.","[25, 14, 182, 1, 154, 40, 71, 183, 110, 25, 184, 27, 185, 186, 1, 179, 19, 155, 14, 24, 27, 1, 27, 40, 187, 23, 179, 188, 189, 23, 71, 190, 21]","['DT', '', 'NN', 'IN', 'NN', 'NN', 'VBD', 'VBN', 'IN', 'DT', 'NN', 'HYPH', 'NN', 'NN', 'IN', 'NNP', 'CC', 'DT', '', 'NN', 'HYPH', 'IN', 'HYPH', 'NN', 'NN', ',', 'VB', 'NNP', 'PRP', ',', 'VBD', 'VBN', '.']",,[],,0,2018-11-30 23:31:18.992787,5.0
+16,1,"This variant retained
+full activity as a topoisomerase when reconstituted with ParE to form Topo IV.","[191, 192, 193, 14, 194, 195, 56, 155, 160, 196, 197, 49, 198, 32, 199, 162, 161, 21]","['DT', 'NN', 'VBD', '', 'JJ', 'NN', 'IN', 'DT', 'NN', 'WRB', 'VBN', 'IN', 'NN', 'TO', 'VB', 'NNP', 'NNP', '.']",,[],,0,2018-11-30 23:31:19.083126,6.0
+17,1,"We
+show that MukB stimulates the superhelical DNA relaxation activity of wild-type
+Topo IV, but not that of Topo IV reconstituted with ParC R705E R729A.
+","[43, 14, 200, 108, 154, 201, 25, 202, 135, 203, 195, 1, 26, 27, 8, 14, 162, 161, 23, 204, 53, 108, 1, 162, 161, 197, 49, 179, 188, 205, 14]","['PRP', '', 'VBP', 'IN', 'NN', 'VBZ', 'DT', 'JJ', 'NN', 'NN', 'NN', 'IN', 'JJ', 'HYPH', 'NN', '', 'NNP', 'NNP', ',', 'CC', 'RB', 'DT', 'IN', 'NNP', 'NNP', 'VBN', 'IN', 'NNP', 'NNP', 'NNP', '']",,[],,0,2018-11-30 23:31:19.145061,7.0
+18,2,"Proper chromosome organization is accomplished through binding of proteins such
+as condensins that shape the DNA and by modulation of chromosome topology by the 
+action of topoisomerases.","[131, 146, 134, 71, 206, 207, 208, 1, 141, 209, 14, 56, 148, 108, 210, 25, 135, 19, 58, 211, 1, 146, 212, 58, 25, 14, 213, 1, 151, 21]","['JJ', 'NN', 'NN', 'VBZ', 'VBN', 'IN', 'VBG', 'IN', 'NNS', 'JJ', '', 'IN', 'VBZ', 'WDT', 'NN', 'DT', 'NN', 'CC', 'IN', 'NN', 'IN', 'NN', 'NN', 'IN', 'DT', '', 'NN', 'IN', 'NNS', '.']",,[],,0,2018-11-30 23:31:19.613218,0.0
+19,2,"We found that the interaction between MukB, the
+bacterial condensin, and ParC, a subunit of topoisomerase IV, enhanced relaxation
+of negatively supercoiled DNA and knotting by topoisomerase IV, which are
+intramolecular DNA rearrangements but not decatenation of multiply linked DNA
+dimers, which is an intermolecular DNA rearrangement required for proper
+segregation of daughter chromosomes.","[43, 214, 108, 25, 40, 41, 154, 23, 25, 14, 159, 148, 23, 19, 179, 23, 155, 180, 1, 160, 161, 23, 215, 203, 14, 1, 216, 217, 135, 19, 218, 58, 160, 161, 23, 219, 71, 14, 220, 135, 221, 204, 53, 222, 1, 223, 224, 135, 14, 225, 23, 219, 71, 226, 227, 135, 221, 228, 126, 131, 14, 168, 1, 166, 146, 21]","['PRP', 'VBD', 'IN', 'DT', 'NN', 'IN', 'NN', ',', 'DT', '', 'JJ', 'NN', ',', 'CC', 'NNP', ',', 'DT', 'NN', 'IN', 'NN', 'NNP', ',', 'VBN', 'NN', '', 'IN', 'RB', 'VBN', 'NN', 'CC', 'NN', 'IN', 'NN', 'NNP', ',', 'WDT', 'VBP', '', 'JJ', 'NN', 'NNS', 'CC', 'RB', 'NN', 'IN', 'NN', 'VBN', 'NN', '', 'NNS', ',', 'WDT', 'VBZ', 'DT', 'JJ', 'NN', 'NN', 'VBN', 'IN', 'JJ', '', 'NN', 'IN', 'NN', 'NNS', '.']",,[],,0,2018-11-30 23:31:19.724641,1.0
+20,2,"MukB DNA binding and a specific chiral
+arrangement of the DNA was required for topoisomerase IV stimulation because
+relaxation of positively supercoiled DNA was unaffected.","[154, 135, 208, 19, 155, 122, 229, 14, 230, 1, 25, 135, 71, 228, 126, 160, 161, 231, 232, 14, 203, 1, 233, 217, 135, 71, 234, 21]","['NN', 'NN', 'VBG', 'CC', 'DT', 'JJ', 'NN', '', 'NN', 'IN', 'DT', 'NNP', 'VBD', 'VBN', 'IN', 'NN', 'NNP', 'NN', 'IN', '', 'NN', 'IN', 'RB', 'VBN', 'NNP', 'VBD', 'JJ', '.']",,[],,0,2018-11-30 23:31:19.911458,2.0
+21,2,"This effect could be
+attributed to a more effective topological reconfiguration of the negatively
+supercoiled compared with positively supercoiled DNA by MukB.","[191, 235, 236, 71, 14, 237, 32, 155, 238, 239, 133, 240, 1, 25, 216, 14, 217, 241, 49, 233, 217, 135, 58, 242]","['DT', 'NN', 'MD', 'VB', '', 'VBN', 'IN', 'DT', 'RBR', 'JJ', 'JJ', 'NN', 'IN', 'DT', 'JJ', '', 'VBD', 'VBN', 'IN', 'RB', 'VBN', 'NN', 'IN', 'IN']",,[],,0,2018-11-30 23:31:19.993089,3.0
+22,2,"These data suggest 
+that the MukB-ParC interaction may play a role in chromosome organization rather 
+than in separation of daughter chromosomes.
+
+","[42, 243, 244, 14, 108, 25, 154, 27, 179, 40, 115, 142, 155, 144, 13, 146, 134, 245, 14, 246, 13, 247, 1, 166, 146, 21, 248]","['DT', 'NNS', 'VBP', '', 'IN', 'DT', 'NN', 'HYPH', 'JJ', 'NN', 'MD', 'VB', 'DT', 'NN', 'IN', 'NN', 'NN', 'RB', '', 'IN', 'IN', 'NN', 'IN', 'NN', 'NNS', '.', '_SP']",,[],,0,2018-11-30 23:31:20.070062,4.0
+23,3,"The study of the nuclear pore complex (NPC) is a fascinating endeavor, as it not 
+only implies uncovering the 'engineering marvel' of its architecture and
+function, but also provides a key window into a significant evolutionary event:
+the origin of the eukaryotic cell.","[25, 249, 1, 25, 250, 251, 149, 5, 252, 7, 71, 155, 253, 254, 23, 56, 43, 53, 14, 255, 256, 257, 25, 258, 259, 260, 258, 1, 43, 261, 19, 14, 262, 23, 204, 30, 263, 155, 264, 265, 266, 155, 267, 268, 269, 147, 14, 25, 270, 1, 25, 271, 107, 21]","['DT', 'NN', 'IN', 'DT', 'JJ', 'NN', 'JJ', '-LRB-', 'NNP', '-RRB-', 'VBZ', 'DT', 'JJ', 'NN', ',', 'IN', 'PRP', 'RB', '', 'RB', 'VBZ', 'VBG', 'DT', '``', 'NN', 'NN', ""''"", 'IN', 'PRP$', 'NN', 'CC', '', 'NN', ',', 'CC', 'RB', 'VBZ', 'DT', 'JJ', 'NN', 'IN', 'DT', 'JJ', 'JJ', 'NN', ':', '', 'DT', 'NN', 'IN', 'DT', 'JJ', 'NN', '.']",,[],,0,2018-11-30 23:31:20.534391,0.0
+24,3,"The combined efforts of many groups in the
+field, with the help of novel methodologies and new model organisms, are
+facilitating a much deeper understanding of this complex assembly.","[25, 272, 273, 1, 274, 275, 13, 25, 14, 276, 23, 49, 25, 277, 1, 66, 278, 19, 279, 280, 281, 23, 71, 14, 282, 155, 283, 284, 285, 1, 191, 149, 286, 21]","['DT', 'JJ', 'NNS', 'IN', 'JJ', 'NNS', 'IN', 'DT', '', 'NN', ',', 'IN', 'DT', 'NN', 'IN', 'JJ', 'NNS', 'CC', 'JJ', 'NN', 'NNS', ',', 'VBP', '', 'VBG', 'DT', 'RB', 'JJR', 'NN', 'IN', 'DT', 'JJ', 'NN', '.']",,[],,0,2018-11-30 23:31:20.752856,1.0
+25,3,"Here we cover 
+recent advances on the characterization of the structure of the NPC scaffold and 
+of the biophysical mechanisms that define the permeability barrier.","[176, 43, 287, 14, 288, 289, 110, 25, 290, 1, 25, 291, 1, 25, 252, 292, 19, 14, 1, 25, 293, 294, 108, 295, 25, 296, 297, 21]","['RB', 'PRP', 'VBP', '', 'JJ', 'NNS', 'IN', 'DT', 'NN', 'IN', 'DT', 'NN', 'IN', 'DT', 'NN', 'JJ', 'CC', '', 'IN', 'DT', 'JJ', 'NNS', 'WDT', 'VBP', 'DT', 'NN', 'NN', '.']",,[],,0,2018-11-30 23:31:20.888836,2.0
+26,3,"We identify
+common architectural and functional principles between those two NPC
+compartments, expanding the previous protocoatomer hypothesis to suggest possible
+evolutionary origins for the FG nucleoporins and the NPC permeability barrier.
+","[43, 298, 14, 299, 300, 19, 178, 301, 41, 302, 139, 252, 14, 303, 23, 304, 25, 305, 306, 307, 32, 244, 308, 14, 268, 270, 126, 25, 309, 310, 19, 25, 252, 296, 297, 21, 14]","['PRP', 'VBP', '', 'JJ', 'JJ', 'CC', 'JJ', 'NNS', 'IN', 'DT', 'CD', 'NNP', '', 'NNS', ',', 'VBG', 'DT', 'JJ', 'NN', 'NN', 'TO', 'VB', 'JJ', '', 'JJ', 'NNS', 'IN', 'DT', 'NNP', 'NNS', 'CC', 'DT', 'NNP', 'NN', 'NN', '.', '']",,[],,0,2018-11-30 23:31:20.992866,3.0
+27,4,"Peripheral blood neutrophils form highly decondensed chromatin structures, termed
+neutrophil extracellular traps (NETs), that have been implicated in innate immune
+response to bacterial infection.","[311, 312, 313, 199, 314, 315, 316, 291, 23, 317, 14, 313, 318, 319, 5, 320, 7, 23, 108, 123, 71, 321, 13, 322, 323, 14, 324, 32, 159, 325, 21]","['JJ', 'NN', 'NNS', 'VBP', 'RB', 'VBN', 'NN', 'NNS', ',', 'VBN', '', 'NN', 'JJ', 'NNS', '-LRB-', 'NNS', '-RRB-', ',', 'WDT', 'VBP', 'VBN', 'VBN', 'IN', 'JJ', 'JJ', '', 'NN', 'IN', 'JJ', 'NN', '.']",,[],,0,2018-11-30 23:31:21.516566,0.0
+28,4,"Neutrophils express high levels of
+peptidylarginine deiminase 4 (PAD4), which catalyzes histone citrullination.
+","[313, 326, 327, 328, 1, 14, 329, 330, 331, 5, 332, 7, 23, 219, 333, 334, 335, 21, 14]","['NNS', 'VBP', 'JJ', 'NNS', 'IN', '', 'NN', 'NN', 'CD', '-LRB-', 'NN', '-RRB-', ',', 'WDT', 'VBZ', 'NN', 'NN', '.', '']",,[],,0,2018-11-30 23:31:21.665828,1.0
+29,4,"However, whether PAD4 or histone citrullination plays a role in chromatin
+structure in neutrophils is unclear.","[171, 23, 336, 332, 118, 334, 335, 142, 155, 144, 13, 316, 14, 291, 13, 313, 71, 337, 21]","['RB', ',', 'IN', 'NNP', 'CC', 'NN', 'NN', 'VBZ', 'DT', 'NN', 'IN', 'NN', '', 'NN', 'IN', 'NNS', 'VBZ', 'JJ', '.']",,[],,0,2018-11-30 23:31:21.763830,2.0
+30,4,"In this study, we show that the
+hypercitrullination of histones by PAD4 mediates chromatin decondensation.
+","[13, 191, 249, 23, 43, 200, 108, 25, 14, 338, 1, 334, 58, 332, 339, 316, 340, 21, 14]","['IN', 'DT', 'NN', ',', 'PRP', 'VBP', 'IN', 'DT', '', 'NN', 'IN', 'NNS', 'IN', 'NNP', 'VBZ', 'NN', 'NN', '.', '']",,[],,0,2018-11-30 23:31:21.829124,3.0
+31,4,"Histone hypercitrullination is detected on highly decondensed chromatin in HL-60 
+granulocytes and blood neutrophils.","[334, 338, 71, 341, 110, 314, 315, 316, 13, 342, 14, 343, 19, 312, 313, 21]","['NNP', 'NN', 'VBZ', 'VBN', 'IN', 'RB', 'VBN', 'NN', 'IN', 'NNP', '', 'NNS', 'CC', 'NN', 'NNS', '.']",,[],,0,2018-11-30 23:31:21.897256,4.0
+32,4,"The inhibition of PAD4 decreases histone
+hypercitrullination and the formation of NET-like structures, whereas PAD4
+treatment of HL-60 cells facilitates these processes.","[25, 344, 1, 332, 345, 334, 14, 338, 19, 25, 346, 1, 320, 27, 34, 291, 23, 347, 332, 14, 348, 1, 342, 107, 282, 42, 138, 21]","['DT', 'NN', 'IN', 'NNP', 'VBZ', 'NN', '', 'NN', 'CC', 'DT', 'NN', 'IN', 'NNP', 'HYPH', 'JJ', 'NNS', ',', 'IN', 'NNP', '', 'NN', 'IN', 'NNP', 'NNS', 'VBZ', 'DT', 'NNS', '.']",,[],,0,2018-11-30 23:31:21.955542,5.0
+33,4,"The loss of heterochromatin
+and multilobular nuclear structures is detected in HL-60 granulocytes after PAD4 
+activation.","[25, 24, 1, 349, 14, 19, 350, 250, 291, 71, 341, 13, 342, 343, 351, 332, 14, 352, 21]","['DT', 'NN', 'IN', 'NN', '', 'CC', 'JJ', 'JJ', 'NNS', 'VBZ', 'VBN', 'IN', 'NNP', 'NNS', 'IN', 'NNP', '', 'NN', '.']",,[],,0,2018-11-30 23:31:22.078300,6.0
+34,4,"Importantly, citrullination of biochemically defined avian nucleosome
+arrays inhibits their compaction by the linker histone H5 to form higher order
+chromatin structures.","[353, 23, 335, 1, 354, 295, 355, 356, 14, 357, 358, 43, 359, 58, 25, 360, 334, 361, 32, 199, 327, 362, 14, 316, 291, 21]","['RB', ',', 'NN', 'IN', 'RB', 'VBN', 'JJ', 'NN', '', 'NNS', 'VBZ', 'PRP$', 'NN', 'IN', 'DT', 'NN', 'NN', 'NNP', 'TO', 'VB', 'JJR', 'NN', '', 'NN', 'NNS', '.']",,[],,0,2018-11-30 23:31:22.154684,7.0
+35,4,"Together, these results suggest that histone
+hypercitrullination has important functions in chromatin decondensation in
+granulocytes/neutrophils.
+","[363, 23, 42, 12, 244, 108, 334, 14, 338, 123, 124, 262, 13, 316, 340, 13, 14, 343, 364, 313, 21, 14]","['RB', ',', 'DT', 'NNS', 'VBP', 'IN', 'NN', '', 'NN', 'VBZ', 'JJ', 'NNS', 'IN', 'NN', 'NN', 'IN', '', 'NNS', 'SYM', 'NNS', '.', '']",,[],,0,2018-11-30 23:31:22.264995,8.0
+36,5,The cellular function of Escherichia coli topoisomerase III remains elusive.,"[25, 365, 262, 1, 152, 153, 160, 366, 69, 367, 21]","['DT', 'JJ', 'NN', 'IN', 'NNP', 'NNS', 'VBP', 'NNP', 'VBZ', 'JJ', '.']",,[],,0,2018-11-30 23:31:22.732814,0.0
+37,5,"We
+show that rescue of temperature-sensitive mutants in parE and parC (encoding the 
+subunits of the chromosomal decatenase topoisomerase IV) at restrictive
+temperatures by high-copy suppressors is strictly dependent on topB (encoding
+topoisomerase III).","[43, 14, 200, 108, 368, 1, 369, 27, 370, 187, 13, 198, 19, 179, 5, 371, 25, 14, 180, 1, 25, 137, 372, 160, 161, 7, 94, 373, 14, 369, 58, 327, 27, 70, 374, 71, 375, 376, 110, 377, 5, 371, 14, 160, 366, 7, 21]","['PRP', '', 'VBP', 'IN', 'NN', 'IN', 'NN', 'HYPH', 'JJ', 'NNS', 'IN', 'NN', 'CC', 'NN', '-LRB-', 'VBG', 'DT', '', 'NNS', 'IN', 'DT', 'JJ', 'NN', 'NN', 'NNP', '-RRB-', 'IN', 'JJ', '', 'NNS', 'IN', 'JJ', 'HYPH', 'NN', 'NNS', 'VBZ', 'RB', 'JJ', 'IN', 'NNS', '-LRB-', 'VBG', '', 'NN', 'CD', '-RRB-', '.']",,[],,0,2018-11-30 23:31:22.803601,1.0
+38,5,"Double mutants of parEΔtopB and parCΔtopB were barely viable,
+grew slowly, and were defective in chromosome segregation at permissive
+temperatures.","[378, 187, 1, 379, 19, 380, 71, 381, 382, 23, 14, 170, 383, 23, 19, 71, 384, 13, 146, 168, 94, 385, 14, 369, 21]","['JJ', 'NNS', 'IN', 'NNS', 'CC', 'NNS', 'VBD', 'RB', 'JJ', ',', '', 'VBD', 'RB', ',', 'CC', 'VBD', 'JJ', 'IN', 'NN', 'NN', 'IN', 'JJ', '', 'NNS', '.']",,[],,0,2018-11-30 23:31:22.984830,2.0
+39,5,"The topB mutant phenotype did not result from accumulation of toxic
+recombination intermediates, because it was not relieved by mutations in either
+recQ or recA.","[25, 377, 187, 35, 52, 53, 12, 386, 387, 1, 388, 14, 389, 390, 23, 232, 43, 71, 53, 391, 58, 392, 13, 116, 14, 393, 118, 394]","['DT', 'NN', 'JJ', 'NN', 'VBD', 'RB', 'VB', 'IN', 'NN', 'IN', 'JJ', '', 'NN', 'NNS', ',', 'IN', 'PRP', 'VBD', 'RB', 'VBN', 'IN', 'NNS', 'IN', 'DT', '', 'NNP', 'CC', 'NNP']",,[],,0,2018-11-30 23:31:23.093575,3.0
+40,5,"In addition, in an otherwise wild-type genetic background, ΔtopB
+cells treated with the type II topoisomerase inhibitor novobiocin displayed
+aberrant chromosome segregation.","[13, 395, 23, 13, 226, 396, 26, 27, 8, 39, 397, 23, 398, 14, 107, 399, 49, 25, 8, 150, 160, 400, 401, 402, 14, 403, 146, 168, 21]","['IN', 'NN', ',', 'IN', 'DT', 'RB', 'JJ', 'HYPH', 'NN', 'JJ', 'NN', ',', 'NNP', '', 'NNS', 'VBN', 'IN', 'DT', 'NN', 'NN', 'NN', 'NN', 'NNS', 'VBN', '', 'NN', 'NN', 'NN', '.']",,[],,0,2018-11-30 23:31:23.219804,4.0
+41,5,"This novobiocin sensitivity was attributable to 
+an increased demand for topoisomerase IV and is unlikely to define a new role for
+topoisomerase III; therefore, these results suggest that topoisomerase III
+participates in orderly and efficient chromosome segregation in E. coli.
+","[191, 401, 404, 71, 405, 32, 14, 226, 89, 406, 126, 160, 161, 19, 71, 407, 32, 295, 155, 279, 144, 126, 14, 160, 366, 408, 409, 23, 42, 12, 244, 108, 160, 366, 14, 410, 13, 411, 19, 412, 146, 168, 13, 413, 414, 153, 21, 14]","['DT', 'JJ', 'NN', 'VBD', 'JJ', 'TO', '', 'DT', 'VBN', 'NN', 'IN', 'NN', 'NNP', 'CC', 'VBZ', 'JJ', 'TO', 'VB', 'DT', 'JJ', 'NN', 'IN', '', 'NN', 'CD', ':', 'RB', ',', 'DT', 'NNS', 'VBP', 'IN', 'UH', 'NNP', '', 'NNS', 'IN', 'JJ', 'CC', 'JJ', 'NN', 'NN', 'IN', 'NNP', '_SP', 'NNS', '.', '']",,[],,0,2018-11-30 23:31:23.341244,5.0
+42,6,"Properly condensed chromosomes are necessary for accurate segregation of the
+sisters after DNA replication.","[415, 416, 146, 71, 417, 126, 418, 168, 1, 25, 14, 419, 351, 135, 420, 21]","['RB', 'VBN', 'NNS', 'VBP', 'JJ', 'IN', 'JJ', 'NN', 'IN', 'DT', '', 'NNS', 'IN', 'NN', 'NN', '.']",,[],,0,2018-11-30 23:31:23.913483,0.0
+43,6,"The Escherichia coli condesin is MukB, a
+structural maintenance of chromosomes (SMC)-like protein, which forms a complex
+with MukE and the kleisin MukF.","[25, 152, 153, 421, 71, 154, 23, 155, 14, 156, 157, 1, 146, 5, 422, 141, 23, 219, 199, 155, 149, 14, 49, 423, 19, 25, 424, 425]","['DT', 'NNP', 'VBZ', 'NN', 'VBZ', 'NN', ',', 'DT', '', 'JJ', 'NN', 'IN', 'NNS', '-LRB-', 'IN', 'NN', ',', 'WDT', 'VBZ', 'DT', 'JJ', '', 'IN', 'NNP', 'CC', 'DT', 'NN', 'NN']",,[],,0,2018-11-30 23:31:24.013139,1.0
+44,6,"MukB is known to be able to mediate knotting of a
+DNA ring, an intramolecular reaction.","[154, 71, 173, 32, 71, 426, 32, 339, 218, 1, 155, 14, 135, 427, 23, 226, 220, 428, 21]","['NN', 'VBZ', 'VBN', 'TO', 'VB', 'JJ', 'TO', 'VB', 'NN', 'IN', 'DT', '', 'NN', 'NN', ',', 'DT', 'JJ', 'NN', '.']",,[],,0,2018-11-30 23:31:24.137950,2.0
+45,6,"In our investigations of how MukB condenses
+DNA we discovered that it can also mediate catenation of two DNA rings, an
+intermolecular reaction.","[13, 43, 429, 1, 430, 154, 431, 14, 135, 43, 432, 108, 43, 433, 30, 339, 434, 1, 139, 135, 427, 23, 226, 14, 227, 428, 21]","['IN', 'PRP$', 'NNS', 'IN', 'WRB', 'NN', 'NNS', '', 'NN', 'PRP', 'VBD', 'IN', 'PRP', 'MD', 'RB', 'VB', 'NN', 'IN', 'CD', 'NN', 'NNS', ',', 'DT', '', 'JJ', 'NN', '.']",,[],,0,2018-11-30 23:31:24.216198,3.0
+46,6,"This activity of MukB requires DNA binding by the head
+domains of the protein but does not require either ATP or its partner proteins
+MukE or MukF.","[191, 195, 1, 154, 228, 135, 208, 58, 25, 435, 14, 186, 1, 25, 141, 204, 52, 53, 228, 116, 436, 118, 43, 437, 141, 14, 423, 118, 425]","['DT', 'NN', 'IN', 'NN', 'VBZ', 'NN', 'VBG', 'IN', 'DT', 'NN', '', 'NNS', 'IN', 'DT', 'NN', 'CC', 'VBZ', 'RB', 'VB', 'CC', 'NNP', 'CC', 'PRP$', 'NN', 'NNS', '', 'NNP', 'CC', 'NNP']",,[],,0,2018-11-30 23:31:24.331067,4.0
+47,6,"The ability of MukB to mediate DNA catenation underscores its
+potential for bringing distal regions of a chromosome together.
+","[25, 438, 1, 154, 32, 339, 135, 434, 439, 43, 14, 38, 126, 440, 441, 442, 1, 155, 146, 363, 21, 14]","['DT', 'NN', 'IN', 'NN', 'TO', 'VB', 'NN', 'NN', 'VBZ', 'PRP$', '', 'NN', 'IN', 'VBG', 'JJ', 'NNS', 'IN', 'DT', 'NN', 'RB', '.', '']",,[],,0,2018-11-30 23:31:24.458478,5.0
+48,7,"Intrinsically disordered proteins (IDPs) play important roles in many biological 
+systems.","[443, 444, 141, 5, 445, 7, 142, 124, 144, 13, 274, 446, 14, 447, 21]","['RB', 'VBN', 'NNS', '-LRB-', 'NNS', '-RRB-', 'VBP', 'JJ', 'NNS', 'IN', 'JJ', 'JJ', '', 'NNS', '.']",,[],,0,2018-11-30 23:31:24.968871,0.0
+49,7,"Given the vast conformational space that IDPs can explore, the
+thermodynamics of the interactions with their partners is closely linked to their
+biological functions.","[448, 25, 449, 450, 451, 108, 445, 433, 452, 23, 25, 14, 453, 1, 25, 40, 49, 43, 437, 71, 454, 224, 32, 43, 14, 446, 262, 21]","['VBN', 'DT', 'JJ', 'JJ', 'NN', 'WDT', 'NNS', 'MD', 'VB', ',', 'DT', '', 'NNS', 'IN', 'DT', 'NNS', 'IN', 'PRP$', 'NNS', 'VBZ', 'RB', 'VBN', 'IN', 'PRP$', '', 'JJ', 'NNS', '.']",,[],,0,2018-11-30 23:31:25.064730,1.0
+50,7,"Intrinsically disordered regions of Phe-Gly nucleoporins
+(FG Nups) that contain multiple phenylalanine-glycine repeats are of particular
+interest, as their interactions with transport factors (TFs) underlie the
+paradoxically rapid yet also highly selective transport of macromolecules
+mediated by the nuclear pore complex.","[443, 444, 442, 1, 455, 27, 456, 310, 14, 5, 309, 457, 7, 108, 458, 2, 459, 27, 460, 461, 71, 1, 462, 14, 463, 23, 56, 43, 40, 49, 464, 465, 5, 466, 7, 467, 25, 14, 468, 469, 470, 30, 314, 471, 464, 1, 472, 14, 339, 58, 25, 250, 251, 149, 21]","['RB', 'VBN', 'NNS', 'IN', 'NNP', 'HYPH', 'NNP', 'NNS', '', '-LRB-', 'NNP', 'NNPS', '-RRB-', 'WDT', 'VBP', 'JJ', 'NN', 'HYPH', 'NN', 'NNS', 'VBP', 'IN', 'JJ', '', 'NN', ',', 'IN', 'PRP$', 'NNS', 'IN', 'NN', 'NNS', '-LRB-', 'NNS', '-RRB-', 'VBP', 'DT', '', 'RB', 'JJ', 'CC', 'RB', 'RB', 'JJ', 'NN', 'IN', 'NNS', '', 'VBN', 'IN', 'DT', 'JJ', 'NN', 'JJ', '.']",,[],,0,2018-11-30 23:31:25.194520,2.0
+51,7,"Here, we used NMR and isothermal titration 
+calorimetry to thermodynamically characterize these multivalent interactions.
+","[176, 23, 43, 473, 474, 19, 475, 476, 14, 477, 32, 478, 45, 42, 479, 40, 21, 14]","['RB', ',', 'PRP', 'VBD', 'NNP', 'CC', 'JJ', 'NN', '', 'NN', 'TO', 'RB', 'VB', 'DT', 'JJ', 'NNS', '.', '']",,[],,0,2018-11-30 23:31:25.448200,3.0
+52,7,"These analyses revealed that a combination of low per-FG motif affinity and the
+enthalpy-entropy balance prevents high-avidity interaction between FG Nups and
+TFs, whereas the large number of FG motifs promotes frequent FG-TF contacts,
+resulting in enhanced selectivity.","[42, 480, 481, 108, 155, 482, 1, 483, 484, 27, 309, 485, 486, 19, 25, 14, 487, 27, 488, 489, 490, 327, 27, 491, 40, 41, 309, 457, 19, 14, 466, 23, 347, 25, 492, 493, 1, 309, 485, 494, 495, 309, 27, 466, 496, 23, 14, 12, 13, 215, 497, 21]","['DT', 'NNS', 'VBD', 'IN', 'DT', 'NN', 'IN', 'JJ', 'IN', 'HYPH', 'NN', 'NN', 'NN', 'CC', 'DT', '', 'NN', 'HYPH', 'NN', 'NN', 'VBZ', 'JJ', 'HYPH', 'NN', 'NN', 'IN', 'NNP', 'NNPS', 'CC', '', 'NNS', ',', 'IN', 'DT', 'JJ', 'NN', 'IN', 'NN', 'NNS', 'VBZ', 'JJ', 'NN', 'HYPH', 'NNP', 'NNS', ',', '', 'VBG', 'IN', 'VBN', 'NN', '.']",,[],,0,2018-11-30 23:31:25.554109,4.0
+53,7,"Our thermodynamic model underlines the
+importance of functional disorder of FG Nups.","[43, 453, 280, 498, 25, 14, 499, 1, 178, 444, 1, 309, 457, 21]","['PRP$', 'JJ', 'NN', 'VBZ', 'DT', '', 'NN', 'IN', 'JJ', 'NN', 'IN', 'NNP', 'NNPS', '.']",,[],,0,2018-11-30 23:31:25.804095,5.0
+54,7,"It helps explain the rapid and
+selective translocation of TFs through the nuclear pore complex and further
+expands our understanding of the mechanisms of ""fuzzy"" interactions involving
+IDPs.","[43, 277, 500, 25, 469, 19, 14, 471, 501, 1, 466, 207, 25, 250, 251, 149, 19, 502, 14, 304, 43, 285, 1, 25, 294, 1, 503, 504, 503, 40, 505, 14, 445, 21]","['PRP', 'VBZ', 'VB', 'DT', 'JJ', 'CC', '', 'JJ', 'NN', 'IN', 'NNS', 'IN', 'DT', 'JJ', 'NN', 'JJ', 'CC', 'JJ', '', 'VBZ', 'PRP$', 'NN', 'IN', 'DT', 'NNS', 'IN', '``', 'JJ', ""''"", 'NNS', 'VBG', '', 'NNS', '.']",,[],,0,2018-11-30 23:31:25.870147,6.0
