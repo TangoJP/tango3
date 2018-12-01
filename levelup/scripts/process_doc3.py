@@ -4,7 +4,7 @@ import spacy
 import json
 from levelup.scripts.basic_metrics import (
     WordMetrics, SentenceMetrics, DocumentMetrics)
-from levelup.scripts.analyzers import WordAnalyzer, SentenceAnalyzer, DocumentAnalyzer
+from levelup.scripts.parsers import WordParser, SentenceParser, DocumentParser
 from levelup.scripts.vocabulary import (
     VocabularyCounter, VocabularyMapper)
 from levelup.scripts.custom_database import CSVDatabase, JSONDatabase
@@ -48,13 +48,14 @@ for i, f in enumerate(data_files):
     path = DATA_DIR_ROOT + f
     with open(path, 'r') as infile:
         text = infile.read()
-    doc_analyzer = DocumentAnalyzer(
+    doc_parser = DocumentParser(
         text, i, mapper_vocab, cumu_vocab_counts, db_words, db_sents)
     
-    doc_analyzer.analyze()
+    doc_parser.analyze()
+    doc_parser.write2csvdb(db_documents)
 
     print('='*20, f, '='*20)
-    for k, v in doc_analyzer.to_dict().items():
+    for k, v in doc_parser.to_dict().items():
         print("{}: {}".format(k, v))
     print('\n')
 
