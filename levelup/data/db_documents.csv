@@ -1,1 +1,1 @@
-_doc_id,num_characters,num_words,num_sentences,_pos_structure_counts,_relative_pronoun_counts,_counts,difficulty,_date_added
+document_id,num_characters,num_words,num_sentences,pos_structure_counts,relative_pronoun_counts,counts,difficulty,date_added

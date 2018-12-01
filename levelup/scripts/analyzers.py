@@ -71,9 +71,9 @@ class SentenceAnalyzer:
         self.sentence = sentence
         self.mapper_vocab = mapper_vocab
         self.cumu_vocab_counts = cumu_vocab_counts
-        self._sent_metrics = SentenceMetrics(
+        self.sent_metrics = SentenceMetrics(
             doc_id, sent_id, in_doc_sentence_index, self.sentence)
-        self._db_words = db_words
+        self.db_words = db_words
 
     def _check_words(self):
         """
@@ -85,16 +85,16 @@ class SentenceAnalyzer:
             
             # Update the cumu_vocab and words database
             word_analyzer.add_word_count(self.cumu_vocab_counts)
-            word_analyzer.write2csvdb(self._db_words)   # placeholder DB
+            word_analyzer.write2csvdb(self.db_words)   # placeholder DB
 
             # Update the vocabulary and cumulative counts
             self.mapper_vocab.write()
             self.cumu_vocab_counts.write()
 
             # Assign values to Sentence Metrics attributes
-            self._sent_metrics._word_ids.append(word_analyzer.word_id)
-            self._sent_metrics._pos_tags.append(word_analyzer.word_metrics.pos_tag)
-            self._sent_metrics._ent_types.append(word_analyzer.word_metrics.ent_type)
+            self.sent_metrics.word_ids.append(word_analyzer.word_id)
+            self.sent_metrics.pos_tags.append(word_analyzer.word_metrics.pos_tag)
+            self.sent_metrics.ent_types.append(word_analyzer.word_metrics.ent_type)
 
     def _check_pos_structure(self):
         pass
@@ -112,20 +112,10 @@ class SentenceAnalyzer:
         self._find_tense()
 
     def to_dict(self):
-        dict_attrs = {
-            "sentence_id": self._sent_metrics._sentence_id,
-            "document_id": self._sent_metrics._doc_id,
-            "in_doc_sentence_index": self._sent_metrics._in_doc_sentence_index,
-            "raw_text": self._sent_metrics.raw_text,
-            "word_ids": self._sent_metrics._word_ids,
-            "pos_tags": self._sent_metrics._pos_tags,
-            "pos_structure": self._sent_metrics._pos_structure,
-            "relative_pronouns": self._sent_metrics._relative_pronouns,
-            "tense": self._sent_metrics._tense,
-            "difficulty": self._sent_metrics._difficualty,
-            "date_added": self._sent_metrics._date_added
-        }
-        return dict_attrs
+        """
+        Return attributes of self.word_metrics as dict
+        """
+        return self.sent_metrics.__dict__
 
     def to_frame(self):
         """
@@ -152,33 +142,33 @@ class DocumentAnalyzer:
                  db_words, db_sents, model='en'):
         self.nlp = spacy.load(model)
         self.text = text
-        self._doc_id = doc_id
+        self.doc_id = doc_id
         self.mapper_vocab = mapper_vocab
         self.cumu_vocab_counts = cumu_vocab_counts
-        self._doc_metrics = DocumentMetrics(self._doc_id)
-        self._db_words = db_words
-        self._db_sents = db_sents
+        self.doc_metrics = DocumentMetrics(self.doc_id)
+        self.db_words = db_words
+        self.db_sents = db_sents
         self.document_metrics = DocumentMetrics(doc_id)
 
     def _check_words(self):
         print("Processing document with Spacy...")
         doc = self.nlp(self.text)
 
-        next_sent_id = len(self._db_sents)
+        next_sent_id = len(self.db_sents)
         for i, sent in enumerate(doc.sents):
             sent_analyzer = SentenceAnalyzer(
-                self._doc_id,
+                self.doc_id,
                 next_sent_id + i,
                 i, sent,
                 self.mapper_vocab,
                 self.cumu_vocab_counts,
-                self._db_words
+                self.db_words
             )
             sent_analyzer.analyze()
-            sent_analyzer.write2csvdb(self._db_sents)
+            sent_analyzer.write2csvdb(self.db_sents)
 
-            self._doc_metrics.num_sentences += 1
-            self._doc_metrics.num_words += len(sent_analyzer._sent_metrics._word_ids)
+            self.doc_metrics.num_sentences += 1
+            self.doc_metrics.num_words += len(sent_analyzer.sent_metrics.word_ids)
     
     def _count_pos_structures(self):
         pass
@@ -197,18 +187,7 @@ class DocumentAnalyzer:
 
     
     def to_dict(self):
-        dict_attrs = {
-            "document_id": self._doc_metrics._doc_id,
-            "num_characters": self._doc_metrics.num_characters,
-            "num_words": self._doc_metrics.num_words,
-            "num_sentences": self._doc_metrics.num_sentences,
-            "pos_structure_counts": self._doc_metrics._pos_structure_counts,
-            "relative_pronoun_counts": self._doc_metrics._relative_pronoun_counts,
-            "tense_counts": self._doc_metrics._counts,
-            "difficulty": self._doc_metrics.difficulty,
-            "date_added": self._doc_metrics._date_added
-        }
-        return dict_attrs
+        return self.doc_metrics.__dict__
     
     def to_frame(self):
         """

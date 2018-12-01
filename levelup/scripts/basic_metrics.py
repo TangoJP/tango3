@@ -28,33 +28,33 @@ class SentenceMetrics:
         """
         sentence : Spacy "sentence" from doc iterator
         """
-        self._doc_id = doc_id
-        self._sentence_id = sent_id
-        self._in_doc_sentence_index = in_doc_sentence_index
+        self.document_id = doc_id
+        self.sentence_id = sent_id
+        self.in_doc_sentence_index = in_doc_sentence_index
         self.raw_text = sentence.text
-        self._word_ids = []
-        self._pos_tags = []
-        self._ent_types = []
-        self._pos_structure = ""        # Use of part-of-speech structures
-        self._relative_pronouns = []    # Use of relative pronouns
-        self._tense = ""                # Tense of the sentence
-        self._difficualty = 0           # Assigned measure of difficult        
-        self._date_added = dt.datetime.now()
+        self.word_ids = []
+        self.pos_tags = []
+        self.ent_types = []
+        self.pos_structure = ""        # Use of part-of-speech structures
+        self.relative_pronouns = []    # Use of relative pronouns
+        self.tense = ""                # Tense of the sentence
+        self.difficualty = 0           # Assigned measure of difficult        
+        self.date_added = dt.datetime.now()
 
 class DocumentMetrics:
     def __init__(self, doc_id):
-        self._doc_id = doc_id
+        self.document_id = doc_id
         self.num_characters = 0     # w/o white spaces
         self.num_words = 0
         self.num_sentences = 0
-        self._pos_structure_counts = {
+        self.pos_structure_counts = {
             "SV": 0,
             "SVC": 0,
             "SVO": 0,
             "SVOO": 0,
             "SVOC": 0
         }
-        self._relative_pronoun_counts = {
+        self.relative_pronoun_counts = {
             "which": 0,     # the book which I bought
             "that": 0,      # the person that I saw
             "where": 0,     # the place where...
@@ -63,7 +63,7 @@ class DocumentMetrics:
             "why": 0,       # the reason why...
             "how": 0        # the way how...
         }
-        self._counts = {
+        self.counts = {
             "present_perfect": 0,               # I have finished...
             "present_perfect_continuous": 0,    # It's been raining
             "past_perfect": 0,                  # I had done...
@@ -73,4 +73,4 @@ class DocumentMetrics:
             "future_perfect_continuous": 0      # I will ahve been reading for...
         }  
         self.difficulty = 0
-        self._date_added = dt.datetime.now()
+        self.date_added = dt.datetime.now()
