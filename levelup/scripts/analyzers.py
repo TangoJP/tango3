@@ -11,17 +11,23 @@ from levelup.scripts.custom_database import CSVDatabase
 
 class WordAnalyzer:
     def __init__(self, token, mapper_vocab):
+        """
+        mapper_vocab : JSONDatabase(wrapper=VocabularyMapper)
+        """
         self.token = token
         self.lemmatized_token = token.lemma_
-        self.mapper_vocab = mapper_vocab.json
-        self.is_new = True if self.mapper_vocab.get(self.lemmatized_token) is None else False
-        self._word_id = self.mapper_vocab.get_word_id(self.lemmatized_token)
+        self.mapper_vocab = mapper_vocab
+        self.is_new = True if self.mapper_vocab.data.get(self.lemmatized_token) is None else False
+        self._word_id = self.mapper_vocab.data.get_word_id(self.lemmatized_token)
         self._word_metrics = WordMetrics(self._word_id, self.token)
 
     def add_word_count(self, vocab_counts):
-        vocab_counts.json.increment_or_insert(self.lemmatized_token, self.mapper_vocab)
+        """
+        vocab_counts : JSONDatabase(wrapper=VocabularyCounter)
+        """
+        vocab_counts.data.increment_or_insert(self.lemmatized_token, self.mapper_vocab.data)
         self._word_metrics._num_appearance_cumulative = \
-            vocab_counts.json[self.mapper_vocab[self.lemmatized_token]]
+            vocab_counts.data[self.mapper_vocab.data[self.lemmatized_token]]
 
     def to_dict(self):
         dict_attrs = {
@@ -65,6 +71,8 @@ class SentenceAnalyzer:
                  db_words):
         """
         sentence : Spacy "sentence" from doc iterator
+        mapper_vocab : JSONDatabase(wrapper=VocabularyMapper)
+        cumu_vocab_counts : JSONDatabase(wrapper=VocabularyCounter)
         db_words : CSVDatabase instance (for now)
         """
         # Attribute initialization and/or declarations
@@ -86,6 +94,9 @@ class SentenceAnalyzer:
             # Update the cumu_vocab and words database
             word_analyzer.add_word_count(self.cumu_vocab_counts)
             word_analyzer.write2csvdb(self._db_words)   # placeholder DB
+
+            self.mapper_vocab.write()
+            self.cumu_vocab_counts.write()
 
             # Assign values to Sentence Metrics attributes
             self._sent_metrics._word_ids.append(word_analyzer._word_id)
@@ -141,18 +152,29 @@ class SentenceAnalyzer:
 
 class DocumentAnalyzer:
 
-    def __init__(self, doc_id, model='en_vectors_web_lg'):
+    def __init__(self, doc_id, 
+                 mapper_vocab, cumu_vocab_counts,
+                 db_words, db_sents, model='en'):
         self.nlp = spacy.load(model)
         self._doc_id = doc_id
-        self.vocabulary_and_counts = {}
+        self.mapper_vocab = mapper_vocab.json
+        self.cumu_vocab_counts = cumu_vocab_counts.json
+        self._db_words = db_words
+        self._db_sents = db_sents
         self.document_metrics = DocumentMetrics(doc_id)
 
     def analyze(self, text):
         print("Processing document with Spacy...")
         doc = self.nlp(text)
 
-        for sent in doc.sents:
-            sent_analyzer = SentenceAnalyser()
+        next_sent_id = len(self._db_sents)
+        for i, sent in enumerate(doc.sents):
+            sent_analyzer = SentenceAnalyzer(
+                self._doc_id,
+                next_sent_id + i,
+                i, sent,
+
+            )
             sent_analyzer.analyze()
             sent_analyzer.write()
 

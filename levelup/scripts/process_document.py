@@ -99,11 +99,11 @@ def process_sentences(text):
     # cumu_vocab_counts.write()
 
     print('Vocabulary (length={:d}):'.format(len(mapper_vocab)))
-    print(mapper_vocab.json)
+    print(mapper_vocab.data)
     print('\n')
 
     print('Cumulative Vocabulary Counts (length={:d}):'.format(len(cumu_vocab_counts)))
-    print(cumu_vocab_counts.json)
+    print(cumu_vocab_counts.data)
     print('\n')
 
     print('Word Database (length={:d}) (unique words={:d}):'\

@@ -26,13 +26,13 @@ class JSONDatabase:
     def __init__(self, db_path, wrapper=None):
         self.db_path = db_path
         with open(self.db_path, 'rb') as infile:
-            self.json = json.load(infile)
+            self.data = json.load(infile)
         if wrapper:
-            self.json = wrapper(self.json)
+            self.data = wrapper(self.data)
     
     def __len__(self):
-        return len(self.json)
+        return len(self.data)
     
     def write(self):
         with open(self.db_path, 'w') as outfile:
-            json.dump(self.json, outfile)
+            json.dump(self.data, outfile)

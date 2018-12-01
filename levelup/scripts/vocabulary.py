@@ -31,6 +31,9 @@ class VocabularyCounter(dict):
         self.update(dict(*args, **kwargs))
     
     def increment_or_insert(self, lemmatized_word, mapper_vocab):
+        """
+        mapper_vocab : VocabularyMapper()
+        """
         _word_id = mapper_vocab.get_word_id(lemmatized_word)
         if self.get(_word_id) is None:
             self[_word_id] = 1
