@@ -5,16 +5,23 @@ import datetime as dt
 
 class WordMetrics:
     def __init__(self, word_id, token):
-        self._word_id = word_id
-        self._lemmatized_word = token.lemma_
-        self._pos_tag = token.tag_
-        self._num_appearance_cumulative = 0  # cumulative frequency of appearance of the word
-        self._num_appearance_daily = 0       # trailing daily frequency of the word 
-        self._num_appearance_weekly = 0      # trailing weekly frequency of the word
-        self._num_appearance_weekly = 0     # trailing montly frequency of the word
-        self._num_appearance_yearly = 0      # trailing yearly frequency of the word
+        self.word_id = word_id
+        self.lemmatized_word = token.lemma_
+        self.num_characters = len(self.lemmatized_word)
+        self.pos_tag = token.tag_
+        self.ent_type = token.ent_type_
+        self.is_punct = token.is_punct
+        self.is_bracket = token.is_bracket
+        self.is_quote = token.is_quote
+        self.is_currency = token.is_currency
+        self.prob = token.prob
+        # self._num_appearance_cumulative = 0  # cumulative frequency of appearance of the word
+        # self._num_appearance_daily = 0       # trailing daily frequency of the word 
+        # self._num_appearance_weekly = 0      # trailing weekly frequency of the word
+        # self._num_appearance_weekly = 0     # trailing montly frequency of the word
+        # self._num_appearance_yearly = 0      # trailing yearly frequency of the word
         self.difficulty = 0
-        self._date_added = dt.datetime.now()
+        self.date_added = dt.datetime.now()
         
 class SentenceMetrics:
     def __init__(self, doc_id, sent_id, in_doc_sentence_index, sentence):
@@ -27,6 +34,7 @@ class SentenceMetrics:
         self.raw_text = sentence.text
         self._word_ids = []
         self._pos_tags = []
+        self._ent_types = []
         self._pos_structure = ""        # Use of part-of-speech structures
         self._relative_pronouns = []    # Use of relative pronouns
         self._tense = ""                # Tense of the sentence

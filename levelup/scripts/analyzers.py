@@ -18,30 +18,22 @@ class WordAnalyzer:
         self.lemmatized_token = token.lemma_
         self.mapper_vocab = mapper_vocab
         self.is_new = True if self.mapper_vocab.data.get(self.lemmatized_token) is None else False
-        self._word_id = self.mapper_vocab.data.get_word_id(self.lemmatized_token)
-        self._word_metrics = WordMetrics(self._word_id, self.token)
+        self.word_id = self.mapper_vocab.data.get_word_id(self.lemmatized_token)
+        self.word_metrics = WordMetrics(self.word_id, self.token)
 
     def add_word_count(self, vocab_counts):
         """
         vocab_counts : JSONDatabase(wrapper=VocabularyCounter)
         """
         vocab_counts.data.increment_or_insert(self.lemmatized_token, self.mapper_vocab.data)
-        self._word_metrics._num_appearance_cumulative = \
+        self.word_metrics.num_appearance_cumulative = \
             vocab_counts.data[self.mapper_vocab.data[self.lemmatized_token]]
-
+    
     def to_dict(self):
-        dict_attrs = {
-            "word_id": self._word_metrics._word_id,
-            "lemmatized_word": self._word_metrics._lemmatized_word,
-            "pos_tag": self._word_metrics._pos_tag,
-            "num_appearance_cumulative": self._word_metrics._num_appearance_cumulative,
-            "num_appearance_daily": self._word_metrics._num_appearance_daily,
-            "num_appearance_weekly": self._word_metrics._num_appearance_weekly,
-            "num_appearance_yearly": self._word_metrics._num_appearance_yearly,
-            "difficulty": self._word_metrics.difficulty,
-            "date_added": self._word_metrics._date_added
-        }
-        return dict_attrs
+        """
+        Return attributes of self.word_metrics as dict
+        """
+        return self.word_metrics.__dict__
 
     def to_frame(self):
         df = pd.DataFrame([self.to_dict()])
@@ -90,17 +82,19 @@ class SentenceAnalyzer:
         """
         for token in self.sentence:
             word_analyzer = WordAnalyzer(token, self.mapper_vocab)
-
+            
             # Update the cumu_vocab and words database
             word_analyzer.add_word_count(self.cumu_vocab_counts)
             word_analyzer.write2csvdb(self._db_words)   # placeholder DB
 
+            # Update the vocabulary and cumulative counts
             self.mapper_vocab.write()
             self.cumu_vocab_counts.write()
 
             # Assign values to Sentence Metrics attributes
-            self._sent_metrics._word_ids.append(word_analyzer._word_id)
-            self._sent_metrics._pos_tags.append(word_analyzer._word_metrics._pos_tag)
+            self._sent_metrics._word_ids.append(word_analyzer.word_id)
+            self._sent_metrics._pos_tags.append(word_analyzer.word_metrics.pos_tag)
+            self._sent_metrics._ent_types.append(word_analyzer.word_metrics.ent_type)
 
     def _check_pos_structure(self):
         pass

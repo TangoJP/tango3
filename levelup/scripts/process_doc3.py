@@ -33,9 +33,11 @@ db_words = CSVDatabase(PATH_DB_WORDS)
 
 # Load vocabulary mapper
 mapper_vocab = JSONDatabase(PATH_MAPPER_VOCAB, wrapper=VocabularyMapper)
+mapper_vocab.data = VocabularyMapper({})
 
 # Load vocabulary mapper
 cumu_vocab_counts = JSONDatabase(PATH_CUMU_VOCAB_COUNTS, wrapper=VocabularyCounter)
+cumu_vocab_counts.data = VocabularyCounter({})
 
 # Load Document Frequency master file
 with open(PATH_DOCUMENT_FREQ, 'rb') as infile:
@@ -66,7 +68,7 @@ print('\n')
 
 print('Word Database (length={:d}) (unique words={:d}):'\
     .format(len(db_words), int(db_words.df['word_id'].nunique())))
-print(db_words.df[['word_id', 'lemmatized_word', 'pos_tag', 'date_added']])
+print(db_words.df[['word_id', 'lemmatized_word', 'pos_tag', 'ent_type', 'date_added']])
 print('\n')
 
 print('Sentence Database (length={:d})'.format(len(db_sents)))
