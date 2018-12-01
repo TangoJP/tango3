@@ -124,6 +124,8 @@ class SentenceParser(BaseParser):
         pass
     
     def analyze(self):
+        print("  Processing sentence #{:d} with Spacy..."\
+                .format(self.metrics.in_doc_sentence_index))
         self._check_words()
         self._check_pos_structure()
         self._find_relative_nouns()
@@ -147,8 +149,7 @@ class DocumentParser(BaseParser):
 
         self.is_new = True    # This implicitly assumes that every document is new. Attribute needed for write2csvdb()
 
-    def _check_words(self):
-        print("Processing document with Spacy...")
+    def _check_sents(self):
         doc = self.nlp(self.text)
 
         next_sent_id = len(self.db_sents)
@@ -177,7 +178,8 @@ class DocumentParser(BaseParser):
         pass
     
     def analyze(self):
-        self._check_words()
+        print("Processing document #{:d} with Spacy...".format(self.doc_id))
+        self._check_sents()
         self._count_pos_structures()
         self._count_relative_pronouns()
         self._count_tenses()

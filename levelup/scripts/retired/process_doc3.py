@@ -9,13 +9,13 @@ from levelup.scripts.vocabulary import (
     VocabularyCounter, VocabularyMapper)
 from levelup.scripts.custom_database import CSVDatabase, JSONDatabase
 
-PATH_DATA_ROOT = 'levelup/data/'
-PATH_DB_DOCUMENTS = 'levelup/data/db_documents.csv'
-PATH_DB_SENTENCES = 'levelup/data/db_sentences.csv'
-PATH_DB_WORDS = 'levelup/data/db_words.csv'
-PATH_MAPPER_VOCAB = 'levelup/data/mapper_vocabulary.json'
-PATH_CUMU_VOCAB_COUNTS = 'levelup/data/cumulative_vocab_counts.json'
-PATH_DOCUMENT_FREQ = 'levelup/data/document_frequency.json'
+PATH_DATA_ROOT = 'levelup/tests/test_data/'
+PATH_DB_DOCUMENTS = PATH_DATA_ROOT + 'db_documents.csv'
+PATH_DB_SENTENCES = PATH_DATA_ROOT + 'db_sentences.csv'
+PATH_DB_WORDS = PATH_DATA_ROOT + 'db_words.csv'
+PATH_MAPPER_VOCAB = PATH_DATA_ROOT + 'mapper_vocabulary.json'
+PATH_CUMU_VOCAB_COUNTS = PATH_DATA_ROOT + 'cumulative_vocab_counts.json'
+PATH_DOCUMENT_FREQ = PATH_DATA_ROOT + 'document_frequency.json'
 
 DATA_DIR_ROOT = 'levelup/data/raw_data/test/pubmed/'
 data_files = [
