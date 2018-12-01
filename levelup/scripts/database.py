@@ -9,3 +9,6 @@ try:
 except Exception as e:
     print("Failed!")
     raise ConnectionError("{}".format(e))
+
+class WordMetricsORM:
+    pass
