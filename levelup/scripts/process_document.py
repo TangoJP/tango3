@@ -26,14 +26,16 @@ db_sents = CSVDatabase(PATH_DB_SENTENCES)
 db_words = CSVDatabase(PATH_DB_WORDS)
 
 # Load vocabulary mapper
-with open(PATH_MAPPER_VOCAB, 'rb') as infile:
-    mapper_vocab = json.load(infile)
-    mapper_vocab = VocabularyMapper(mapper_vocab)
+mapper_vocab = JSONDatabase(PATH_MAPPER_VOCAB, wrapper=VocabularyMapper)
+# with open(PATH_MAPPER_VOCAB, 'rb') as infile:
+#     mapper_vocab = json.load(infile)
+#     mapper_vocab = VocabularyMapper(mapper_vocab)
 
 # Load vocabulary mapper
-with open(PATH_CUMU_VOCAB_COUNTS, 'rb') as infile:
-    cumu_vocab_counts = json.load(infile)
-    cumu_vocab_counts = VocabularyCounter(cumu_vocab_counts)
+cumu_vocab_counts = JSONDatabase(PATH_CUMU_VOCAB_COUNTS, wrapper=VocabularyCounter)
+# with open(PATH_CUMU_VOCAB_COUNTS, 'rb') as infile:
+#     cumu_vocab_counts = json.load(infile)
+#     cumu_vocab_counts = VocabularyCounter(cumu_vocab_counts)
 
 # Load Document Frequency master file
 with open(PATH_DOCUMENT_FREQ, 'rb') as infile:
@@ -91,15 +93,17 @@ def process_sentences(text):
         sent_analyzer = SentenceAnalyzer(0, i+10, i, s, 
             mapper_vocab, cumu_vocab_counts, db_words)
         sent_analyzer.analyze()
-
         sent_analyzer.write2csvdb(db_sents)
 
+    # mapper_vocab.write()
+    # cumu_vocab_counts.write()
+
     print('Vocabulary (length={:d}):'.format(len(mapper_vocab)))
-    print(mapper_vocab)
+    print(mapper_vocab.json)
     print('\n')
 
     print('Cumulative Vocabulary Counts (length={:d}):'.format(len(cumu_vocab_counts)))
-    print(cumu_vocab_counts)
+    print(cumu_vocab_counts.json)
     print('\n')
 
     print('Word Database (length={:d}) (unique words={:d}):'\

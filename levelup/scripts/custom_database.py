@@ -34,5 +34,5 @@ class JSONDatabase:
         return len(self.json)
     
     def write(self):
-        with open(self.db_path, 'wb') as outfile:
+        with open(self.db_path, 'w') as outfile:
             json.dump(self.json, outfile)

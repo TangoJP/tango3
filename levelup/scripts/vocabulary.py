@@ -1,4 +1,5 @@
 import pandas
+from levelup.scripts.custom_database import JSONDatabase
 
 class VocabularyMapper(dict):
 
@@ -7,8 +8,8 @@ class VocabularyMapper(dict):
         self.update(dict(*args, **kwargs))
 
     def insert_if_new(self, lemmatized_word):
-        new_or_not  = self.get(lemmatized_word)
-        if new_or_not is None:
+        is_new  = self.get(lemmatized_word)
+        if is_new is None:
             self[lemmatized_word] = len(self)
         else:
             pass

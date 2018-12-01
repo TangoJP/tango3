@@ -13,15 +13,15 @@ class WordAnalyzer:
     def __init__(self, token, mapper_vocab):
         self.token = token
         self.lemmatized_token = token.lemma_
-        self.mapper_vocab = mapper_vocab
+        self.mapper_vocab = mapper_vocab.json
         self.is_new = True if self.mapper_vocab.get(self.lemmatized_token) is None else False
         self._word_id = self.mapper_vocab.get_word_id(self.lemmatized_token)
         self._word_metrics = WordMetrics(self._word_id, self.token)
 
     def add_word_count(self, vocab_counts):
-        vocab_counts.increment_or_insert(self.lemmatized_token, self.mapper_vocab)
+        vocab_counts.json.increment_or_insert(self.lemmatized_token, self.mapper_vocab)
         self._word_metrics._num_appearance_cumulative = \
-            vocab_counts[self.mapper_vocab[self.lemmatized_token]]
+            vocab_counts.json[self.mapper_vocab[self.lemmatized_token]]
 
     def to_dict(self):
         dict_attrs = {
