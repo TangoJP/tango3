@@ -84,21 +84,22 @@ class SentenceORMParser(BaseORMParser):
         words database.
         """
         for token in self.sentence:
-            word_parser = WordORMParser(token, self.mapper_vocab)
-            
-            # Update the cumu_vocab and words database
-            word_parser.register_and_count(self.cumu_vocab_counts)
-            word_parser.write2db(self.session)
+            if (not token.is_punct) and (not token.is_space):
+                word_parser = WordORMParser(token, self.mapper_vocab)
+                
+                # Update the cumu_vocab and words database
+                word_parser.register_and_count(self.cumu_vocab_counts)
+                word_parser.write2db(self.session)
 
-            # Update the vocabulary and cumulative counts
-            self.mapper_vocab.write()
-            self.cumu_vocab_counts.write()
+                # Update the vocabulary and cumulative counts
+                self.mapper_vocab.write()
+                self.cumu_vocab_counts.write()
 
-            # Assign values to Sentence Metrics attributes
-            if word_parser.is_new:
-                self.metrics.word_ids.append(word_parser.word_id)
-                self.metrics.pos_tags.append(word_parser.metrics.pos_tag)
-                self.metrics.ent_types.append(word_parser.metrics.ent_type)
+                # Assign values to Sentence Metrics attributes
+                if word_parser.is_new:
+                    self.metrics.word_ids.append(word_parser.word_id)
+                    self.metrics.pos_tags.append(word_parser.metrics.pos_tag)
+                    self.metrics.ent_types.append(word_parser.metrics.ent_type)
 
     def _check_pos_structure(self):
         pass

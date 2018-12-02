@@ -15,9 +15,9 @@ class WordMetricsORM(ORMBase):
     num_characters = Column(Integer, default=0)
     pos_tag = Column(String, default="")
     ent_type = Column(String, default="")
-    is_punct = Column(Boolean, default=False)
-    is_bracket = Column(Boolean, default=False)
-    is_quote = Column(Boolean, default=False)
+    # is_punct = Column(Boolean, default=False)
+    # is_bracket = Column(Boolean, default=False)
+    # is_quote = Column(Boolean, default=False)
     is_currency = Column(Boolean, default=False)
     prob = Column(Float, default=0.)
     difficulty = Column(Float, default=0.)
@@ -29,15 +29,14 @@ class WordMetricsORM(ORMBase):
                 .format(self.word_id, self.lemmatized_word, self.pos_tag, self.ent_type)
 
     def initialize(self, token):
-        # self.word_id = word_id
         lemma = token.lemma_
         self.lemmatized_word = lemma if lemma != '-PRON-' else token.text.lower()
         self.num_characters = len(self.lemmatized_word)
         self.pos_tag = token.tag_
         self.ent_type = token.ent_type_
-        self.is_punct = token.is_punct
-        self.is_bracket = token.is_bracket
-        self.is_quote = token.is_quote
+        # self.is_punct = token.is_punct
+        # self.is_bracket = token.is_bracket
+        # self.is_quote = token.is_quote
         self.is_currency = token.is_currency
         self.prob = token.prob
         self.difficulty = 0
@@ -59,7 +58,6 @@ class SentenceMetricsORM(ORMBase):
     tense = Column(String, default=[])                      # Tense of the sentence
     difficualty = Column(Float, default=0.)                 # Assigned measure of difficult        
     date_added = Column(DateTime)
-    date_updated = Column(DateTime)
 
     def __repr__(self):
         return "<SentenceMetricsORM(document_id={}, sentence_id={}, raw_text=\"{}\")>"\
@@ -71,6 +69,10 @@ class SentenceMetricsORM(ORMBase):
         self.word_ids = []
         self.pos_tags = []
         self.ent_types = []
+        self.date_added = dt.datetime.now()
+        self.pos_structure = []
+        self.relative_pronouns = []
+        self.tense = []
         self.date_added = dt.datetime.now()
 
 
