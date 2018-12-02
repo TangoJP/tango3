@@ -16,12 +16,12 @@ class TestWordMetricsORM(unittest.TestCase):
         engine = create_engine('postgresql+psycopg2://benkyo:study@127.0.0.1/levelup_test')
         self.Session = sessionmaker(bind=engine)
 
-        self.Base = declarative_base()
+        Base = declarative_base()
         # Drop any previously created table
-        self.Base.metadata.drop_all(
+        Base.metadata.drop_all(
             bind=engine, tables=[WordMetricsORM.__table__])
         # Then create a new one
-        self.Base.metadata.create_all(
+        Base.metadata.create_all(
             bind=engine, tables=[WordMetricsORM.__table__])
         
         nlp=spacy.load('en')
@@ -108,7 +108,7 @@ class TestWordMetricsORM(unittest.TestCase):
 
         for i, token in enumerate(self.doc):
             obj = WordMetricsORM(word_id=i+10)
-            obj.add_token(token)
+            obj.initialize(token)
             session.add(obj)
         session.commit()
 
@@ -146,20 +146,20 @@ class TestSentenceAndDocORM(unittest.TestCase):
 
         obj1 = SentenceMetricsORM(
             document_id = 0,
-            sentence_id = 0,
+            # sentence_id = 0,
             in_doc_sentence_index = 0,
             raw_text = 'Collect Dragon Balls!'
         )
 
         obj2 = SentenceMetricsORM(
             document_id = 0,
-            sentence_id = 1,
+            # sentence_id = 1,
             in_doc_sentence_index = 1,
             raw_text = 'Meet kame-sennin.'
         )
 
         obj3 = SentenceMetricsORM(document_id=0)
-        obj3.sentence_id = 2
+        # obj3.sentence_id = 2
         obj3.in_doc_sentence_index = 2
         obj3.raw_text = 'Goku can fly.'
         
@@ -167,16 +167,10 @@ class TestSentenceAndDocORM(unittest.TestCase):
         session.add(obj2)
         session.add(obj3)
 
-        first_obj = session.query(SentenceMetricsORM).filter_by(sentence_id=0).first()
-        second_obj = session.query(SentenceMetricsORM).filter_by(sentence_id=1).first()
-        third_obj = session.query(SentenceMetricsORM).filter_by(sentence_id=2).first()
-
-        print(first_obj)
-        print(second_obj)
-        print(third_obj)
-
-        
         session.commit()
+
+        for obj in session.query(SentenceMetricsORM).all():
+            print(obj)
 
         session.close()
 

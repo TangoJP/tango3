@@ -32,6 +32,7 @@ class SentenceMetrics:
         self.sentence_id = sent_id
         self.in_doc_sentence_index = in_doc_sentence_index
         self.raw_text = sentence.text
+        self.num_characters = len(self.raw_text)
         self.word_ids = []
         self.pos_tags = []
         self.ent_types = []

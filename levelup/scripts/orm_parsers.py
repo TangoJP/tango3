@@ -21,8 +21,9 @@ class AbstractORMParser(ABC):
 
 class BaseORMParser(AbstractORMParser):
     def write2db(self, session):
-        session.add(self.metrics)
-        session.commit()
+        if self.is_new:
+            session.add(self.metrics)
+            session.commit()
 
 
 class WordORMParser(BaseORMParser):
@@ -30,33 +31,35 @@ class WordORMParser(BaseORMParser):
         """
         mapper_vocab : JSONDatabase(wrapper=VocabularyMapper)
         """
-        # super().__init__()
+        lemma = token.lemma_
         self.token = token
-        self.lemmatized_token = token.lemma_
+        self.lemmatized_token = lemma if lemma != '-PRON-' else token.text.lower()
         self.mapper_vocab = mapper_vocab
         self.is_new = True if self.mapper_vocab.data.get(self.lemmatized_token) is None else False
         self.word_id = self.mapper_vocab.data.get_word_id(self.lemmatized_token)
-        self.metrics = WordMetrics(self.word_id, self.token)
+        if self.is_new:
+            self.metrics = WordMetricsORM(word_id=self.word_id)
+            self.metrics.initialize(self.token)
 
-    def add_word_count(self, vocab_counts):
+    def register_and_count(self, vocab_counts):
         """
         vocab_counts : JSONDatabase(wrapper=VocabularyCounter)
         """
-        vocab_counts.data.increment_or_insert(self.lemmatized_token, self.mapper_vocab.data)
-        self.metrics.num_appearance_cumulative = \
-            vocab_counts.data[self.mapper_vocab.data[self.lemmatized_token]]
+        if self.is_new:
+            vocab_counts.data.increment_or_insert(self.lemmatized_token, self.mapper_vocab.data)
+            self.metrics.num_appearance_cumulative = \
+                vocab_counts.data[self.mapper_vocab.data[self.lemmatized_token]]
 
     
-class SentenceORMParser(BaseParser):
+class SentenceORMParser(BaseORMParser):
 
     def __init__(self, 
                  doc_id, 
-                 sent_id, 
                  in_doc_sentence_index,
                  sentence,
                  mapper_vocab,
                  cumu_vocab_counts, 
-                 db_words):
+                 session):
         """
         sentence : Spacy "sentence" from doc iterator
         mapper_vocab : JSONDatabase(wrapper=VocabularyMapper)
@@ -67,9 +70,11 @@ class SentenceORMParser(BaseParser):
         self.sentence = sentence
         self.mapper_vocab = mapper_vocab
         self.cumu_vocab_counts = cumu_vocab_counts
-        self.metrics = SentenceMetrics(
-            doc_id, sent_id, in_doc_sentence_index, self.sentence)
-        self.db_words = db_words
+        self.metrics = SentenceMetricsORM(
+            document_id=doc_id, 
+            in_doc_sentence_index=in_doc_sentence_index)
+        self.metrics.initialize(self.sentence)
+        self.session = session
 
         self.is_new = True    # This implicitly assumes that every sentence is new. Attribute needed for write2csvdb()
 
@@ -82,17 +87,18 @@ class SentenceORMParser(BaseParser):
             word_parser = WordORMParser(token, self.mapper_vocab)
             
             # Update the cumu_vocab and words database
-            word_parser.add_word_count(self.cumu_vocab_counts)
-            word_parser.write2csvdb(self.db_words)   # placeholder DB
+            word_parser.register_and_count(self.cumu_vocab_counts)
+            word_parser.write2db(self.session)
 
             # Update the vocabulary and cumulative counts
             self.mapper_vocab.write()
             self.cumu_vocab_counts.write()
 
             # Assign values to Sentence Metrics attributes
-            self.metrics.word_ids.append(word_parser.word_id)
-            self.metrics.pos_tags.append(word_parser.metrics.pos_tag)
-            self.metrics.ent_types.append(word_parser.metrics.ent_type)
+            if word_parser.is_new:
+                self.metrics.word_ids.append(word_parser.word_id)
+                self.metrics.pos_tags.append(word_parser.metrics.pos_tag)
+                self.metrics.ent_types.append(word_parser.metrics.ent_type)
 
     def _check_pos_structure(self):
         pass
@@ -116,34 +122,32 @@ class DocumentORMParser(BaseORMParser):
 
     def __init__(self, text, doc_id, 
                  mapper_vocab, cumu_vocab_counts,
-                 db_words, db_sents, model='en'):
+                 session, model='en'):
         self.nlp = spacy.load(model)
         self.text = text
         self.doc_id = doc_id
         self.mapper_vocab = mapper_vocab
         self.cumu_vocab_counts = cumu_vocab_counts
-        self.metrics = DocumentMetrics(self.doc_id)
-        self.db_words = db_words
-        self.db_sents = db_sents
-        self.document_metrics = DocumentMetrics(doc_id)
+        self.metrics = DocumentMetricsORM()
+        self.session = session
 
         self.is_new = True    # This implicitly assumes that every document is new. Attribute needed for write2csvdb()
 
+        self.session.add(self.metrics)
+
     def _check_sents(self):
         doc = self.nlp(self.text)
-
-        next_sent_id = len(self.db_sents)
         for i, sent in enumerate(doc.sents):
             sent_parser = SentenceORMParser(
-                self.doc_id,
-                next_sent_id + i,
-                i, sent,
+                self.metrics.document_id,
+                i, 
+                sent,
                 self.mapper_vocab,
                 self.cumu_vocab_counts,
-                self.db_words
+                self.session
             )
             sent_parser.analyze()
-            sent_parser.write2csvdb(self.db_sents)
+            sent_parser.write2db(self.session)
 
             self.metrics.num_sentences += 1
             self.metrics.num_words += len(sent_parser.metrics.word_ids)
