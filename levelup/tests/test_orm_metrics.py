@@ -1,6 +1,7 @@
 import datetime as dt
 import psycopg2
 import unittest
+import spacy
 from sqlalchemy import (create_engine, Column, 
     Integer, String, Boolean, DateTime, Float, TEXT)
 from sqlalchemy.ext.declarative import declarative_base
@@ -22,6 +23,9 @@ class TestWordMetricsORM(unittest.TestCase):
         # Then create a new one
         self.Base.metadata.create_all(
             bind=engine, tables=[WordMetricsORM.__table__])
+        
+        nlp=spacy.load('en')
+        self.doc = nlp('It is nice to collect Dragon Balls, isn\'t it?')
 
     def test_insert_and_retrieve(self):
         print("="*15, "Testing WordMetricsORM", "="*15)
@@ -83,6 +87,8 @@ class TestWordMetricsORM(unittest.TestCase):
         session.add(obj3)
         session.add(obj4)
 
+        session.commit()
+
         first_obj = session.query(WordMetricsORM).filter_by(word_id=0).first()
         second_obj = session.query(WordMetricsORM).filter_by(word_id=1).first()
         third_obj = session.query(WordMetricsORM).filter_by(word_id=2).first()
@@ -93,10 +99,24 @@ class TestWordMetricsORM(unittest.TestCase):
         print(third_obj)
         print(fourth_obj)
 
-        session.commit()
-
         session.close()
 
+    def test_attribute_assignments(self):
+        print("="*15, "Testing WordMetricsORM.initialize()", "="*15)
+
+        session = self.Session()
+
+        for i, token in enumerate(self.doc):
+            obj = WordMetricsORM(word_id=i+10)
+            obj.add_token(token)
+            session.add(obj)
+        session.commit()
+
+        objs = session.query(WordMetricsORM).all()
+        for obj in objs:
+            print(obj)
+
+        session.close()
 
 class TestSentenceAndDocORM(unittest.TestCase):
 

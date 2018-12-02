@@ -28,6 +28,20 @@ class WordMetricsORM(ORMBase):
         return "<WordMetricsORM(word_id={}, lemmatized_word={}, pos_tag={}, ent_type={})>"\
                 .format(self.word_id, self.lemmatized_word, self.pos_tag, self.ent_type)
 
+    def add_token(self, token):
+        # self.word_id = word_id
+        lemma = token.lemma_
+        self.lemmatized_word = lemma if lemma != "-PRON-" else token.text.lower()
+        self.num_characters = len(self.lemmatized_word)
+        self.pos_tag = token.tag_
+        self.ent_type = token.ent_type_
+        self.is_punct = token.is_punct
+        self.is_bracket = token.is_bracket
+        self.is_quote = token.is_quote
+        self.is_currency = token.is_currency
+        self.prob = token.prob
+        self.difficulty = 0
+        self.date_added = dt.datetime.now()
 
 class SentenceMetricsORM(ORMBase):
     __tablename__ = 'sentences'
