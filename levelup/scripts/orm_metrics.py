@@ -1,5 +1,5 @@
 from sqlalchemy import (create_engine, Column, 
-    Integer, String, Boolean, DateTime, Float, TEXT)
+    Integer, String, Boolean, DateTime, Float, TEXT, ARRAY, ForeignKey)
 from sqlalchemy.ext.declarative import declarative_base
 from sqlalchemy.orm import sessionmaker
 import datetime as dt
@@ -11,31 +11,65 @@ class WordMetricsORM(ORMBase):
     __tablename__ = 'words'
 
     word_id = Column(Integer, primary_key=True)
-    lemmatized_word = Column(String)
-    num_characters = Column(Integer)
-    pos_tag = Column(String)
-    ent_type = Column(String)
-    is_punct = Column(Boolean)
-    is_bracket = Column(Boolean)
-    is_quote = Column(Boolean)
-    is_currency = Column(Boolean)
-    prob = Column(Float)
-    difficulty = Column(Float)
+    lemmatized_word = Column(String, default="")
+    num_characters = Column(Integer, default=0)
+    pos_tag = Column(String, default="")
+    ent_type = Column(String, default="")
+    is_punct = Column(Boolean, default=False)
+    is_bracket = Column(Boolean, default=False)
+    is_quote = Column(Boolean, default=False)
+    is_currency = Column(Boolean, default=False)
+    prob = Column(Float, default=0.)
+    difficulty = Column(Float, default=0.)
     date_added = Column(DateTime)
     date_updated = Column(DateTime)
 
     def __repr__(self):
-        return "<WordMetricsORM(word_id={:d}, lemmatized_word=\'{:s}\', pos_tag={}, ent_type={})>"\
+        return "<WordMetricsORM(word_id={}, lemmatized_word={}, pos_tag={}, ent_type={})>"\
                 .format(self.word_id, self.lemmatized_word, self.pos_tag, self.ent_type)
 
 
 class SentenceMetricsORM(ORMBase):
     __tablename__ = 'sentences'
 
-    pass
+    document_id = Column(Integer, ForeignKey("documents.document_id"))
+    sentence_id = Column(Integer, default=0, primary_key=True)
+    in_doc_sentence_index = Column(Integer, default=0)
+    raw_text = Column(String, default="")
+    word_ids = Column(ARRAY(Integer), default=[])
+    pos_tags = Column(ARRAY(String), default=[""])
+    ent_types = Column(ARRAY(String), default=[""])
+    pos_structure = Column(String, default=[""])              # Use of part-of-speech structures
+    relative_pronouns = Column(ARRAY(String), default=[""])   # Use of relative pronouns
+    tense = Column(String, default=[""])                      # Tense of the sentence
+    difficualty = Column(Float, default=0.)                 # Assigned measure of difficult        
+    date_added = Column(DateTime)
+    date_updated = Column(DateTime)
+
+    def __repr__(self):
+        return "<SentenceMetricsORM(document_id={}, sentence_id={}, raw_text={})>"\
+                .format(self.document_id, self.sentence_id, self.raw_text)
 
 
+class DocumentMetricsORM(ORMBase):
+    __tablename__ = 'documents'
 
+    document_id = Column(Integer, primary_key=True)
+    title = Column(String, default="")
+    authors = Column(ARRAY(String), default=[""])
+    categories = Column(ARRAY(String), default=[""])
+    source = Column(String, default="")
+    document_url = Column(String, default="")
+    num_characters = Column(Integer, default=0)    # w/o white spaces
+    num_words = Column(Integer, default=0)
+    num_sentences = Column(Integer, default=0)
+    difficualty = Column(Float, default=0.)                 # Assigned measure of difficult        
+    date_added = Column(DateTime)
+    date_updated = Column(DateTime)
+
+    def __repr__(self):
+        return "<DocumentMetricsORM(document_id={}, title={}, source={})>"\
+                .format(self.document_id, self.title, self.source)
 
 
 
