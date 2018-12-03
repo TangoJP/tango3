@@ -1,5 +1,6 @@
 import numpy as np
 import pandas as pd
+import datetime as dt
 import spacy
 import json
 from abc import ABC, abstractmethod, abstractclassmethod
@@ -27,7 +28,7 @@ class BaseORMParser(AbstractORMParser):
 
 
 class WordORMParser(BaseORMParser):
-    def __init__(self, token, mapper_vocab):
+    def __init__(self, token, mapper_vocab, session):
         """
         mapper_vocab : JSONDatabase(wrapper=VocabularyMapper)
         """
@@ -35,20 +36,25 @@ class WordORMParser(BaseORMParser):
         self.token = token
         self.lemmatized_token = lemma if lemma != '-PRON-' else token.text.lower()
         self.mapper_vocab = mapper_vocab
+        self.session = session
+
         self.is_new = True if self.mapper_vocab.data.get(self.lemmatized_token) is None else False
         self.word_id = self.mapper_vocab.data.get_word_id(self.lemmatized_token)
+
         if self.is_new:
             self.metrics = WordMetricsORM(word_id=self.word_id)
             self.metrics.initialize(self.token)
+        else:
+            self.metrics = session.query(WordMetricsORM).filter_by(word_id=self.word_id).one()
+            self.metrics.last_appearance = dt.datetime.now()
 
     def register_and_count(self, vocab_counts):
         """
         vocab_counts : JSONDatabase(wrapper=VocabularyCounter)
         """
-        if self.is_new:
-            vocab_counts.data.increment_or_insert(self.lemmatized_token, self.mapper_vocab.data)
-            self.metrics.num_appearance_cumulative = \
-                vocab_counts.data[self.mapper_vocab.data[self.lemmatized_token]]
+        vocab_counts.data.increment_or_insert(self.lemmatized_token, self.mapper_vocab.data)
+        self.metrics.num_appearance_cumulative = \
+            vocab_counts.data[self.mapper_vocab.data[self.lemmatized_token]]
 
     
 class SentenceORMParser(BaseORMParser):
@@ -85,7 +91,7 @@ class SentenceORMParser(BaseORMParser):
         """
         for token in self.sentence:
             if (not token.is_punct) and (not token.is_space):
-                word_parser = WordORMParser(token, self.mapper_vocab)
+                word_parser = WordORMParser(token, self.mapper_vocab, self.session)
                 
                 # Update the cumu_vocab and words database
                 word_parser.register_and_count(self.cumu_vocab_counts)
@@ -96,10 +102,9 @@ class SentenceORMParser(BaseORMParser):
                 self.cumu_vocab_counts.write()
 
                 # Assign values to Sentence Metrics attributes
-                if word_parser.is_new:
-                    self.metrics.word_ids.append(word_parser.word_id)
-                    self.metrics.pos_tags.append(word_parser.metrics.pos_tag)
-                    self.metrics.ent_types.append(word_parser.metrics.ent_type)
+                self.metrics.word_ids.append(word_parser.word_id)
+                self.metrics.pos_tags.append(word_parser.metrics.pos_tag)
+                self.metrics.ent_types.append(word_parser.metrics.ent_type)
 
     def _check_pos_structure(self):
         pass

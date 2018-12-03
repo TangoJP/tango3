@@ -13,16 +13,17 @@ class WordMetricsORM(ORMBase):
     word_id = Column(Integer, primary_key=True)
     lemmatized_word = Column(String, default="")
     num_characters = Column(Integer, default=0)
+    num_appearance_cumulative = Column(Integer, default=0)
     pos_tag = Column(String, default="")
     ent_type = Column(String, default="")
-    # is_punct = Column(Boolean, default=False)
-    # is_bracket = Column(Boolean, default=False)
-    # is_quote = Column(Boolean, default=False)
+    is_punct = Column(Boolean, default=False)
+    is_bracket = Column(Boolean, default=False)
+    is_quote = Column(Boolean, default=False)
     is_currency = Column(Boolean, default=False)
     prob = Column(Float, default=0.)
     difficulty = Column(Float, default=0.)
     date_added = Column(DateTime)
-    date_updated = Column(DateTime)
+    last_appearance = Column(DateTime)
 
     def __repr__(self):
         return "<WordMetricsORM(word_id={}, lemmatized_word='{}', pos_tag={}, ent_type={})>"\
@@ -32,15 +33,17 @@ class WordMetricsORM(ORMBase):
         lemma = token.lemma_
         self.lemmatized_word = lemma if lemma != '-PRON-' else token.text.lower()
         self.num_characters = len(self.lemmatized_word)
+        self.num_appearance_cumulative = 0
         self.pos_tag = token.tag_
         self.ent_type = token.ent_type_
-        # self.is_punct = token.is_punct
-        # self.is_bracket = token.is_bracket
-        # self.is_quote = token.is_quote
+        self.is_punct = token.is_punct
+        self.is_bracket = token.is_bracket
+        self.is_quote = token.is_quote
         self.is_currency = token.is_currency
         self.prob = token.prob
         self.difficulty = 0
         self.date_added = dt.datetime.now()
+        self.last_appearance = dt.datetime.now()
 
 class SentenceMetricsORM(ORMBase):
     __tablename__ = 'sentences'
@@ -80,23 +83,34 @@ class DocumentMetricsORM(ORMBase):
     __tablename__ = 'documents'
 
     document_id = Column(Integer, primary_key=True)
-    title = Column(String, default="")
-    authors = Column(ARRAY(String), default=[])
-    categories = Column(ARRAY(String), default=[])
-    source = Column(String, default="")
-    document_url = Column(String, default="")
-    num_characters = Column(Integer, default=0)    # w/o white spaces
-    num_words = Column(Integer, default=0)
-    num_sentences = Column(Integer, default=0)
-    difficualty = Column(Float, default=0.)                 # Assigned measure of difficult        
+    title = Column(String)
+    authors = Column(ARRAY(String))
+    categories = Column(ARRAY(String))
+    source = Column(String)
+    document_url = Column(String)
+    num_characters = Column(Integer)    # w/o white spaces
+    num_words = Column(Integer)
+    num_sentences = Column(Integer)
+    difficualty = Column(Float)                 # Assigned measure of difficult        
     date_added = Column(DateTime)
     date_updated = Column(DateTime)
 
     def __repr__(self):
-        return "<DocumentMetricsORM(document_id={}, title={}, source={}, num_words={})>"\
-                .format(self.document_id, self.title, self.source, self.num_words)
+        return "<DocumentMetricsORM(document_id={}, title={}, source={}, date_added={})>"\
+                .format(self.document_id, self.title, self.source, self.date_added)
 
-
+    def initialize(self):
+        self.title = ""
+        self.authors = []
+        self.categories = []
+        self.source = ""
+        self.document_url = ""
+        self.num_characters = 0
+        self.num_words = 0
+        self.num_sentences = 0
+        self.difficualty = 0.
+        self.date_added = dt.datetime.now()
+        self.date_updated = dt.datetime.now()
 
 
 
