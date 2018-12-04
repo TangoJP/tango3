@@ -146,10 +146,10 @@ class SentenceORMParser(BaseORMParser):
         """
         Tokenize the sentence, update the vocabulary as needed, and update the 
         words database with token metrics. It excludes registeration if the 
-        token is_punct or is_space
+        token is_punct, is_space, or is_digit
         """
         for token in self.sentence:
-            if (not token.is_punct) and (not token.is_space):
+            if (not token.is_punct) and (not token.is_space) and (not token.is_digit):
                 # Instantiate a WordORMParser, which may contain new or existing word_is
                 word_parser = WordORMParser(token, self.mapper_vocab, self.session)
                 

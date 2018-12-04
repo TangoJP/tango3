@@ -11,11 +11,12 @@ class WordMetricsORM(ORMBase):
     __tablename__ = 'words'
 
     word_id = Column(Integer, primary_key=True)
-    lemmatized_word = Column(String, default="")
-    num_characters = Column(Integer, default=0)
-    num_appearance_cumulative = Column(Integer, default=0)
-    pos_tag = Column(String, default="")
-    ent_type = Column(String, default="")
+    lemmatized_word = Column(String)
+    num_characters = Column(Integer)
+    num_appearance_cumulative = Column(Integer)
+    pos_tag = Column(String)
+    ent_type = Column(String)
+    is_stop = Column(Boolean)
     # is_punct = Column(Boolean, default=False)
     # is_bracket = Column(Boolean, default=False)
     # is_quote = Column(Boolean, default=False)
@@ -36,6 +37,7 @@ class WordMetricsORM(ORMBase):
         self.num_appearance_cumulative = 0
         self.pos_tag = token.tag_
         self.ent_type = token.ent_type_
+        self.is_stop = token.is_stop
         # self.is_punct = token.is_punct
         # self.is_bracket = token.is_bracket
         # self.is_quote = token.is_quote
@@ -57,9 +59,9 @@ class SentenceMetricsORM(ORMBase):
     noun_chunks = Column(ARRAY(String))
     pos_tags = Column(ARRAY(String))
     ent_types = Column(ARRAY(String))
-    pos_structure = Column(String, default=[])              # Use of part-of-speech structures
-    relative_pronouns = Column(ARRAY(String), default=[])   # Use of relative pronouns
-    tense = Column(String, default=[])                      # Tense of the sentence
+    pos_structure = Column(String)              # Use of part-of-speech structures
+    relative_pronouns = Column(ARRAY(String))   # Use of relative pronouns
+    tense = Column(String)                      # Tense of the sentence
     difficualty = Column(Float, default=0.)                 # Assigned measure of difficult        
     date_added = Column(DateTime)
 
@@ -77,7 +79,7 @@ class SentenceMetricsORM(ORMBase):
         self.date_added = dt.datetime.now()
         self.pos_structure = []
         self.relative_pronouns = []
-        self.tense = []
+        self.tense = ""
         self.date_added = dt.datetime.now()
 
 
