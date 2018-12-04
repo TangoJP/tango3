@@ -21,10 +21,11 @@ class AbstractORMParser(ABC):
 
 
 class BaseORMParser(AbstractORMParser):
-    def write2db(self, session):
+    def write2db(self, session, commit=True):
         if self.is_new:
             session.add(self.metrics)
-            session.commit()
+            if commit:
+                session.commit()
 
 
 class WordORMParser(BaseORMParser):
