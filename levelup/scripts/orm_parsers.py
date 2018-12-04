@@ -1,27 +1,37 @@
-import numpy as np
-import pandas as pd
 import datetime as dt
 import spacy
-import json
 from abc import ABC, abstractmethod, abstractclassmethod
-# from levelup.scripts.basic_metrics import (
-#     WordMetrics, SentenceMetrics, DocumentMetrics)
 from levelup.scripts.orm_metrics import (
-    WordMetricsORM, SentenceMetricsORM, DocumentMetricsORM
-)
+    WordMetricsORM, SentenceMetricsORM, DocumentMetricsORM)
 from levelup.scripts.vocabulary import (
     VocabularyCounter, VocabularyMapper)
 from levelup.scripts.custom_database import CSVDatabase
 
 
 class AbstractORMParser(ABC):
+    """
+    Abstract class for Object Reltional Mapping parsers that utilize
+    ORM via SQLAlchemy
+    """
     @abstractmethod
     def write2db(self, session):
+        """
+        A require method for writing the attributes on to a database connected
+        via 'session' input.
+        """
         pass
 
 
 class BaseORMParser(AbstractORMParser):
+    """
+    BaseORMParser that implements write2db() method required by
+    AbstractORMParser. Any object that inherits from this class must have an
+    attribute named 'metrics'
+    """
     def write2db(self, session, commit=True):
+        """
+        Write to the database by using SQLAlchemy's session.add() method.
+        """
         if self.is_new:
             session.add(self.metrics)
             if commit:
@@ -29,9 +39,35 @@ class BaseORMParser(AbstractORMParser):
 
 
 class WordORMParser(BaseORMParser):
+    """
+    A class for parsing a Token object (from Spacy) into a postgresql via
+    SQLAlchemy.
+    """
     def __init__(self, token, mapper_vocab, session):
         """
+        INPUTS:
+        =======
+        token : Token object from Spacy
         mapper_vocab : JSONDatabase(wrapper=VocabularyMapper)
+        session : session object from SQLAlchemy
+
+        ATTRIBUTES:
+        ===========
+        token : Token object
+            Fromt the input
+        lemmatized_token : str
+            Lemmatized token via token.lemma_ attribute of Spacy obj
+        mapper_vocab : JSONDatabase(wrapper=VocabularyMapper)
+            Maps a (lemmatized) word to a word ID
+        word_id : int
+            Word ID mapped by mapper_vocab
+        seesion : session created by sessionmaker() (SQLAlchemy)
+            Session object used to conduct transactions
+        is_new : boolean
+            True if lemmatized_token exists in mapper_vocab (i.e. it's a newly
+            encountered word)
+        metrics: WordMetricsORM object
+            ORM object to store token-related metrics / information.
         """
         lemma = token.lemma_
         self.token = token
@@ -42,24 +78,35 @@ class WordORMParser(BaseORMParser):
         self.is_new = True if self.mapper_vocab.data.get(self.lemmatized_token) is None else False
         self.word_id = self.mapper_vocab.data.get_word_id(self.lemmatized_token)
 
-        if self.is_new:
+        if self.is_new: # If new, create & initialize a new WordMetricsORM instance
             self.metrics = WordMetricsORM(word_id=self.word_id)
             self.metrics.initialize(self.token)
-        else:
+        else:           # If not new, retrive the existing obj with the word_id
             self.metrics = session.query(WordMetricsORM).filter_by(word_id=self.word_id).one()
             self.metrics.last_appearance = dt.datetime.now()
 
     def register_and_count(self, vocab_counts):
         """
+        Method that registers a token if it's a new one. Then, whether it's
+        a new one or not, increments a cumulative counts for that token.
+
         vocab_counts : JSONDatabase(wrapper=VocabularyCounter)
+            A JSON database for counting vocabulary. It does not have to be a
+            master counter that holds the cumulative # of appearance.
         """
+        # Update the vocab_counts
         vocab_counts.data.increment_or_insert(self.lemmatized_token, self.mapper_vocab.data)
+        
+        # Update the cumulative # of appearances for the word_id in WordMetricsORM
         self.metrics.num_appearance_cumulative = \
             vocab_counts.data[self.mapper_vocab.data[self.lemmatized_token]]
 
     
 class SentenceORMParser(BaseORMParser):
-
+    """
+    A class for parsing a Sentence object (from Spacy) into a postgresql via
+    SQLAlchemy.
+    """
     def __init__(self, 
                  doc_id, 
                  in_doc_sentence_index,
@@ -68,10 +115,20 @@ class SentenceORMParser(BaseORMParser):
                  cumu_vocab_counts, 
                  session):
         """
+        doc_id : int
+            ID of the document the sentence is from
+        in_doc_sentence_index : int
+            The index of the sentence within the document. If it's the first
+            sentence of the document, this would be 0. Then increments 
+            subsequently.
         sentence : Spacy "sentence" from doc iterator
+            Iterating 'sentence' yields Token objects.
         mapper_vocab : JSONDatabase(wrapper=VocabularyMapper)
+            Maps a (lemmatized) word to a word ID
         cumu_vocab_counts : JSONDatabase(wrapper=VocabularyCounter)
-        db_words : CSVDatabase instance (for now)
+            JSONDatabase that holds cumulative vocabulary counts
+        seesion : session created by sessionmaker() (SQLAlchemy)
+            Session object used to conduct transactions
         """
         # Attribute initialization and/or declarations
         self.sentence = sentence
@@ -83,18 +140,22 @@ class SentenceORMParser(BaseORMParser):
         self.metrics.initialize(self.sentence)
         self.session = session
 
-        self.is_new = True    # This implicitly assumes that every sentence is new. Attribute needed for write2csvdb()
+        self.is_new = True    # This implicitly assumes that every sentence is new. Attribute needed for write2db()
 
     def _check_words(self):
         """
         Tokenize the sentence, update the vocabulary as needed, and update the 
-        words database.
+        words database with token metrics. It excludes registeration if the 
+        token is_punct or is_space
         """
         for token in self.sentence:
             if (not token.is_punct) and (not token.is_space):
+                # Instantiate a WordORMParser, which may contain new or existing word_is
                 word_parser = WordORMParser(token, self.mapper_vocab, self.session)
                 
                 # Update the cumu_vocab and words database
+                # If token.is_new, it creates a new object, otherwise updates
+                # the database (word_parser.last_appearance instance would be updated)
                 word_parser.register_and_count(self.cumu_vocab_counts)
                 word_parser.write2db(self.session)
 
@@ -107,19 +168,32 @@ class SentenceORMParser(BaseORMParser):
                 self.metrics.pos_tags.append(word_parser.metrics.pos_tag)
                 self.metrics.ent_types.append(word_parser.metrics.ent_type)
 
+    def _check_noun_chunks(self):
+        """Collect noun chunks in the sentence using Spacy API"""
+        for chunk in self.sentence.noun_chunks:
+            # Add extra pre-processing code here later (i.e. replace() part)
+            self.metrics.noun_chunks.append(chunk.text.replace('\n', ' '))
+                    
     def _check_pos_structure(self):
+        """Identify gramatical structure of the sentence (e.g. SV, SVOO, etc)"""
         pass
 
     def _find_relative_nouns(self):
+        """Finds relative pronouns"""
         pass
 
     def _find_tense(self):
+        """Identifies the tense of the sentence"""
         pass
     
     def analyze(self):
+        """
+        Public API for runnng the sentence-level analysis.
+        """
         print("  Processing sentence #{:d} with Spacy..."\
                 .format(self.metrics.in_doc_sentence_index))
         self._check_words()
+        self._check_noun_chunks()
         self._check_pos_structure()
         self._find_relative_nouns()
         self._find_tense()
@@ -135,11 +209,13 @@ class DocumentORMParser(BaseORMParser):
         self.doc_id = doc_id
         self.mapper_vocab = mapper_vocab
         self.cumu_vocab_counts = cumu_vocab_counts
+
         self.metrics = DocumentMetricsORM()
-        self.session = session
+        self.metrics.initialize()
 
         self.is_new = True    # This implicitly assumes that every document is new. Attribute needed for write2csvdb()
 
+        self.session = session
         self.session.add(self.metrics)
 
     def _check_sents(self):

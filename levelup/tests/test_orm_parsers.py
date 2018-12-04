@@ -69,6 +69,7 @@ class TestDocumentORMParser(unittest.TestCase):
         print("="*15, "SentenceMetricsORM Objects", "="*15)
         for obj in session.query(SentenceMetricsORM).all():
             print(obj)
+            # print('\t{}'.format(obj.noun_chunks))
         
         print("="*15, "WordMetricsORM Objects", "="*15)
         for obj in session.query(WordMetricsORM).all():

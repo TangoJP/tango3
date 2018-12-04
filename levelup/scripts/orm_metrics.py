@@ -16,9 +16,9 @@ class WordMetricsORM(ORMBase):
     num_appearance_cumulative = Column(Integer, default=0)
     pos_tag = Column(String, default="")
     ent_type = Column(String, default="")
-    is_punct = Column(Boolean, default=False)
-    is_bracket = Column(Boolean, default=False)
-    is_quote = Column(Boolean, default=False)
+    # is_punct = Column(Boolean, default=False)
+    # is_bracket = Column(Boolean, default=False)
+    # is_quote = Column(Boolean, default=False)
     is_currency = Column(Boolean, default=False)
     prob = Column(Float, default=0.)
     difficulty = Column(Float, default=0.)
@@ -36,9 +36,9 @@ class WordMetricsORM(ORMBase):
         self.num_appearance_cumulative = 0
         self.pos_tag = token.tag_
         self.ent_type = token.ent_type_
-        self.is_punct = token.is_punct
-        self.is_bracket = token.is_bracket
-        self.is_quote = token.is_quote
+        # self.is_punct = token.is_punct
+        # self.is_bracket = token.is_bracket
+        # self.is_quote = token.is_quote
         self.is_currency = token.is_currency
         self.prob = token.prob
         self.difficulty = 0
@@ -54,6 +54,7 @@ class SentenceMetricsORM(ORMBase):
     raw_text = Column(String)
     num_characters = Column(Integer)
     word_ids = Column(ARRAY(Integer))
+    noun_chunks = Column(ARRAY(String))
     pos_tags = Column(ARRAY(String))
     ent_types = Column(ARRAY(String))
     pos_structure = Column(String, default=[])              # Use of part-of-speech structures
@@ -70,6 +71,7 @@ class SentenceMetricsORM(ORMBase):
         self.raw_text = sentence.text
         self.num_characters = len(self.raw_text)
         self.word_ids = []
+        self.noun_chunks = []
         self.pos_tags = []
         self.ent_types = []
         self.date_added = dt.datetime.now()
