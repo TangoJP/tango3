@@ -12,7 +12,7 @@ PATH_DB_WORDS = PATH_TESTDATA_ROOT + 'db_words.csv'
 PATH_MAPPER_VOCAB = PATH_TESTDATA_ROOT + 'mapper_vocabulary.json'
 PATH_CUMU_VOCAB_COUNTS = PATH_TESTDATA_ROOT + 'cumulative_vocab_counts.json'
 PATH_DOCUMENT_FREQ = PATH_TESTDATA_ROOT + 'document_frequency.json'
-DATA_DIR_ROOT = 'levelup/data/raw_data/test/pubmed/'
+DATA_DIR_ROOT = 'levelup/data/raw_data/test/pubmed_small/'
 
 # create list of paths for document files
 data_files = [
