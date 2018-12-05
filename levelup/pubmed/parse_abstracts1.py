@@ -10,20 +10,16 @@ from levelup.scripts.custom_database import JSONDatabase
 from levelup.scripts.orm_parsers import DocumentORMParser
 from levelup.scripts.orm_metrics import (
     WordMetricsORM, SentenceMetricsORM, DocumentMetricsORM)
-from levelup.tests.create_pubmed_testset import create_pubmed_testset
+from levelup.tests.create_empty_dbs import create_empty_jsondbs
 
 PATH_ROOT = 'levelup/pubmed/'
 PATH_MAPPER_VOCAB = PATH_ROOT + 'mapper_vocabulary.json'
 PATH_CUMU_VOCAB_COUNTS = PATH_ROOT + 'cumulative_vocab_counts.json'
 PATH_DOCUMENT_FREQ = PATH_ROOT + 'document_frequency.json'
 
+create_empty_jsondbs(PATH_MAPPER_VOCAB, PATH_CUMU_VOCAB_COUNTS)
 mapper_vocab = JSONDatabase(PATH_MAPPER_VOCAB, wrapper=VocabularyMapper)
-mapper_vocab.data = VocabularyMapper({})
-mapper_vocab.write()
-
 cumu_vocab_counts = JSONDatabase(PATH_CUMU_VOCAB_COUNTS, wrapper=VocabularyCounter)
-cumu_vocab_counts.data = VocabularyCounter({})
-cumu_vocab_counts.write()
 
 engine = create_engine('postgresql+psycopg2://postgres:postgres@127.0.0.1/levelup_abstracts1')
 Base = declarative_base()
