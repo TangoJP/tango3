@@ -7,8 +7,7 @@ use postgres::{Connection, TlsMode};
 fn main() {
     let conn = match Connection::connect(
         "postgresql+psycopg2://postgres:postgres@127.0.0.1/levelup_abstracts1",
-        TlsMode::None
-    ) {
+        TlsMode::None) {
         Ok(conn) => {
             println!("Connection successfully made.");
             conn
