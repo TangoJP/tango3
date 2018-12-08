@@ -9,21 +9,21 @@ use postgres::rows::Rows;
 // use std::fmt;
 
 pub struct WordsSelector<'a> {//<Tz: TimeZone> {
+    select_columns: Vec<&'a str>,
     pos_tag: String,
     ent_type: String,
     exclude_stop: bool,
     // difficulty: f64,
     //last_appearance: DateTime<Tz>,
-    select_columns: Vec<&'a str>,
     row_limit: Option<i32>,
 }
 
 impl<'a> WordsSelector<'a> {
     pub fn new(
+            select_columns: Vec<&'a str>,
             pos_tag: &str, 
             ent_type: &str, 
             exclude_stop: bool,
-            select_columns: Vec<&'a str>,
             row_limit: Option<i32>
         ) -> WordsSelector<'a> {
 
@@ -92,16 +92,21 @@ impl<'a> WordsSelector<'a> {
         }
     }
 
-    fn _limit_statement(&self, limit: i32) -> String {
+    fn _limit_statement(&self) -> String {
         let mut stmt = "LIMIT ".to_string();
-        stmt.push_str(&limit.to_string());
-        stmt
+
+        if let Some(i) = self.row_limit {
+            stmt.push_str(&(i.to_string()));
+            stmt
+        } else { "".to_string() }
+
     }
 
-    pub fn create_statement(&self, selection: Vec<&str>, from: &str, limit: Option<i32>) -> String {
+    pub fn create_statement(&self, selection: Vec<&str>, from: &str) -> String {
         let mut base_stmt = self._select_statement(selection);
         let from_stmt = self._from_statement(from);
         let where_stmt = self._where_statement();
+        let limit_stmt = self._limit_statement();
         
         base_stmt.push_str(" ");
         base_stmt.push_str(&from_stmt);         // Add FROM stmt
@@ -109,13 +114,11 @@ impl<'a> WordsSelector<'a> {
             base_stmt.push_str(" ");
             base_stmt.push_str(&where_stmt);
         } else {}
-
-        if let Some(i) = limit {
-            let limit_stmt = self._limit_statement(i);
+        if limit_stmt != "" {                   // Add WHERE stmt
             base_stmt.push_str(" ");
             base_stmt.push_str(&limit_stmt);
         } else {}
-
+        
         base_stmt.push_str(";");
         base_stmt
     }
@@ -125,9 +128,8 @@ impl<'a> WordsSelector<'a> {
 fn select_from_words_database(
         conn: Connection, 
         selector: WordsSelector,
-        selection: Vec<&str>, 
-        limit: Option<i32>) -> Result<Rows, postgres::Error> {
-    let stmt = selector.create_statement(selection, "words", limit);
+        selection: Vec<&str>) -> Result<Rows, postgres::Error> {
+    let stmt = selector.create_statement(selection, "words");
 
     println!("SQL statement:\n\"{}\"", stmt);
 
@@ -150,7 +152,7 @@ mod tests {
         println!("ent_type: {:?}", selector1.ent_type);
         println!("exclude_stop: {:?}", selector1.exclude_stop);
 
-        let stmt1 = selector1.create_statement(selection1, "words", Some(5));
+        let stmt1 = selector1.create_statement(selection1, "words");
         println!("Limit to 5 rows");
         println!("{}", &stmt1);
         println!("\n");
@@ -161,7 +163,7 @@ mod tests {
         println!("ent_type: {:?}", selector2.ent_type);
         println!("exclude_stop: {:?}", selector2.exclude_stop);
 
-        let stmt2 = selector2.create_statement(selection2, "words", None);
+        let stmt2 = selector2.create_statement(selection2, "words");
         println!("No limit to # rows");
         println!("{}", &stmt2);
         println!("\n");
@@ -171,7 +173,7 @@ mod tests {
     fn test_query_with_selector(){
         println!("========== Testing Statement Full Words Selection ==========");
 
-        let selector = WordsSelector::new("NN", "", true, vec!["word_id"], Some(5));
+        let selector = WordsSelector::new("NN", "", true, vec!["word_id"], Some(10));
         let selection = vec!["word_id", "lemmatized_word", "pos_tag"];
 
         println!("pos_tag: {:?}", selector.pos_tag);
@@ -191,7 +193,7 @@ mod tests {
             }
         };
 
-        let rows = select_from_words_database(conn, selector, selection, Some(20)).unwrap();
+        let rows = select_from_words_database(conn, selector, selection).unwrap();
 
         println!("word_id | lemmatized_word | pos_tag");
         println!("------------------------------------");
