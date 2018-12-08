@@ -1,9 +1,12 @@
 extern crate postgres;
 extern crate chrono;
 
+pub mod sql;
+
 use std::vec::Vec;
 use postgres::{Connection, TlsMode};
 use postgres::rows::Rows;
+// use sql;
 // use chrono::{DateTime, Local, TimeZone};
 // use std::io;
 // use std::fmt;
@@ -101,7 +104,6 @@ impl<'a> WordsSelector<'a> {
             stmt.push_str(&(i.to_string()));
             stmt
         } else { "".to_string() }
-
     }
 
     pub fn create_statement(&self) -> String {
