@@ -2,7 +2,7 @@ extern crate postgres;
 extern crate chrono;
 
 use std::vec::Vec;
-use std::string::ToString;
+// use std::string::ToString;
 
 fn select_all_statement() -> String {
     "SELECT *".to_string()
@@ -29,7 +29,7 @@ fn from_statement(from: &str) -> String {
 
 fn where_clause_in() {}
 
-fn where_clause_equality<T: PartialEq+ToString>(column: &str, value: T) -> String {
+fn where_clause_equality<T: PartialEq + ToString>(column: &str, value: T) -> String {
     let mut stmt = column.to_string();
     stmt.push_str("=");
     stmt.push_str(&(value.to_string()));
@@ -50,15 +50,16 @@ fn where_clause_range() {}
 
 fn where_statement(clauses: Vec<String>) {}
 
-fn orderby_statement<T>(select_columns: Vec<&str>, orderby: Vec<T>, desc: bool) -> String {
-    if orderby.iter().any(|&col| !select_columns.contains(col)) {
+fn orderby_statement<T: PartialEq + ToString>(select_columns: Vec<T>, orderby: Vec<T>, desc: bool) -> String {
+    if orderby.iter().any(|col| !select_columns.contains(&col)) {
         println!("Selected ORDER BY columns are not all in the selected columns");
-        stmt = ""
+        let stmt = "".to_string();
+        stmt
     } else {
         let mut stmt = "ORDER BY ".to_string();
         let num_columns = select_columns.len();
         for (i, column) in select_columns.iter().enumerate() {
-            stmt.push_str(column);
+            stmt.push_str(&column.to_string());
             // append ", " if the column is not the last one selected
             if i != num_columns - 1 {
                 stmt.push_str(", ");
@@ -71,7 +72,7 @@ fn orderby_statement<T>(select_columns: Vec<&str>, orderby: Vec<T>, desc: bool) 
     }
 }
 
-fn limit_statement(num_rows: Option(i32)) -> String {
+fn limit_statement(num_rows: Option<i32>) -> String {
     let mut stmt = "LIMIT ".to_string();
     if let Some(i) = num_rows {
         stmt.push_str(&(i.to_string()));
