@@ -137,41 +137,6 @@ mod tests {
     }
 
     #[test]
-    #[ignore]
-    fn test_new_word_selector() {
-        println!("========== Testing new() on WordsSelector ==========");
-
-        let selector = WordsSelector::new("NN", "", false);
-        println!("pos_tag: {:?}", selector.pos_tag);
-        println!("ent_type: {:?}", selector.ent_type);
-        println!("exclude_stop: {:?}", selector.exclude_stop);
-        println!("\n");
-    }
-
-    #[test]
-    #[ignore]
-    fn test_create_statement1() {
-        println!("========== Testing Statement Creation on WordsSelector #1 ==========");
-
-        let selection = vec!["word_id", "lemmatized_word", "pos_tag"];
-        let selector = WordsSelector::new("NN", "", true);
-        let mut stmt = selector._create_select_statement(selection);
-        let from_stmt = selector._create_from_statement("words");
-        let where_stmt = selector._create_where_statement();
-
-        stmt.push_str(" ");
-        stmt.push_str(&from_stmt);
-        if where_stmt != "" {
-            stmt.push_str(" ");
-            stmt.push_str(&where_stmt);
-        } else {}
-        stmt.push_str(";");
-
-        println!("{}", &stmt);
-
-    }
-
-    #[test]
     fn test_word_selector() {
         println!("========== Testing Statement Creation on WordsSelector ==========");
 
@@ -188,3 +153,5 @@ mod tests {
 
     }
 }
+
+
