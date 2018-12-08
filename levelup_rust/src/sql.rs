@@ -4,6 +4,11 @@ extern crate chrono;
 use std::vec::Vec;
 // use std::string::ToString;
 
+enum Select<'a> {
+    All,
+    Columns {columns: Vec<&'a str>},
+}
+
 fn select_all_statement() -> String {
     "SELECT *".to_string()
 }

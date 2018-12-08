@@ -1,7 +1,9 @@
 extern crate postgres;
+extern crate counter;
+
+pub mod analyzer;
 
 use postgres::{Connection, TlsMode};
-
 
 
 fn main() {
@@ -18,22 +20,9 @@ fn main() {
         }
     };
     
-    let statement1 = conn.prepare(
-        "SELECT word_id, lemmatized_word, pos_tag FROM words ORDER BY 1 LIMIT 5"
-    ).unwrap();
-
-    let statement2 = conn.prepare(
-        "SELECT COUNT(*) FROM words"
-    ).unwrap();
-
-    for row in &statement1.query(&[]).unwrap() {
-            let word_id: i32 = row.get(0);
-            let lemmatized_word: String = row.get(1);
-            let pos_tag: String = row.get(2);
-            println!("{:?}\t{:?}\t{:?}", word_id, lemmatized_word, pos_tag);
-
+    for i in 0..5 {
+        let count_map = analyzer::retrieve_document_counts(&conn, i);
+        println!("Doc{}: {:?}", i, count_map);
     }
-    let res = &statement2.query(&[]).unwrap();
-    let count: i64 = res.get(0).get(0);         //For postgres Int8, use Rust i64 for conversion. Otherwise FromSql trait won't work
-    println!("{:?}", count)
+    
 }
