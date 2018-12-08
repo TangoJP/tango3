@@ -31,35 +31,23 @@ impl<'a> WordsSelector<'a> {
             row_limit: Option<i32>
         ) -> WordsSelector<'a> {
 
-            WordsSelector {
-                select_columns: select_columns,
-                from: "words".to_string(),
-                pos_tag: pos_tag.to_string(),
-                ent_type: ent_type.to_string(),
-                exclude_stop:exclude_stop,
-                // difficulty: difficulty,
-                row_limit: row_limit,
-            }
-
+        WordsSelector {
+            select_columns: select_columns,
+            from: "words".to_string(),
+            pos_tag: pos_tag.to_string(),
+            ent_type: ent_type.to_string(),
+            exclude_stop:exclude_stop,
+            // difficulty: difficulty,
+            row_limit: row_limit,
         }
+    }
 
     fn _select_statement(&self) -> String {
-        let mut base_stmt = "SELECT ".to_string();
-        let num_columns = self.select_columns.len();
-        for (i, column) in self.select_columns.iter().enumerate() {
-            base_stmt.push_str(column);
-            // append ", " if the column is not the last one selected
-            if i != num_columns - 1 {
-                base_stmt.push_str(", ");
-            }
-        }
-        base_stmt
+        sql::select_statement(self.select_columns.clone())
     }
 
     fn _from_statement(&self) -> String {
-        let mut base_stmt = "FROM ".to_string();
-        base_stmt.push_str(&self.from);
-        base_stmt
+        sql::from_statement(&self.from)
     }
 
     fn _where_statement(&self) -> String {
@@ -98,12 +86,7 @@ impl<'a> WordsSelector<'a> {
     }
 
     fn _limit_statement(&self) -> String {
-        let mut stmt = "LIMIT ".to_string();
-
-        if let Some(i) = self.row_limit {
-            stmt.push_str(&(i.to_string()));
-            stmt
-        } else { "".to_string() }
+        sql::limit_statement(self.row_limit)
     }
 
     pub fn create_statement(&self) -> String {

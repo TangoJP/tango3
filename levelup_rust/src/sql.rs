@@ -8,7 +8,7 @@ fn select_all_statement() -> String {
     "SELECT *".to_string()
 }
 
-fn select_statement(select_columns: Vec<&str>) -> String {
+pub fn select_statement<'a>(select_columns: Vec<&'a str>) -> String {
     let mut stmt = "SELECT ".to_string();
     let num_columns = select_columns.len();
     for (i, column) in select_columns.iter().enumerate() {
@@ -21,7 +21,7 @@ fn select_statement(select_columns: Vec<&str>) -> String {
     stmt
 }
 
-fn from_statement(from: &str) -> String {
+pub fn from_statement(from: &str) -> String {
     let mut stmt = "FROM ".to_string();
     stmt.push_str(from);
     stmt
@@ -72,7 +72,7 @@ fn orderby_statement<T: PartialEq + ToString>(select_columns: Vec<T>, orderby: V
     }
 }
 
-fn limit_statement(num_rows: Option<i32>) -> String {
+pub fn limit_statement(num_rows: Option<i32>) -> String {
     let mut stmt = "LIMIT ".to_string();
     if let Some(i) = num_rows {
         stmt.push_str(&(i.to_string()));
