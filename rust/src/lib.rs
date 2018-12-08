@@ -28,28 +28,28 @@ impl<'a> WordsSelector<'a> {
             row_limit: Option<i32>
         ) -> WordsSelector<'a> {
 
-        WordsSelector {
-            select_columns: select_columns,
-            from: "words".to_string(),
-            pos_tag: pos_tag.to_string(),
-            ent_type: ent_type.to_string(),
-            exclude_stop:exclude_stop,
-            // difficulty: difficulty,
-            row_limit: row_limit,
+            WordsSelector {
+                select_columns: select_columns,
+                from: "words".to_string(),
+                pos_tag: pos_tag.to_string(),
+                ent_type: ent_type.to_string(),
+                exclude_stop:exclude_stop,
+                // difficulty: difficulty,
+                row_limit: row_limit,
+            }
 
         }
-    }
 
     fn _select_statement(&self) -> String {
         let mut base_stmt = "SELECT ".to_string();
-
         let num_columns = self.select_columns.len();
-        for (i, word) in self.select_columns.iter().enumerate() {
-            base_stmt.push_str(word);
+        for (i, column) in self.select_columns.iter().enumerate() {
+            base_stmt.push_str(column);
+            // append ", " if the column is not the last one selected
             if i != num_columns - 1 {
                 base_stmt.push_str(", ");
             }
-        };
+        }
         base_stmt
     }
 
@@ -125,7 +125,15 @@ impl<'a> WordsSelector<'a> {
         base_stmt
     }
 
-    pub fn query(&self) {}
+    pub fn query(&self, conn: Connection) -> Result<Rows, postgres::Error> {
+        let stmt = self.create_statement();
+        println!("SQL statement:\n\"{}\"", stmt);
+
+        let command = conn.prepare(&stmt).unwrap();
+        let rows = command.query(&[]);
+        rows
+    }
+
 }
 
 
