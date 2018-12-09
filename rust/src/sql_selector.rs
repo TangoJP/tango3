@@ -1,13 +1,7 @@
-extern crate postgres;
-extern crate chrono;
-
-pub mod sql;
-pub mod analyzer;
-
 use std::vec::Vec;
 use postgres::{Connection, TlsMode};
 use postgres::rows::Rows;
-// use chrono::{DateTime, Local, TimeZone};
+use crate::sql;
 
 pub struct WordsSelector<'a> {//<Tz: TimeZone> {
     select_columns: Vec<&'a str>,   // To be switched to Enum for select *
@@ -116,9 +110,7 @@ impl<'a> WordsSelector<'a> {
         let rows = command.query(&[]);
         rows
     }
-
 }
-
 
 pub fn select_from_words_database(
         conn: Connection, 
@@ -131,7 +123,6 @@ pub fn select_from_words_database(
     let rows = command.query(&[]);
     rows
 }
-
 
 #[cfg(test)]
 mod tests {

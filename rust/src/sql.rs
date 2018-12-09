@@ -1,5 +1,5 @@
-extern crate postgres;
-extern crate chrono;
+// extern crate postgres;
+// extern crate chrono;
 
 use std::vec::Vec;
 // use std::string::ToString;
