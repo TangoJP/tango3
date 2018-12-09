@@ -129,11 +129,13 @@ mod tests {
     use super::*;
 
     #[test]
+    #[ignore]
     fn test_word_selector() {
-        println!("========== Testing Statement Creation on WordsSelector ==========");
+        println!("\n========== Testing Statement Creation on WordsSelector ==========");
 
         let selection1 = vec!["word_id", "lemmatized_word", "pos_tag", "ent_type"];
         let selector1 = WordsSelector::new(selection1.clone(), "NN", "", true, Some(5));
+        println!("--- Statement1 ---");
         println!("pos_tag: {:?}", selector1.pos_tag);
         println!("ent_type: {:?}", selector1.ent_type);
         println!("exclude_stop: {:?}", selector1.exclude_stop);
@@ -145,6 +147,7 @@ mod tests {
 
         let selection2 = vec!["word_id", "pos_tag", "ent_type"];
         let selector2 = WordsSelector::new(selection2.clone(), "VB", "ORG", false, None);
+        println!("--- Statement2 ---");
         println!("pos_tag: {:?}", selector2.pos_tag);
         println!("ent_type: {:?}", selector2.ent_type);
         println!("exclude_stop: {:?}", selector2.exclude_stop);
@@ -156,17 +159,8 @@ mod tests {
     }
 
     #[test]
+    #[ignore]
     fn test_query_with_selector(){
-        println!("========== Testing Statement Full Words Selection ==========");
-
-        let selection = vec!["word_id", "lemmatized_word", "pos_tag, ent_type"];
-        let selector = WordsSelector::new(selection.clone(), "NN", "CARDINAL", true, Some(50));
-        
-
-        println!("pos_tag: {:?}", selector.pos_tag);
-        println!("ent_type: {:?}", selector.ent_type);
-        println!("exclude_stop: {:?}", selector.exclude_stop);
-
         let conn = match Connection::connect(
             "postgresql+psycopg2://postgres:postgres@127.0.0.1/levelup_abstracts1",
             TlsMode::None) {
@@ -180,8 +174,17 @@ mod tests {
             }
         };
 
+        let selection = vec!["word_id", "lemmatized_word", "pos_tag, ent_type"];
+        let selector = WordsSelector::new(selection.clone(), "NN", "CARDINAL", true, Some(50));
+        
+        // println!("========== Testing Statement Full Words Selection ==========");
+        // println!("pos_tag: {:?}", selector.pos_tag);
+        // println!("ent_type: {:?}", selector.ent_type);
+        // println!("exclude_stop: {:?}", selector.exclude_stop);
+
         let rows = select_from_words_database(conn, selector).unwrap();
 
+        println!("\n========== Testing select_from_words_database() ==========");
         println!("word_id | lemmatized_word | pos_tag | ent_type ");
         println!("------------------------------------");
         for row in rows.iter() {
