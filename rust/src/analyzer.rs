@@ -1,11 +1,9 @@
 // extern crate postgres;
 // extern crate counter;
 
-
-
 use std::vec::Vec;
 use std::collections::HashMap;
-use postgres::Connection;
+use postgres::{Connection, TlsMode};
 use counter::Counter;
 use crate::sql;
 use crate::sql_selector::WordsSelector;
@@ -35,9 +33,13 @@ pub fn get_document_ids(conn: Connection, sql_stmt: String) -> Vec<i32> {
     doc_ids
 }
 
-// pub fn collect_count_maps(doc_ids: Vec<i32>) -> Vec<HashMap<i32, usize>> {
-
-// }
+pub fn collect_count_maps(conn: &Connection, doc_ids: Vec<i32>) -> Vec<HashMap<i32, usize>> {
+    let countmap_vector = doc_ids
+        .iter()
+        .map(|id_| retrieve_document_counts(conn, *id_))
+        .collect::<Vec<_>>();
+    countmap_vector
+}
 
 pub fn to_countvector() {
 
@@ -60,7 +62,7 @@ pub fn retrieve_document_counts(conn: &Connection, document_id: i32) -> HashMap<
     let mut total_counts = <Counter<i32>>::new();
     for row in &command.query(&[]).unwrap() {
         // let document_id: i32 = row.get(0);
-        let word_ids: Vec<i32> = row.get(1);
+        let word_ids: Vec<i32> = row.get(0);
         let id_counts = word_ids
             .iter()
             .map(|x| *x)
@@ -75,9 +77,71 @@ pub fn retrieve_document_counts(conn: &Connection, document_id: i32) -> HashMap<
 #[cfg(test)]
 mod tests {
     use super::*;
+    
+    #[test]
+    fn test_create_sql_query() {
+        let selector = WordsSelector::new(
+            vec!["document_id"],
+            "",
+            "",
+            true,
+            Some(100)
+        );
+        let stmt = create_sql_query(selector);
+
+        assert_eq!(
+            stmt, 
+            "SELECT document_id FROM words WHERE NOT is_stop LIMIT 100;".to_string());
+        println!("===== test create_sql_query() =====");
+        println!("{}", stmt);
+    }
 
     #[test]
-    fn test() {}
+    fn test_get_document_ids() {
+        let stmt = "\
+            SELECT document_id \
+            FROM documents \
+            LIMIT 10;".to_string();
+        let conn = match Connection::connect(
+            "postgresql+psycopg2://postgres:postgres@127.0.0.1/levelup_abstracts1",
+            TlsMode::None) {
+            Ok(conn) => {
+                println!("Connection successfully made.");
+                conn
+            },
+            Err(e) => {
+                println!("Connection error: {}", e);
+                return;
+            }
+        };
+
+        let doc_ids = get_document_ids(conn, stmt);
+
+        println!("===== test get_document_ids() =====");
+        println!("{:?}", doc_ids);
+    }
+
+    #[test]
+    fn test_retrieve_document_counts () {
+        let conn = match Connection::connect(
+            "postgresql+psycopg2://postgres:postgres@127.0.0.1/levelup_abstracts1",
+            TlsMode::None) {
+            Ok(conn) => {
+                println!("Connection successfully made.");
+                conn
+            },
+            Err(e) => {
+                println!("Connection error: {}", e);
+                return;
+            }
+        };
+
+        for i in 0..5 {
+            let count_map = retrieve_document_counts(&conn, i);
+            println!("Doc{}: {:?}", i, count_map);
+        }
+    }
+
 
 }
 
