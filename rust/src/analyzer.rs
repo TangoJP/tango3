@@ -5,7 +5,7 @@ use std::vec::Vec;
 use std::collections::HashMap;
 use counter::Counter;
 use postgres::{Connection, TlsMode};
-use ndarray::Array1;
+use ndarray::{Array, Array1, Array2, Ix2};
 use crate::sql;
 use crate::sql_selector::WordsSelector;
 
@@ -46,7 +46,7 @@ pub fn get_document_ids(conn: Connection, sql_stmt: String) -> Vec<i32> {
 /// Retrieve a HashMap that contains word_ids as keys and their # of appearances
 /// as values (i.e. {word_id: count})
 /// 
-pub fn retrieve_document_counts(conn: &Connection, document_id: i32) -> HashMap<i32, usize> {
+pub fn one_document_to_countmap(conn: &Connection, document_id: i32) -> HashMap<i32, usize> {
 
     let mut stmt = "\
         SELECT word_ids \
@@ -71,7 +71,17 @@ pub fn retrieve_document_counts(conn: &Connection, document_id: i32) -> HashMap<
     total_counts_map
 }
 
-pub fn map2vec(map: HashMap<i32, usize>, size: usize) -> Array1<u32> {
+/// For a collection of doc_ids, collect word_id count map for each doc_id.
+/// 
+pub fn multiple_docs_to_countmaps(conn: &Connection, document_ids: Vec<i32>) -> Vec<HashMap<i32, usize>> {
+    let countmap_vector = document_ids
+        .iter()
+        .map(|id_| one_document_to_countmap(conn, *id_))
+        .collect::<Vec<_>>();
+    countmap_vector
+}
+
+pub fn map2array1(map: HashMap<i32, usize>, size: usize) -> Array1<u32> {
     let mut vector = Array1::zeros(size);
     for (k, v) in map.iter() {
         vector[*k as usize] = *v as u32;
@@ -79,26 +89,39 @@ pub fn map2vec(map: HashMap<i32, usize>, size: usize) -> Array1<u32> {
     vector
 }
 
-pub fn one_document2vector(conn: &Connection, document_id: i32, size: usize) -> Array1<u32> {
-    let map = retrieve_document_counts(conn, document_id);
-    let vector = map2vec(map, size);
+pub fn map2vec(map: HashMap<i32, usize>, size: usize) -> Vec<u32> {
+    let vector = vec![0; size];
+    for (k, v) in map.iter() {
+        vector[*k as usize] = *v as u32;
+    }
     vector
 }
 
-/// For a collection of doc_ids, collect word_id count map for each doc_id.
-/// 
-pub fn collect_count_maps(conn: &Connection, doc_ids: Vec<i32>) -> Vec<HashMap<i32, usize>> {
-    let countmap_vector = doc_ids
-        .iter()
-        .map(|id_| retrieve_document_counts(conn, *id_))
-        .collect::<Vec<_>>();
-    countmap_vector
+/// Convert a document to a 1D countvector whose size is equal to 'size' input.
+/// In most cases, the size should be the size of a vocabulary, which will be
+/// calculated separately. 
+pub fn one_document_to_countvector(conn: &Connection, document_id: i32, size: usize) -> Array1<u32> {
+    let map = one_document_to_countmap(conn, document_id);
+    let vector = map2array1(map, size);
+    vector
 }
 
-///
-/// 
-pub fn to_countvector() {
 
+/// Iterate one_document_to_countvector() over multiple document_ids and 
+/// return the collection as 2D array
+/// 
+pub fn multiple_docs_to_countvector(conn: &Connection, document_ids: Vec<i32>, vocab_size: usize) -> Vec<Array1<u32>> {
+    let num_rows = document_ids.len();
+    let num_cols = vocab_size;
+
+    // let mut array = Array2::zeros((num_rows, num_cols));
+
+    let collection = document_ids
+        .iter()
+        .map(|id_| one_document_to_countvector(conn, *id_, num_cols))
+        .collect::<Vec<_>>();
+
+    collection
 }
 
 
@@ -189,13 +212,14 @@ mod tests {
 
         println!("\n===== Test retrieve_document_counts() =====");
         for i in 0..5 {
-            let count_map = retrieve_document_counts(&conn, i);
+            let count_map = one_document_to_countmap(&conn, i);
             println!("RETRIEVING COUNTS: Doc{} = {:?}", i, count_map);
         }
     }
 
     #[test]
-    fn test_one_document2vector() {
+    #[ignore]
+    fn test_one_document_to_countvector() {
         let conn = match Connection::connect(
             "postgresql+psycopg2://postgres:postgres@127.0.0.1/levelup_abstracts1",
             TlsMode::None) {
@@ -210,10 +234,43 @@ mod tests {
         };
 
         // Here the size of the vector set to 200 for convenience
-        let vector = one_document2vector(&conn, 1, 200);
+        let vector = one_document_to_countvector(&conn, 1, 200);
 
         println!("===== Test one_document2vector() =====");
         println!("{:?}", vector);
     }
+
+    // #[test]
+    // fn test_multiple_documents_to_countvector() {
+    //     let conn = match Connection::connect(
+    //         "postgresql+psycopg2://postgres:postgres@127.0.0.1/levelup_abstracts1",
+    //         TlsMode::None) {
+    //         Ok(conn) => {
+    //             println!("Connection successfully made.");
+    //             conn
+    //         },
+    //         Err(e) => {
+    //             println!("Connection error: {}", e);
+    //             return;
+    //         }
+    //     };
+
+    //     let stmt = "\
+    //         SELECT document_id \
+    //         FROM documents \
+    //         LIMIT 10;".to_string();
+        
+    //     let doc_ids = get_document_ids(conn, stmt);
+    //     assert_eq!(doc_ids.len(), 10);
+
+    //     let vocab_size: usize = 200;
+        
+    //     let array = multiple_docs_to_countvector(&conn, doc_ids, vocab_size);
+    //     assert_eq!(array.dim(), (10, 200));
+
+
+    // }
+
+
 }
 
