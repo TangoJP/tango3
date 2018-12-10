@@ -1,11 +1,13 @@
 // extern crate postgres;
 // extern crate counter;
 
+use std::io;
 use std::vec::Vec;
 use std::collections::HashMap;
 use counter::Counter;
 use postgres::{Connection, TlsMode};
 use ndarray::{Array, Array1, Array2, Ix2};
+// use ndarray::error::ShapeError;
 use crate::sql;
 use crate::sql_selector::WordsSelector;
 
@@ -32,7 +34,7 @@ pub fn get_total_vocabulary_size(conn: &Connection) -> usize {
     vocab_size as usize
 }
 
-pub fn get_document_ids(conn: Connection, sql_stmt: String) -> Vec<i32> {
+pub fn get_document_ids(conn: &Connection, sql_stmt: String) -> Vec<i32> {
     let command = conn.prepare(&sql_stmt).unwrap();
 
     let mut doc_ids = Vec::new();
@@ -90,7 +92,7 @@ pub fn map2array1(map: HashMap<i32, usize>, size: usize) -> Array1<u32> {
 }
 
 pub fn map2vec(map: HashMap<i32, usize>, size: usize) -> Vec<u32> {
-    let vector = vec![0; size];
+    let mut vector = vec![0; size];
     for (k, v) in map.iter() {
         vector[*k as usize] = *v as u32;
     }
@@ -100,28 +102,35 @@ pub fn map2vec(map: HashMap<i32, usize>, size: usize) -> Vec<u32> {
 /// Convert a document to a 1D countvector whose size is equal to 'size' input.
 /// In most cases, the size should be the size of a vocabulary, which will be
 /// calculated separately. 
-pub fn one_document_to_countvector(conn: &Connection, document_id: i32, size: usize) -> Array1<u32> {
+pub fn one_document_to_countvector(conn: &Connection, document_id: i32, size: usize) -> Vec<u32> {
+    let map = one_document_to_countmap(conn, document_id);
+    let vector = map2vec(map, size);
+    vector
+}
+
+pub fn one_document_to_countarray(conn: &Connection, document_id: i32, size: usize) -> Array1<u32> {
     let map = one_document_to_countmap(conn, document_id);
     let vector = map2array1(map, size);
     vector
 }
 
-
 /// Iterate one_document_to_countvector() over multiple document_ids and 
 /// return the collection as 2D array
 /// 
-pub fn multiple_docs_to_countvector(conn: &Connection, document_ids: Vec<i32>, vocab_size: usize) -> Vec<Array1<u32>> {
+pub fn multiple_docs_to_countvector(conn: &Connection, document_ids: Vec<i32>, vocab_size: usize) -> Array2<u32> {
     let num_rows = document_ids.len();
     let num_cols = vocab_size;
 
-    // let mut array = Array2::zeros((num_rows, num_cols));
-
     let collection = document_ids
         .iter()
-        .map(|id_| one_document_to_countvector(conn, *id_, num_cols))
+        .map(|id_| one_document_to_countarray(conn, *id_, num_cols))
         .collect::<Vec<_>>();
 
-    collection
+    let flattened: Array1<_> = collection.into_iter().flat_map(|row| row.to_vec()).collect();
+
+    let array2 = flattened.into_shape((num_rows, num_cols));
+    array2.unwrap()
+
 }
 
 
@@ -188,7 +197,7 @@ mod tests {
             }
         };
 
-        let doc_ids = get_document_ids(conn, stmt);
+        let doc_ids = get_document_ids(&conn, stmt);
 
         println!("");
         println!("\n===== test get_document_ids() =====\n{:?}", doc_ids);
@@ -240,36 +249,40 @@ mod tests {
         println!("{:?}", vector);
     }
 
-    // #[test]
-    // fn test_multiple_documents_to_countvector() {
-    //     let conn = match Connection::connect(
-    //         "postgresql+psycopg2://postgres:postgres@127.0.0.1/levelup_abstracts1",
-    //         TlsMode::None) {
-    //         Ok(conn) => {
-    //             println!("Connection successfully made.");
-    //             conn
-    //         },
-    //         Err(e) => {
-    //             println!("Connection error: {}", e);
-    //             return;
-    //         }
-    //     };
+    #[test]
+    fn test_multiple_documents_to_countvector() {
+        let conn = match Connection::connect(
+            "postgresql+psycopg2://postgres:postgres@127.0.0.1/levelup_abstracts1",
+            TlsMode::None) {
+            Ok(conn) => {
+                println!("Connection successfully made.");
+                conn
+            },
+            Err(e) => {
+                println!("Connection error: {}", e);
+                return;
+            }
+        };
 
-    //     let stmt = "\
-    //         SELECT document_id \
-    //         FROM documents \
-    //         LIMIT 10;".to_string();
+        let num_rows = 2;
+        let stmt = "\
+            SELECT document_id \
+            FROM documents \
+            LIMIT 2;".to_string();
         
-    //     let doc_ids = get_document_ids(conn, stmt);
-    //     assert_eq!(doc_ids.len(), 10);
+        let doc_ids = get_document_ids(&conn, stmt);
 
-    //     let vocab_size: usize = 200;
+
+        assert_eq!(doc_ids.len(), num_rows);
+
+        let vocab_size: usize = 600;
         
-    //     let array = multiple_docs_to_countvector(&conn, doc_ids, vocab_size);
-    //     assert_eq!(array.dim(), (10, 200));
+        let array = multiple_docs_to_countvector(&conn, doc_ids, vocab_size);
+        assert_eq!(array.clone().dim(), (num_rows, vocab_size));
 
-
-    // }
+        println!("===== Testing 2D array conversion ======");
+        println!("{:?}", array);
+    }
 
 
 }
