@@ -1,7 +1,7 @@
 import pandas as pd
 import spacy
-from levelup.scripts.basic_metrics import (
-    WordMetrics, SentenceMetrics, DocumentMetrics)
+# from levelup.scripts.basic_metrics import (
+#     WordMetrics, SentenceMetrics, DocumentMetrics)
 from levelup.scripts.vocabulary import (
     VocabularyCounter, VocabularyMapper)
 from levelup.scripts.custom_database import CSVDatabase, JSONDatabase

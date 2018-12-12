@@ -95,9 +95,33 @@ class DocumentMetricsORM(ORMBase):
     num_characters = Column(Integer)    # w/o white spaces
     num_words = Column(Integer)
     num_sentences = Column(Integer)
-    difficualty = Column(Float)                 # Assigned measure of difficult        
+
+    difficualty = Column(Float)                 # Assigned measure of difficult    
+
     date_added = Column(DateTime)
     date_updated = Column(DateTime)
+
+    num_sv = Column(Integer)
+    num_svc = Column(Integer)
+    num_svo = Column(Integer)
+    num_svoo = Column(Integer)
+    num_svoc = Column(Integer)
+
+    num_which = Column(Integer)
+    num_that = Column(Integer)
+    num_where = Column(Integer)
+    num_when = Column(Integer)
+    num_whom = Column(Integer)
+    num_why = Column(Integer)
+    num_how = Column(Integer)
+
+    num_present_perfect = Column(Integer)
+    num_present_perfect_continuous = Column(Integer)
+    num_past_perfect = Column(Integer)
+    num_past_perfect_continuous = Column(Integer)
+    num_future_continuous = Column(Integer)
+    num_future_perfect = Column(Integer)
+    num_future_perfect_continuous = Column(Integer)
 
     def __repr__(self):
         return "<DocumentMetricsORM(document_id={}, title={}, source={}, date_added={})>"\
@@ -112,9 +136,40 @@ class DocumentMetricsORM(ORMBase):
         self.num_characters = 0
         self.num_words = 0
         self.num_sentences = 0
+
+        # Difficulty of the document to be assinged later
         self.difficualty = 0.
+
+        # Date related info
         self.date_added = dt.datetime.now()
         self.date_updated = dt.datetime.now()
+
+        # Number of each sentence structure appeared
+        self.num_sv = 0
+        self.num_svc = 0
+        self.num_svo = 0
+        self.num_svoo = 0
+        self.num_svoc = 0
+
+        # Number of each relative pronoun appeared
+        self.num_which = 0     # the book which I bought
+        self.num_that = 0      # the person that I saw
+        self.num_where = 0     # the place where...
+        self.num_when = 0      # the time when...
+        self.num_whom = 0      # to whom...
+        self.num_why = 0       # the reason why...
+        self.num_how = 0        # the way how...
+
+        # Number of each tense appeared
+        self.num_present_perfect = 0               # I have finished...
+        self.num_present_perfect_continuous = 0    # It's been raining
+        self.num_past_perfect = 0                  # I had done...
+        self.num_past_perfect_continuous = 0       # I had been reading...
+        self.num_future_continuous = 0             # I will be doing...
+        self.num_future_perfect = 0                # I will have finished... by...
+        self.num_future_perfect_continuous = 0      # I will ahve been reading for...
+
+        
 
 
 
