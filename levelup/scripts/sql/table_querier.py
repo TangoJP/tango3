@@ -126,13 +126,14 @@ class DocumentsTableRetriever:
         
         return stmt_sql
 
-    def retrieve_table(self, table_orm, session):
+    def retrieve_table(self, session):
         stmt = self.create_sql_statement()
-        table = session.query(table_orm).from_statement(
-            sqlalchemy.text(stmt)
-        ).all()
-
-        return table
+        # table = session.query(table_orm).from_statement(
+        #     sqlalchemy.text(stmt)
+        # ).all()
+        df = pd.read_sql(stmt, session)
+        
+        return df #table
 
 
 
