@@ -33,22 +33,22 @@ class TestDocumentsTableRetriever(unittest.TestCase):
         )
 
     def test_create_sql_statement(self):
-        stmt = self.retriever.create_sql_statement()
-        expected = "SELECT document_id FROM documents ORDER BY document_id, num_characters DESC LIMIT 10"
-        # self.assertEqual(expected, stmt)
-        print("SQL: {:s}".format(stmt))
+        self.retriever.create_sql_statement()
+        expected = "SELECT document_id, num_characters FROM documents ORDER BY document_id, num_characters DESC LIMIT 10;"
+        self.assertEqual(expected, self.retriever.sql_statement)
+        print("SQL: {:s}".format(self.retriever.sql_statement))
 
     def test_retrieve_table(self):
         engine = create_engine('postgresql+psycopg2://postgres:postgres@127.0.0.1/levelup_abstracts1')
-        Session = sessionmaker(bind=engine)
-        session = Session()
         conn = engine.connect()
 
+        self.retriever2.create_sql_statement()
+        print("SQL stmt2: ", self.retriever2.sql_statement)
 
         df = self.retriever2.retrieve_table(conn)
-
-        print(self.retriever2.create_sql_statement())
+        
         print(df.head(50))
+
 
 if __name__ == "__main__":
     unittest.main()

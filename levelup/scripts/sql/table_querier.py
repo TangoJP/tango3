@@ -13,16 +13,128 @@ import numpy as np
 
 
 class GenericTableRetriever:
-    def __init__(self):
-        pass
+    def __init__(self,
+        column_selection=[],
+        table_name="",
+        order_by=[],
+        descending=False,
+        num_rows=None):
+
+        self.column_selection = column_selection
+        self.table_name = table_name
+        self.order_by = order_by
+        self.descending = descending
+        self.num_rows = num_rows
+        self.where_clause_container = []
+
+        self.sql_statement = None
+
+    def _create_select_statement(self):
+        if self.column_selection == []:
+            stmt = "SELECT *"
+        else:
+            stmt = "SELECT " + ", ".join(self.column_selection)
+        return stmt
+
+    def _create_from_statement(self):
+        return "FROM " + self.table_name
+
+    def _create_where_statement(self):
+        filters = [stmt for stmt in self.where_clause_container if stmt != ""]
+        if filters == []:
+            stmt = ""
+        else:
+            stmt = "WHERE " + " AND ".join(filters)
+
+        return stmt
+    
+    def _create_order_by_statement(self):
+        if self.order_by == []:
+            stmt = ""
+        else:
+            stmt = "ORDER BY " + ", ".join(self.order_by)
+            if self.descending:
+                stmt = stmt + " DESC"
+        return stmt
+
+    def _create_limit_statement(self):
+        if self.num_rows is None:
+            stmt = ""
+        else:
+            stmt = "LIMIT " + str(self.num_rows)
+        return stmt
+
+    def create_sql_statement(self):
+        stmt_select = self._create_select_statement()
+        stmt_from = self._create_from_statement()
+        stmt_where = self._create_where_statement()
+        stmt_order_by =  self._create_order_by_statement()
+        stmt_limit = self._create_limit_statement()
+
+        stmt_sql = " ".join(
+            filter(
+                None, 
+                [stmt_select, stmt_from, stmt_where, stmt_order_by, stmt_limit]
+            )
+        )
+        stmt_sql = stmt_sql + ';'
+
+        self.sql_statement = stmt_sql
+        
+        return
+
+    def retrieve_table(self, conn):
+        self.create_sql_statement()
+        df = pd.read_sql(self.sql_statement, conn)
+        
+        return df
 
 
-class WordsTableRetriever(GenericTableRetriever):
-    def __init__(self):
-        super().__init__() 
+class WordsTableRetriever:
+    def __init__(self,
+        table_name="words",
+        column_selection=["word_id"],
+        order_by=[],
+        descending=False,
+        num_rows=None,):
+
+        super().__init__(
+            column_selection=column_selection,
+            table_name=table_name,
+            order_by=order_by, 
+            descending=descending, 
+            num_rows=num_rows)
+        
 
 
-class DocumentsTableRetriever:
+class SentencesTableRetriever(GenericTableRetriever):
+    def __init__(self,
+        table_name="sentences",
+        document_ids=[],
+        column_selection=["document_id"],
+        order_by=[],
+        descending=False,
+        num_rows=None):
+
+        super().__init__(
+            table_name=table_name,
+            column_selection=column_selection, 
+            order_by=order_by, 
+            descending=descending, 
+            num_rows=num_rows)
+        self.document_ids = document_ids
+    
+    def _filter_by_document_ids(self):
+        if self.document_ids == []:
+            stmt = ""
+        else:
+            joined_ids = ", ".join(self.document_ids)
+            stmt = "document_id IN (" + joined_ids + ")"
+
+        self.where_clause_container.append(stmt)
+        
+
+class DocumentsTableRetriever(GenericTableRetriever):
     def __init__(self,
         table_name="documents",
         column_selection=["document_id"],
@@ -39,11 +151,15 @@ class DocumentsTableRetriever:
         date_updated_after=None,
         date_updated_before=None):
 
+        super().__init__(
+            column_selection=column_selection,
+            table_name=table_name,
+            order_by=order_by, 
+            descending=descending, 
+            num_rows=num_rows)
+
         self.table_name = table_name
-        self.column_selection = column_selection
-        self.order_by = order_by
-        self.descending = descending
-        self.num_rows = num_rows
+
         self.title_like = title_like
         self.source_like = source_like
         self.category = category
@@ -53,7 +169,8 @@ class DocumentsTableRetriever:
         self.date_added_before = date_added_before
         self.date_updated_after = date_updated_after
         self.date_updated_before = date_updated_before
-        self.where_clause_container = []
+
+        # self.sql_statement = None
 
     def _fileter_by_title(self):
         stmt = "title ilike \'%" + self.title_like + "%\'" if self.title_like else ""
@@ -84,56 +201,8 @@ class DocumentsTableRetriever:
     def _filter_by_date_updated(self):
         stmt = ""
         self.where_clause_container.append(stmt)
-    
-    def _create_where_statement(self):
-        filters = [stmt for stmt in self.where_clause_container if stmt != ""]
-        if filters == []:
-            stmt = ""
-        else:
-            stmt = "WHERE " + " AND ".join(filters)
 
-        return stmt
-    
-    def _create_order_by_statement(self):
-        if self.order_by == []:
-            stmt = ""
-        else:
-            stmt = "ORDER BY " + ", ".join(self.order_by)
-            if self.descending:
-                stmt = stmt + " DESC"
-        return stmt
 
-    def _create_limit_statement(self):
-        if self.num_rows is None:
-            stmt = ""
-        else:
-            stmt = "LIMIT " + str(self.num_rows)
-        return stmt
-
-    def create_sql_statement(self):
-        stmt_select = "SELECT " + ", ".join(self.column_selection)
-        stmt_from = "FROM " + self.table_name
-        stmt_where = self._create_where_statement()
-        stmt_order_by =  self._create_order_by_statement()
-        stmt_limit = self._create_limit_statement()
-
-        stmt_sql = " ".join(
-            filter(
-                None, 
-                [stmt_select, stmt_from, stmt_where, stmt_order_by, stmt_limit]
-            )
-        )
-        
-        return stmt_sql
-
-    def retrieve_table(self, session):
-        stmt = self.create_sql_statement()
-        # table = session.query(table_orm).from_statement(
-        #     sqlalchemy.text(stmt)
-        # ).all()
-        df = pd.read_sql(stmt, session)
-        
-        return df #table
 
 
 
