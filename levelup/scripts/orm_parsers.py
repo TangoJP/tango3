@@ -1,5 +1,7 @@
 import datetime as dt
 import spacy
+import re
+from collections import Counter
 from abc import ABC, abstractmethod, abstractclassmethod
 from levelup.scripts.orm_metrics import (
     WordMetricsORM, SentenceMetricsORM, DocumentMetricsORM)
@@ -170,9 +172,24 @@ class SentenceORMParser(BaseORMParser):
 
     def _check_noun_chunks(self):
         """Collect noun chunks in the sentence using Spacy API"""
+        remove_pattern1 = re.compile(
+            '^that |^this |^those |^these|^we$|^they$|^it$|^itself$|^them$|^others$', 
+            re.IGNORECASE
+        )
+        remove_pattern2 = re.compile(
+            '^the |^a |^an |^many |^no |^its |^their |^our |^numerous |^various |^other |^another |^recent |^i\.e\.,', 
+            re.IGNORECASE
+        )
         for chunk in self.sentence.noun_chunks:
-            # Add extra pre-processing code here later (i.e. replace() part)
-            self.metrics.noun_chunks.append(chunk.text.replace('\n', ' '))
+            if remove_pattern1.match(chunk.text) is not None:
+                continue
+            elif bool(remove_pattern2.match(chunk.text)):
+                if len(chunk.text.split()) <= 2:
+                    continue
+                else:
+                    self.metrics.noun_chunks.append(remove_pattern2.sub('', chunk.text).strip())
+            else:
+                self.metrics.noun_chunks.append(chunk.text.replace('\n', ' ').strip())
                     
     def _check_pos_structure(self):
         """Identify gramatical structure of the sentence (e.g. SV, SVOO, etc)"""
@@ -201,14 +218,21 @@ class SentenceORMParser(BaseORMParser):
 
 class DocumentORMParser(BaseORMParser):
 
-    def __init__(self, text, doc_id, 
+    def __init__(self, text, document_id, 
                  mapper_vocab, cumu_vocab_counts,
                  session, model='en'):
         self.nlp = spacy.load(model)
         self.text = text
-        self.doc_id = doc_id
+        self.document_id = document_id
         self.mapper_vocab = mapper_vocab
         self.cumu_vocab_counts = cumu_vocab_counts
+
+        self.word_counter = Counter({})
+        self.noun_chunks_counter = Counter({})
+        self.pos_structure_counter = Counter({})
+        self.relative_pronoun_counter = Counter({})
+        self.tense_counter = Counter({})
+
 
         self.metrics = DocumentMetricsORM()
         self.metrics.initialize()
@@ -218,12 +242,13 @@ class DocumentORMParser(BaseORMParser):
         self.session = session
         self.session.add(self.metrics)
 
-    def _check_sents(self):
+    def analyze(self):
+        print("Processing document #{:d} with Spacy...".format(self.document_id))
         doc = self.nlp(self.text)
-        for i, sent in enumerate(doc.sents):
+        for sent_index, sent in enumerate(doc.sents):
             sent_parser = SentenceORMParser(
                 self.metrics.document_id,
-                i, 
+                sent_index, 
                 sent,
                 self.mapper_vocab,
                 self.cumu_vocab_counts,
@@ -234,19 +259,19 @@ class DocumentORMParser(BaseORMParser):
 
             self.metrics.num_sentences += 1
             self.metrics.num_words += len(sent_parser.metrics.word_ids)
+
+            self.word_counter += Counter(sent_parser.metrics.word_ids)
+            self.noun_chunks_counter += Counter(sent_parser.metrics.noun_chunks)
+            self.pos_structure_counter += Counter(sent_parser.metrics.pos_structure)
+            self.relative_pronoun_counter += Counter(sent_parser.metrics.relative_pronouns)
+            self.tense_counter += Counter([sent_parser.metrics.tense])
+
+        self.metrics.word_counter = dict(self.word_counter)
+        self.metrics.pos_structure_counter = dict(self.pos_structure_counter)
+        self.metrics.relative_pronoun_counter = dict(self.relative_pronoun_counter)
+        self.metrics.noun_chunks_counter = dict(self.noun_chunks_counter)
     
-    def _count_pos_structures(self):
-        pass
-    
-    def _count_relative_pronouns(self):
-        pass
-    
-    def _count_tenses(self):
-        pass
-    
-    def analyze(self):
-        print("Processing document #{:d} with Spacy...".format(self.doc_id))
-        self._check_sents()
-        self._count_pos_structures()
-        self._count_relative_pronouns()
-        self._count_tenses()
+
+
+
+ ### END
