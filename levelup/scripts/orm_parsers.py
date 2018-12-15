@@ -8,7 +8,7 @@ from levelup.scripts.orm_metrics import (
 from levelup.scripts.vocabulary import (
     VocabularyCounter, VocabularyMapper)
 from levelup.scripts.custom_database import CSVDatabase
-
+from levelup.scripts.from_others import subject_object_extraction as soe
 
 class AbstractORMParser(ABC):
     """
@@ -170,7 +170,7 @@ class SentenceORMParser(BaseORMParser):
                 self.metrics.pos_tags.append(word_parser.metrics.pos_tag)
                 self.metrics.ent_types.append(word_parser.metrics.ent_type)
 
-                self._check_relative_prns_advs(token)
+                self._check_relative_prns_and_advs(token)
 
                 # self._check_tense(token)
 
@@ -197,9 +197,9 @@ class SentenceORMParser(BaseORMParser):
                     
     def _check_pos_structure(self):
         """Identify gramatical structure of the sentence (e.g. SV, SVOO, etc)"""
-        pass
+        print(soe.findSVOs(self.sentence))
 
-    def _check_relative_prns_advs(self, token):
+    def _check_relative_prns_and_advs(self, token):
         """Finds relative pronouns"""
         to_check = ['which', 'that', 'what', 'when', 'who', 'whom', 'why', 'how']
         if token.text.lower() in to_check:
@@ -232,8 +232,8 @@ class SentenceORMParser(BaseORMParser):
                 .format(self.metrics.in_doc_sentence_index))
         self._check_words()
         self._check_noun_chunks()
-        self._check_pos_structure()
-        
+        # self._check_pos_structure()
+        self.metrics.num_words = len(self.metrics.word_ids)
 
 
 class DocumentORMParser(BaseORMParser):
@@ -277,7 +277,8 @@ class DocumentORMParser(BaseORMParser):
             sent_parser.write2db(self.session)
 
             self.metrics.num_sentences += 1
-            self.metrics.num_words += len(sent_parser.metrics.word_ids)
+            self.metrics.num_characters += sent_parser.metrics.num_characters
+            self.metrics.num_words += sent_parser.metrics.num_words
 
             self.word_counter += Counter(sent_parser.metrics.word_ids)
             self.noun_chunks_counter += Counter(sent_parser.metrics.noun_chunks)

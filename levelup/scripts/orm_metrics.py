@@ -55,6 +55,7 @@ class SentenceMetricsORM(ORMBase):
     in_doc_sentence_index = Column(Integer, default=0)
     raw_text = Column(String)
     num_characters = Column(Integer)
+    num_words = Column(Integer)
     word_ids = Column(ARRAY(Integer))
     noun_chunks = Column(ARRAY(String))
     pos_tags = Column(ARRAY(String))
@@ -72,6 +73,7 @@ class SentenceMetricsORM(ORMBase):
     def initialize(self, sentence):
         self.raw_text = sentence.text
         self.num_characters = len(self.raw_text)
+        self.num_words = 0
         self.word_ids = []
         self.noun_chunks = []
         self.pos_tags = []

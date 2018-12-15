@@ -62,17 +62,19 @@ class TestDocumentORMParser(unittest.TestCase):
 
         self.assertEqual(len(self.cumu_vocab_counts), len(self.mapper_vocab))
 
+        num_prints = 10
+
         print("="*15, "DocumentMetricsORM Objects", "="*15)
-        for obj in session.query(DocumentMetricsORM).all():
+        for obj in session.query(DocumentMetricsORM).all()[:num_prints]:
             print(obj)
         
         print("="*15, "SentenceMetricsORM Objects", "="*15)
-        for obj in session.query(SentenceMetricsORM).all():
+        for obj in session.query(SentenceMetricsORM).all()[:num_prints]:
             print(obj)
             # print('\t{}'.format(obj.noun_chunks))
         
         print("="*15, "WordMetricsORM Objects", "="*15)
-        for obj in session.query(WordMetricsORM).all():
+        for obj in session.query(WordMetricsORM).all()[:num_prints]:
             print(obj)
 
         session.close()
