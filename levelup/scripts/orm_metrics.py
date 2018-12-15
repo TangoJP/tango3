@@ -61,7 +61,7 @@ class SentenceMetricsORM(ORMBase):
     ent_types = Column(ARRAY(String))
     pos_structure = Column(String)              # Use of part-of-speech structures
     relative_pronouns = Column(ARRAY(String))   # Use of relative pronouns
-    tense = Column(String)                      # Tense of the sentence
+    tense = Column(ARRAY(String))                      # Tense of the sentence
     difficualty = Column(Float, default=0.)                 # Assigned measure of difficult        
     date_added = Column(DateTime)
 
@@ -79,7 +79,7 @@ class SentenceMetricsORM(ORMBase):
         self.date_added = dt.datetime.now()
         self.pos_structure = []
         self.relative_pronouns = []
-        self.tense = ""
+        self.tense = []
         self.date_added = dt.datetime.now()
 
 

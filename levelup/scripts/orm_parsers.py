@@ -170,6 +170,10 @@ class SentenceORMParser(BaseORMParser):
                 self.metrics.pos_tags.append(word_parser.metrics.pos_tag)
                 self.metrics.ent_types.append(word_parser.metrics.ent_type)
 
+                self._check_relative_prns_advs(token)
+
+                # self._check_tense(token)
+
     def _check_noun_chunks(self):
         """Collect noun chunks in the sentence using Spacy API"""
         remove_pattern1 = re.compile(
@@ -195,14 +199,31 @@ class SentenceORMParser(BaseORMParser):
         """Identify gramatical structure of the sentence (e.g. SV, SVOO, etc)"""
         pass
 
-    def _find_relative_nouns(self):
+    def _check_relative_prns_advs(self, token):
         """Finds relative pronouns"""
-        pass
+        to_check = ['which', 'that', 'what', 'when', 'who', 'whom', 'why', 'how']
+        if token.text.lower() in to_check:
+            if (token.tag_ in ['WDT', 'WRB', 'WP', 'WP$']) \
+            and (token.dep_ in ['dobj', 'pobj', 'nsubjpass', 'nsubj', 'advmod']):     #Picks up some which, what, and that
+                self.metrics.relative_pronouns.append(token.text.lower())
 
-    def _find_tense(self):
+    def _check_tense(self, token):
+        # *** obviously it needs to get more sophisticated
         """Identifies the tense of the sentence"""
-        pass
-    
+        map_tag_tense = {
+            'VB': 'present',
+            'VBD': 'past',
+            'VBG': 'present_participle',    # may contain gerund
+            'VBN': 'past_participle',
+            'VBP': 'present',               # non-3rd pseron singular present
+            'VBZ': 'present'
+        }
+        if token.pos_ == 'VERB':
+            if token.tag_ in map_tag_tense.keys():
+                self.metrics.tense.append(map_tag_tense[token.tag_])
+                print("({}) {}"\
+                .format(map_tag_tense[token.tag_], self.metrics.raw_text))
+
     def analyze(self):
         """
         Public API for runnng the sentence-level analysis.
@@ -212,8 +233,7 @@ class SentenceORMParser(BaseORMParser):
         self._check_words()
         self._check_noun_chunks()
         self._check_pos_structure()
-        self._find_relative_nouns()
-        self._find_tense()
+        
 
 
 class DocumentORMParser(BaseORMParser):
@@ -232,7 +252,6 @@ class DocumentORMParser(BaseORMParser):
         self.pos_structure_counter = Counter({})
         self.relative_pronoun_counter = Counter({})
         self.tense_counter = Counter({})
-
 
         self.metrics = DocumentMetricsORM()
         self.metrics.initialize()
@@ -264,7 +283,7 @@ class DocumentORMParser(BaseORMParser):
             self.noun_chunks_counter += Counter(sent_parser.metrics.noun_chunks)
             self.pos_structure_counter += Counter(sent_parser.metrics.pos_structure)
             self.relative_pronoun_counter += Counter(sent_parser.metrics.relative_pronouns)
-            self.tense_counter += Counter([sent_parser.metrics.tense])
+            self.tense_counter += Counter(sent_parser.metrics.tense)
 
         self.metrics.word_counter = dict(self.word_counter)
         self.metrics.pos_structure_counter = dict(self.pos_structure_counter)
