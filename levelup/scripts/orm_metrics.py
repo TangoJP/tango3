@@ -1,9 +1,9 @@
-from sqlalchemy import (create_engine, Column, 
-    Integer, String, Boolean, DateTime, Float, TEXT, ARRAY, ForeignKey)
-from sqlalchemy.ext.declarative import declarative_base
-from sqlalchemy.orm import sessionmaker
 import datetime as dt
-import psycopg2
+from collections import Counter
+from sqlalchemy import (create_engine, Column, 
+    Integer, String, Boolean, DateTime, Float, TEXT, ARRAY, JSON, ForeignKey)
+from sqlalchemy.ext.declarative import declarative_base
+
 
 ORMBase = declarative_base()
 
@@ -55,13 +55,14 @@ class SentenceMetricsORM(ORMBase):
     in_doc_sentence_index = Column(Integer, default=0)
     raw_text = Column(String)
     num_characters = Column(Integer)
+    num_words = Column(Integer)
     word_ids = Column(ARRAY(Integer))
     noun_chunks = Column(ARRAY(String))
     pos_tags = Column(ARRAY(String))
     ent_types = Column(ARRAY(String))
     pos_structure = Column(String)              # Use of part-of-speech structures
     relative_pronouns = Column(ARRAY(String))   # Use of relative pronouns
-    tense = Column(String)                      # Tense of the sentence
+    tense = Column(ARRAY(String))                      # Tense of the sentence
     difficualty = Column(Float, default=0.)                 # Assigned measure of difficult        
     date_added = Column(DateTime)
 
@@ -72,6 +73,7 @@ class SentenceMetricsORM(ORMBase):
     def initialize(self, sentence):
         self.raw_text = sentence.text
         self.num_characters = len(self.raw_text)
+        self.num_words = 0
         self.word_ids = []
         self.noun_chunks = []
         self.pos_tags = []
@@ -79,7 +81,7 @@ class SentenceMetricsORM(ORMBase):
         self.date_added = dt.datetime.now()
         self.pos_structure = []
         self.relative_pronouns = []
-        self.tense = ""
+        self.tense = []
         self.date_added = dt.datetime.now()
 
 
@@ -95,9 +97,19 @@ class DocumentMetricsORM(ORMBase):
     num_characters = Column(Integer)    # w/o white spaces
     num_words = Column(Integer)
     num_sentences = Column(Integer)
-    difficualty = Column(Float)                 # Assigned measure of difficult        
+    
+    difficualty = Column(Float)                 # Assigned measure of difficult    
+
     date_added = Column(DateTime)
     date_updated = Column(DateTime)
+
+    # Counter Objects as JSON
+    # These are to replace all the num_* columns below
+    word_counter = Column(JSON)
+    noun_chunks_counter = Column(JSON)
+    pos_structure_counter = Column(JSON)
+    relative_pronoun_counter = Column(JSON)
+    tense_counter = Column(JSON)
 
     def __repr__(self):
         return "<DocumentMetricsORM(document_id={}, title={}, source={}, date_added={})>"\
@@ -112,18 +124,20 @@ class DocumentMetricsORM(ORMBase):
         self.num_characters = 0
         self.num_words = 0
         self.num_sentences = 0
+
+        # Difficulty of the document to be assinged later
         self.difficualty = 0.
+
+        # Date related info
         self.date_added = dt.datetime.now()
         self.date_updated = dt.datetime.now()
 
-
-
-
-
-
-
-
-
+        # Counters (to replace num_* attrs below)
+        self.word_counter = {}
+        self.noun_chunks_counter = {}
+        self.pos_structure_counter = {}
+        self.relative_pronoun_counter = {}
+        self.tense_counter = {}
 
 
 
