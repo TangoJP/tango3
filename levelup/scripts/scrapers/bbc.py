@@ -1,7 +1,10 @@
 import feedparser
 import pandas as pd
+from bs4 import BeautifulSoup
 import requests
-from levelup.scripts.scrapers.abcs import AbstractSingleFeedEntry
+from levelup.scripts.scrapers.abcs import (
+    AbstractScraper, AbstractSingleFeedEntry, AbstractEntryMapper)
+from levelup.scripts.orm_parsers import DocumentORMParser
 
 feedurl_world = 'http://feeds.bbci.co.uk/news/world/rss.xml'
 feedurl_business = 'http://feeds.bbci.co.uk/news/business/rss.xml'
@@ -11,10 +14,66 @@ feedurl_technology = 'http://feeds.bbci.co.uk/news/technology/rss.xml'
 feedurl_entertainment = 'http://feeds.bbci.co.uk/news/entertainment_and_arts/rss.xml'
 
 
-
-class SingleFeedEntry(AbstractSingleFeedEntry):
-    def __init__(self, entry):
+class BBCSingleEntry(AbstractSingleFeedEntry):
+    def __init__(self, entry, authors=[], categories=[]):
         super().__init__(entry)
+        self.source = 'BBC'
+        self.categories = categories
+        self.authors = authors
     
-    def parse_entry_page(self):
+    def parse_page(self):
+        page = requests.get(self.url)
+        html = page.content
+        
+        if html is not None:
+            soup = BeautifulSoup(html, 'lxml')
+            body = soup.find("div", "story-body__inner") #soup.select(".story-body__inner")
+            story = body.find_all("p")
+            text = [p.text for p in story]
+            self.text = ' '.join(text)
+
+    def map2orm(self, document_id, session, mapper_vocab, cumu_vocab_counts):
+        doc_parser = DocumentORMParser(
+            self.text, 
+            document_id if document_id is not None else self.id_, 
+            mapper_vocab, 
+            cumu_vocab_counts, 
+            session,
+            model='en'
+        )
+
+        doc_parser.metrics.title = self.title
+        doc_parser.metrics.source = self.source
+        doc_parser.metrics.authors = self.authors
+        doc_parser.metrics.categories = self.categories
+        doc_parser.metrics.document_url = self.url
+
+        doc_parser.analyze()
+        doc_parser.write2db(session)
+
+        session.commit()
+        session.close()
+
+# class BBCEntryMapper(AbstractEntryMapper):
+#     def __init__(self, feed_entry):
+#         # super().__init__(feed_entry)
+#         pass
+
+
+class BBCScraper(AbstractScraper):
+    def __init__(self):
         pass
+
+    def scrape(self):
+        super().scrape()
+
+
+if __name__ == '__main__':
+    feed = feedparser.parse(feedurl_science)
+    entries = feed['entries']
+    for e in entries[:5]:
+        page = BBCSingleEntry(e)
+        page.parse_page()
+        print('='*10, page.title, '='*10)
+        print(page.text)
+        print('\n')
