@@ -13,6 +13,17 @@ feedurl_science = 'http://feeds.bbci.co.uk/news/science_and_environment/rss.xml'
 feedurl_technology = 'http://feeds.bbci.co.uk/news/technology/rss.xml'
 feedurl_entertainment = 'http://feeds.bbci.co.uk/news/entertainment_and_arts/rss.xml'
 
+feeds = {
+    "world": feedurl_world,
+    "business": feedurl_business,
+    "health": feedurl_health,
+    "science": feedurl_science,
+    "technology": feedurl_technology,
+    "entertainment": feedurl_entertainment
+}
+
+
+
 
 class BBCSingleEntry(AbstractSingleFeedEntry):
     def __init__(self, entry, authors=[], categories=[]):
@@ -58,6 +69,19 @@ class BBCSingleEntry(AbstractSingleFeedEntry):
 #     def __init__(self, feed_entry):
 #         # super().__init__(feed_entry)
 #         pass
+
+
+class BBCEntryIterator:
+    def __init__(self, feed_entries, first_document_id, categories=[]):
+        self.feed_entries = feed_entries
+        self.first_document_id = first_document_id
+        self.categories = categories
+
+    def scrape_all(self):
+        for entry in self.feed_entries:
+            e = BBCSingleEntry(entry, categories=self.categories)
+            e.parse_page()
+            # e.map2orm()
 
 
 class BBCScraper(AbstractScraper):
