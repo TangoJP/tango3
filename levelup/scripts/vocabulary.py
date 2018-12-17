@@ -11,8 +11,6 @@ class VocabularyMapper(dict):
         is_new  = self.get(lemmatized_word)
         if is_new is None:
             self[lemmatized_word] = len(self)
-        else:
-            pass
 
     def get_word_id(self, lemmatized_word):
         self.insert_if_new(lemmatized_word)

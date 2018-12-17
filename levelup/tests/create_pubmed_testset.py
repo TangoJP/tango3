@@ -29,12 +29,14 @@ create_empty_jsondbs(PATH_MAPPER_VOCAB, PATH_CUMU_VOCAB_COUNTS)
 db_documents = CSVDatabase(PATH_DB_DOCUMENTS)
 db_sents = CSVDatabase(PATH_DB_SENTENCES)
 db_words = CSVDatabase(PATH_DB_WORDS)
-mapper_vocab = JSONDatabase(PATH_MAPPER_VOCAB, wrapper=VocabularyMapper)
-cumu_vocab_counts = JSONDatabase(PATH_CUMU_VOCAB_COUNTS, wrapper=VocabularyCounter)
+
+with open(PATH_MAPPER_VOCAB, 'rb') as infile:
+    json = json.load(infile)
+    mapper_vocab = VocabularyMapper(json)#JSONDatabase(PATH_MAPPER_VOCAB, wrapper=VocabularyMapper)
 
 # Load Document Frequency master file
-with open(PATH_DOCUMENT_FREQ, 'rb') as infile:
-    master_doc_freq = json.load(infile)
+# with open(PATH_DOCUMENT_FREQ, 'rb') as infile:
+#     master_doc_freq = json.load(infile)
 
 
 def create_pubmed_testset():
@@ -44,7 +46,6 @@ def create_pubmed_testset():
         "db_sents": db_sents,
         "db_words": db_words,
         "mapper_vocab": mapper_vocab,
-        "cumu_vocab_counts": cumu_vocab_counts,
-        "doc_freq": master_doc_freq
+        # "doc_freq": master_doc_freq
     }
     return dict_

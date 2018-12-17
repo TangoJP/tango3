@@ -18,8 +18,7 @@ class TestDocumentORMParser(unittest.TestCase):
 
         self.data_files = testset['document_paths']
         self.mapper_vocab = testset['mapper_vocab']
-        self.cumu_vocab_counts = testset['cumu_vocab_counts']
-        self.master_doc_freq = testset['doc_freq']
+        # self.master_doc_freq = testset['doc_freq']
 
         engine = create_engine('postgresql+psycopg2://benkyo:study@127.0.0.1/levelup_test')
         Base = declarative_base()
@@ -51,7 +50,6 @@ class TestDocumentORMParser(unittest.TestCase):
                 text, 
                 i, 
                 self.mapper_vocab, 
-                self.cumu_vocab_counts, 
                 session,
                 model='en'
             )
@@ -59,8 +57,6 @@ class TestDocumentORMParser(unittest.TestCase):
             doc_parser.write2db(session)
 
         session.commit()
-
-        self.assertEqual(len(self.cumu_vocab_counts), len(self.mapper_vocab))
 
         num_prints = 10
 

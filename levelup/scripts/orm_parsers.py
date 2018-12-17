@@ -77,13 +77,19 @@ class WordORMParser(BaseORMParser):
         self.mapper_vocab = mapper_vocab
         self.session = session
 
-        self.is_new = True if self.mapper_vocab.data.get(self.lemmatized_token) is None else False
-        self.word_id = self.mapper_vocab.data.get_word_id(self.lemmatized_token)
+        # Check if lemmatized_token exists in the mapper_vocab 
+        self.is_new = True if self.mapper_vocab.get(self.lemmatized_token) is None else False
 
-        if self.is_new: # If new, create & initialize a new WordMetricsORM instance
+        # Get the word_id. If it exists in the mapper, it gets the value,
+        # if not, it creates a new key-value pair in the map
+        self.word_id = self.mapper_vocab.get_word_id(self.lemmatized_token)
+
+        # If new, create & initialize a new WordMetricsORM instance
+        # If not new, retrive the existing obj with the word_id
+        if self.is_new: 
             self.metrics = WordMetricsORM(word_id=self.word_id)
             self.metrics.initialize(self.token)
-        else:           # If not new, retrive the existing obj with the word_id
+        else:           
             self.metrics = session.query(WordMetricsORM).filter_by(word_id=self.word_id).one()
             self.metrics.last_appearance = dt.datetime.now()
 
@@ -114,7 +120,6 @@ class SentenceORMParser(BaseORMParser):
                  in_doc_sentence_index,
                  sentence,
                  mapper_vocab,
-                 cumu_vocab_counts, 
                  session):
         """
         doc_id : int
@@ -127,15 +132,12 @@ class SentenceORMParser(BaseORMParser):
             Iterating 'sentence' yields Token objects.
         mapper_vocab : JSONDatabase(wrapper=VocabularyMapper)
             Maps a (lemmatized) word to a word ID
-        cumu_vocab_counts : JSONDatabase(wrapper=VocabularyCounter)
-            JSONDatabase that holds cumulative vocabulary counts
         seesion : session created by sessionmaker() (SQLAlchemy)
             Session object used to conduct transactions
         """
         # Attribute initialization and/or declarations
         self.sentence = sentence
         self.mapper_vocab = mapper_vocab
-        self.cumu_vocab_counts = cumu_vocab_counts
         self.metrics = SentenceMetricsORM(
             document_id=doc_id, 
             in_doc_sentence_index=in_doc_sentence_index)
@@ -152,18 +154,17 @@ class SentenceORMParser(BaseORMParser):
         """
         for token in self.sentence:
             if (not token.is_punct) and (not token.is_space) and (not token.is_digit):
+                
                 # Instantiate a WordORMParser, which may contain new or existing word_is
                 word_parser = WordORMParser(token, self.mapper_vocab, self.session)
                 
-                # Update the cumu_vocab and words database
+                # Update the words database
                 # If token.is_new, it creates a new object, otherwise updates
                 # the database (word_parser.last_appearance instance would be updated)
-                word_parser.register_and_count(self.cumu_vocab_counts)
                 word_parser.write2db(self.session)
 
                 # Update the vocabulary and cumulative counts
-                self.mapper_vocab.write()
-                self.cumu_vocab_counts.write()
+                # self.mapper_vocab.write()
 
                 # Assign values to Sentence Metrics attributes
                 self.metrics.word_ids.append(word_parser.word_id)
@@ -239,13 +240,12 @@ class SentenceORMParser(BaseORMParser):
 class DocumentORMParser(BaseORMParser):
 
     def __init__(self, text, document_id, 
-                 mapper_vocab, cumu_vocab_counts,
+                 mapper_vocab,
                  session, model='en'):
         self.nlp = spacy.load(model)
         self.text = text
         self.document_id = document_id
         self.mapper_vocab = mapper_vocab
-        self.cumu_vocab_counts = cumu_vocab_counts
 
         self.word_counter = Counter({})
         self.noun_chunks_counter = Counter({})
@@ -270,7 +270,6 @@ class DocumentORMParser(BaseORMParser):
                 sent_index, 
                 sent,
                 self.mapper_vocab,
-                self.cumu_vocab_counts,
                 self.session
             )
             sent_parser.analyze()
