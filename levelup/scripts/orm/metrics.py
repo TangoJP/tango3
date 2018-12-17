@@ -4,8 +4,8 @@ from sqlalchemy import (create_engine, Column,
     Integer, String, Boolean, DateTime, Float, TEXT, ARRAY, JSON, ForeignKey)
 from sqlalchemy.ext.declarative import declarative_base
 
-
 ORMBase = declarative_base()
+
 
 class WordMetricsORM(ORMBase):
     __tablename__ = 'words'
@@ -104,7 +104,6 @@ class DocumentMetricsORM(ORMBase):
     date_updated = Column(DateTime)
 
     # Counter Objects as JSON
-    # These are to replace all the num_* columns below
     word_counter = Column(JSON)
     noun_chunks_counter = Column(JSON)
     pos_structure_counter = Column(JSON)
@@ -132,7 +131,7 @@ class DocumentMetricsORM(ORMBase):
         self.date_added = dt.datetime.now()
         self.date_updated = dt.datetime.now()
 
-        # Counters (to replace num_* attrs below)
+        # Counters
         self.word_counter = {}
         self.noun_chunks_counter = {}
         self.pos_structure_counter = {}
@@ -141,5 +140,3 @@ class DocumentMetricsORM(ORMBase):
 
 
 
-if __name__ == "__main__":
-    pass
