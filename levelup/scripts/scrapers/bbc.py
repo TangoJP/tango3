@@ -1,10 +1,10 @@
 import feedparser
+import requests
 import pandas as pd
 from bs4 import BeautifulSoup
-import requests
 from levelup.scripts.scrapers.abcs import (
     AbstractScraper, AbstractSingleFeedEntry, AbstractEntryMapper)
-from levelup.scripts.orm_parsers import DocumentORMParser
+from levelup.scripts.orm.parsers import DocumentORMParser
 
 feedurl_world = 'http://feeds.bbci.co.uk/news/world/rss.xml'
 feedurl_business = 'http://feeds.bbci.co.uk/news/business/rss.xml'
@@ -21,8 +21,6 @@ feeds = {
     "technology": feedurl_technology,
     "entertainment": feedurl_entertainment
 }
-
-
 
 
 class BBCSingleEntry(AbstractSingleFeedEntry):
@@ -43,12 +41,11 @@ class BBCSingleEntry(AbstractSingleFeedEntry):
             text = [p.text for p in story]
             self.text = ' '.join(text)
 
-    def map2orm(self, document_id, session, mapper_vocab, cumu_vocab_counts):
+    def map2orm(self, document_id, session, mapper_vocab):
         doc_parser = DocumentORMParser(
             self.text, 
             document_id if document_id is not None else self.id_, 
             mapper_vocab, 
-            cumu_vocab_counts, 
             session,
             model='en'
         )

@@ -3,7 +3,7 @@ import pandas as pd
 import sqlalchemy
 from sqlalchemy import create_engine
 from sqlalchemy.orm import sessionmaker
-from levelup.scripts.orm_metrics import (
+from levelup.scripts.orm.metrics import (
     WordMetricsORM, SentenceMetricsORM, DocumentMetricsORM)
 
 

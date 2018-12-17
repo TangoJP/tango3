@@ -1,14 +1,12 @@
-import datetime as dt
-import spacy
 import re
 import json
+import spacy
+import datetime as dt
 from collections import Counter
 from abc import ABC, abstractmethod, abstractclassmethod
-from levelup.scripts.orm_metrics import (
+from levelup.scripts.orm.metrics import (
     WordMetricsORM, SentenceMetricsORM, DocumentMetricsORM)
-from levelup.scripts.vocabulary import (
-    VocabularyCounter, VocabularyMapper)
-from levelup.scripts.custom_database import CSVDatabase
+from levelup.scripts.vocabulary import VocabularyMapper
 from levelup.scripts.from_others import subject_object_extraction as soe
 
 class AbstractORMParser(ABC):
@@ -93,22 +91,6 @@ class WordORMParser(BaseORMParser):
         else:           
             self.metrics = session.query(WordMetricsORM).filter_by(word_id=self.word_id).one()
             self.metrics.last_appearance = dt.datetime.now()
-
-    # def register_and_count(self, vocab_counts):
-    #     """
-    #     Method that registers a token if it's a new one. Then, whether it's
-    #     a new one or not, increments a cumulative counts for that token.
-
-    #     vocab_counts : JSONDatabase(wrapper=VocabularyCounter)
-    #         A JSON database for counting vocabulary. It does not have to be a
-    #         master counter that holds the cumulative # of appearance.
-    #     """
-    #     # Update the vocab_counts
-    #     vocab_counts.data.increment_or_insert(self.lemmatized_token, self.mapper_vocab.data)
-        
-    #     # Update the cumulative # of appearances for the word_id in WordMetricsORM
-    #     self.metrics.num_appearance_cumulative = \
-    #         vocab_counts.data[self.mapper_vocab.data[self.lemmatized_token]]
 
     
 class SentenceORMParser(BaseORMParser):

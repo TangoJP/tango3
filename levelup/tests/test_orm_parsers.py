@@ -4,9 +4,8 @@ import pandas as pd
 from sqlalchemy import create_engine
 from sqlalchemy.ext.declarative import declarative_base
 from sqlalchemy.orm import sessionmaker
-# from levelup.scripts.parsers import DocumentParser
-from levelup.scripts.orm_parsers import DocumentORMParser
-from levelup.scripts.orm_metrics import (
+from levelup.scripts.orm.parsers import DocumentORMParser
+from levelup.scripts.orm.metrics import (
     WordMetricsORM, SentenceMetricsORM, DocumentMetricsORM)
 from levelup.tests.create_pubmed_testset import create_pubmed_testset
 
@@ -21,7 +20,6 @@ class TestDocumentORMParser(unittest.TestCase):
 
         self.data_files = testset['document_paths']
         self.mapper_vocab = testset['mapper_vocab']
-        # self.master_doc_freq = testset['doc_freq']
 
         engine = create_engine('postgresql+psycopg2://benkyo:study@127.0.0.1/levelup_test')
         Base = declarative_base()
