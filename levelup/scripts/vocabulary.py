@@ -1,4 +1,5 @@
 import pandas
+import json
 from levelup.scripts.custom_database import JSONDatabase
 
 class VocabularyMapper(dict):
@@ -11,19 +12,18 @@ class VocabularyMapper(dict):
         is_new  = self.get(lemmatized_word)
         if is_new is None:
             self[lemmatized_word] = len(self)
-        else:
-            pass
 
     def get_word_id(self, lemmatized_word):
         self.insert_if_new(lemmatized_word)
         return self[lemmatized_word]
 
-    def auto_update(self):
+    def write2json(self, json_path):
         """
-        Automatically save/write into a file/db
-        when updated
+        Save/write into a file/db as JSON
         """
-        pass
+        with open(json_path, 'w') as outfile:
+            json.dump(self, outfile)
+
 
 class VocabularyCounter(dict):
     def __init__(self, *args, **kwargs):
