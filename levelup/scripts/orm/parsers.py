@@ -150,9 +150,6 @@ class SentenceORMParser(BaseORMParser):
                 # the database (word_parser.last_appearance instance would be updated)
                 word_parser.write2db(self.session)
 
-                # Update the vocabulary and cumulative counts
-                # self.mapper_vocab.write()
-
                 # Assign values to Sentence Metrics attributes
                 self.metrics.word_ids.append(word_parser.word_id)
                 self.metrics.pos_tags.append(word_parser.metrics.pos_tag)
