@@ -10,6 +10,9 @@ from levelup.scripts.orm_metrics import (
     WordMetricsORM, SentenceMetricsORM, DocumentMetricsORM)
 from levelup.tests.create_pubmed_testset import create_pubmed_testset
 
+PATH_TESTDATA_ROOT = 'levelup/tests/test_data/'
+PATH_MAPPER_VOCAB = PATH_TESTDATA_ROOT + 'mapper_vocabulary.json'
+
 
 class TestDocumentORMParser(unittest.TestCase):
 
@@ -49,7 +52,7 @@ class TestDocumentORMParser(unittest.TestCase):
             doc_parser = DocumentORMParser(
                 text, 
                 i, 
-                self.mapper_vocab, 
+                PATH_MAPPER_VOCAB, 
                 session,
                 model='en'
             )

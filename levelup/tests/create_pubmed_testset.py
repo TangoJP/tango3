@@ -34,10 +34,6 @@ with open(PATH_MAPPER_VOCAB, 'rb') as infile:
     json = json.load(infile)
     mapper_vocab = VocabularyMapper(json)#JSONDatabase(PATH_MAPPER_VOCAB, wrapper=VocabularyMapper)
 
-# Load Document Frequency master file
-# with open(PATH_DOCUMENT_FREQ, 'rb') as infile:
-#     master_doc_freq = json.load(infile)
-
 
 def create_pubmed_testset():
     dict_ = {

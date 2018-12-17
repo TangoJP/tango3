@@ -1,6 +1,7 @@
 import datetime as dt
 import spacy
 import re
+import json
 from collections import Counter
 from abc import ABC, abstractmethod, abstractclassmethod
 from levelup.scripts.orm_metrics import (
@@ -93,21 +94,21 @@ class WordORMParser(BaseORMParser):
             self.metrics = session.query(WordMetricsORM).filter_by(word_id=self.word_id).one()
             self.metrics.last_appearance = dt.datetime.now()
 
-    def register_and_count(self, vocab_counts):
-        """
-        Method that registers a token if it's a new one. Then, whether it's
-        a new one or not, increments a cumulative counts for that token.
+    # def register_and_count(self, vocab_counts):
+    #     """
+    #     Method that registers a token if it's a new one. Then, whether it's
+    #     a new one or not, increments a cumulative counts for that token.
 
-        vocab_counts : JSONDatabase(wrapper=VocabularyCounter)
-            A JSON database for counting vocabulary. It does not have to be a
-            master counter that holds the cumulative # of appearance.
-        """
-        # Update the vocab_counts
-        vocab_counts.data.increment_or_insert(self.lemmatized_token, self.mapper_vocab.data)
+    #     vocab_counts : JSONDatabase(wrapper=VocabularyCounter)
+    #         A JSON database for counting vocabulary. It does not have to be a
+    #         master counter that holds the cumulative # of appearance.
+    #     """
+    #     # Update the vocab_counts
+    #     vocab_counts.data.increment_or_insert(self.lemmatized_token, self.mapper_vocab.data)
         
-        # Update the cumulative # of appearances for the word_id in WordMetricsORM
-        self.metrics.num_appearance_cumulative = \
-            vocab_counts.data[self.mapper_vocab.data[self.lemmatized_token]]
+    #     # Update the cumulative # of appearances for the word_id in WordMetricsORM
+    #     self.metrics.num_appearance_cumulative = \
+    #         vocab_counts.data[self.mapper_vocab.data[self.lemmatized_token]]
 
     
 class SentenceORMParser(BaseORMParser):
@@ -239,13 +240,18 @@ class SentenceORMParser(BaseORMParser):
 
 class DocumentORMParser(BaseORMParser):
 
-    def __init__(self, text, document_id, 
-                 mapper_vocab,
+    def __init__(self, 
+                 text, 
+                 document_id, 
+                 vocab_path,
                  session, model='en'):
         self.nlp = spacy.load(model)
         self.text = text
         self.document_id = document_id
-        self.mapper_vocab = mapper_vocab
+
+        self.vocab_path = vocab_path
+        with open(self.vocab_path, 'rb') as infile:
+            self.mapper_vocab = VocabularyMapper(json.load(infile))
 
         self.word_counter = Counter({})
         self.noun_chunks_counter = Counter({})
@@ -290,7 +296,8 @@ class DocumentORMParser(BaseORMParser):
         self.metrics.relative_pronoun_counter = dict(self.relative_pronoun_counter)
         self.metrics.noun_chunks_counter = dict(self.noun_chunks_counter)
     
-
+        # Save mapper_vocab
+        self.mapper_vocab.write2json(self.vocab_path)
 
 
  ### END
