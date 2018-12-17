@@ -107,7 +107,11 @@ class WordORMParser(BaseORMParser):
 class SentenceORMParser(BaseORMParser):
     """
     A class for parsing a Sentence object (from Spacy) into a postgresql via
-    SQLAlchemy.
+    SQLAlchemy. WordORMParser is nested in the for-loop of this parser.
+
+    It takes in a 'sent' obj when spacy object is iterated via doc.sents, and
+    iterates over tokens/words, which are processed by WordMetricsParser, as
+    it also collects sentence level metrics.
     """
     def __init__(self, 
                  doc_id, 
@@ -237,10 +241,47 @@ class SentenceORMParser(BaseORMParser):
 
 
 class DocumentORMParser(BaseORMParser):
-
+    """
+    Highest level parser that WordORMParser and SentenceORMParser are nested
+    in. It takes in a single document, iterates over its sentences via
+    SentenceORMParses (and WordORMparsers that are nested in there), as it
+    collects document level metrics.
+    """
     def __init__(self, text, document_id, 
                  mapper_vocab, cumu_vocab_counts,
                  session, model='en'):
+        """
+        INPUTS:
+        =======
+        text : str
+            The document text to parse
+        document_id : int
+            ID of the document
+        mapper_vocab : TBD
+            Mapper for vocabulary. It maps a str (word) to an int (word_id)
+        session: SQLAlchemy session obj
+        model : str
+            Spacy model
+
+        ATTRIBUTES (see INPUTS above for ones not listed below):
+        ========================================================
+        nlp : Spacy model
+            Spacy model used to parse the text
+        word_counter : Counter
+            Counter object that collects word_id counts
+        noun_chunks_counter : Counter
+            Counter object that collects noum_chunks counts
+        pos_structure_counter : Counter
+            Counter object that collects pos_structure counts
+        relative_pronoun_counter : Counter
+            Counter object that collects rel. pronouns and adverbs counts
+        tense_counter : Counter
+            Counter object that collects tense counts
+        metrics : DocumentMetricsORM
+            Object to collect document level metrics
+        is_new : bool
+            If document is new. By default it's always new.
+        """
         self.nlp = spacy.load(model)
         self.text = text
         self.document_id = document_id
@@ -262,9 +303,17 @@ class DocumentORMParser(BaseORMParser):
         self.session.add(self.metrics)
 
     def analyze(self):
+        """
+        Analyze the document by iterating over sentences.
+        """
         print("Processing document #{:d} with Spacy...".format(self.document_id))
+
+        # create nlp parsed document
         doc = self.nlp(self.text)
+
+        # Iterate over sentences
         for sent_index, sent in enumerate(doc.sents):
+            # Parse the sentence with SentenceORMParser
             sent_parser = SentenceORMParser(
                 self.metrics.document_id,
                 sent_index, 
@@ -276,16 +325,19 @@ class DocumentORMParser(BaseORMParser):
             sent_parser.analyze()
             sent_parser.write2db(self.session)
 
+            # Add number attributes of metrics
             self.metrics.num_sentences += 1
             self.metrics.num_characters += sent_parser.metrics.num_characters
             self.metrics.num_words += sent_parser.metrics.num_words
 
+            # Update Counter attributes
             self.word_counter += Counter(sent_parser.metrics.word_ids)
             self.noun_chunks_counter += Counter(sent_parser.metrics.noun_chunks)
             self.pos_structure_counter += Counter(sent_parser.metrics.pos_structure)
             self.relative_pronoun_counter += Counter(sent_parser.metrics.relative_pronouns)
             self.tense_counter += Counter(sent_parser.metrics.tense)
 
+        # Re-assigne the metrics attributes with Counter objects
         self.metrics.word_counter = dict(self.word_counter)
         self.metrics.pos_structure_counter = dict(self.pos_structure_counter)
         self.metrics.relative_pronoun_counter = dict(self.relative_pronoun_counter)
