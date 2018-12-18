@@ -37,30 +37,34 @@ class BBCSingleEntry(AbstractSingleFeedEntry):
         if html is not None:
             soup = BeautifulSoup(html, 'lxml')
             body = soup.find("div", "story-body__inner") #soup.select(".story-body__inner")
-            story = body.find_all("p")
-            text = [p.text for p in story]
-            self.text = ' '.join(text)
+            try:
+                story = body.find_all("p")
+                text = [p.text for p in story]
+                self.text = ' '.join(text)
+            except:
+                self.text = None
 
     def map2orm(self, document_id, session, mapper_vocab):
-        doc_parser = DocumentORMParser(
-            self.text, 
-            document_id if document_id is not None else self.id_, 
-            mapper_vocab, 
-            session,
-            model='en'
-        )
+        if self.text is not None:
+            doc_parser = DocumentORMParser(
+                self.text, 
+                document_id if document_id is not None else self.id_, 
+                mapper_vocab, 
+                session,
+                model='en'
+            )
 
-        doc_parser.metrics.title = self.title
-        doc_parser.metrics.source = self.source
-        doc_parser.metrics.authors = self.authors
-        doc_parser.metrics.categories = self.categories
-        doc_parser.metrics.document_url = self.url
+            doc_parser.metrics.title = self.title
+            doc_parser.metrics.source = self.source
+            doc_parser.metrics.authors = self.authors
+            doc_parser.metrics.categories = self.categories
+            doc_parser.metrics.document_url = self.url
 
-        doc_parser.analyze()
-        doc_parser.write2db(session)
-        
-        session.commit()
-        
+            doc_parser.analyze()
+            doc_parser.write2db(session)
+            
+            session.commit()
+
         #***SESSION SHOULD BE CLOSED AFTER CALLING THIS***
         
         # session.close()

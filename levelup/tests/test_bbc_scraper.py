@@ -1,6 +1,7 @@
 import json
 import unittest
 import feedparser
+import time
 from levelup.scripts.scrapers.bbc import BBCSingleEntry
 from levelup.scripts.scrapers.session import InitializeDatabase
 from levelup.scripts.vocabulary import VocabularyMapper
@@ -28,7 +29,9 @@ class TestBBCSingleEntry(unittest.TestCase):
         self.session = init.session
 
     def test_parsing_and_mapping(self):
-        for i, e in enumerate(self.entries[:10]):
+        t1 = time.time()
+
+        for i, e in enumerate(self.entries):
             page = BBCSingleEntry(e)
             page.parse_page()
 
@@ -36,8 +39,11 @@ class TestBBCSingleEntry(unittest.TestCase):
 
             page.map2orm(i, self.session, PATH_MAPPER_VOCAB)
         
+        t2 = time.time()
+
         self.session.close()
 
+        print("{} documents parsed and mapped to db in {}s".format(len(self.entries), t2-t1))
 
 if __name__ == '__main__':
     unittest.main()
