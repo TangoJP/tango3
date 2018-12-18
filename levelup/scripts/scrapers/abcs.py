@@ -16,13 +16,20 @@ class AbstractSingleFeedEntry(ABC):
         pass
 
 
-class AbstractEntryMapper(ABC):
-    def __init__(self, feed_entry):
-        pass
-
+class AbstractEntryManager(ABC):
     @abstractmethod
-    def map_entry(self):
+    def _update_queue(self):
         pass
+    
+    @abstractmethod
+    def _update_checked(self):
+        pass
+    
+    @abstractmethod
+    def update(self):
+        self._update_queue()
+        self._update_checked()
+
 
 class AbstractScraper(ABC):
     @abstractmethod

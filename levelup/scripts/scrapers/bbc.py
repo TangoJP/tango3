@@ -1,9 +1,10 @@
 import feedparser
 import requests
+import pickle
 import pandas as pd
 from bs4 import BeautifulSoup
 from levelup.scripts.scrapers.abcs import (
-    AbstractScraper, AbstractSingleFeedEntry, AbstractEntryMapper)
+    AbstractScraper, AbstractSingleFeedEntry, AbstractEntryManager)
 from levelup.scripts.orm.parsers import DocumentORMParser
 
 feedurl_world = 'http://feeds.bbci.co.uk/news/world/rss.xml'
@@ -36,7 +37,7 @@ class BBCSingleEntry(AbstractSingleFeedEntry):
         
         if html is not None:
             soup = BeautifulSoup(html, 'lxml')
-            body = soup.find("div", "story-body__inner") #soup.select(".story-body__inner")
+            body = soup.find("div", "story-body__inner")
             try:
                 story = body.find_all("p")
                 text = [p.text for p in story]
@@ -70,45 +71,84 @@ class BBCSingleEntry(AbstractSingleFeedEntry):
         # session.close()
 
 
-class BBCEntryIterator:
-    def __init__(self, feeds=BBC_FEEDS):
+class BBCEntryManager:
+    """
+    Takes care of feeds. Creates a queue of entries to be scraped and also
+    keeps tracks of entry IDs that have been checked. It's a data storage
+    object and the addition to checked_id and removal from the queue should be
+    done externally.
+    """
+    def __init__(self, feeds=BBC_FEEDS, max_cache=200):
         self.feeds = feeds
-        self.unique_ids = []
+        self.max_cache = max_cache
+        self.checked_id = []
+        self.queued = {}
 
-    def scrape_all(self, first_document_id, session, mapper_vocab):
+    def _update_queue(self):
+        """
+        Accesses the RSS feed and adds new entries in the feed to the in_queue.
+        """
+        for category, feedurl in self.feeds.items():
+            feed = feedparser.parse(feedurl)
+            for entry in feed['entries']:
+                if entry.id not in self.checked_id:
+                    if entry.id in self.queued.keys():
+                        self.queued[entry.id].categories.append(category)
+                    else:
+                        self.queued[entry.id] = BBCSingleEntry(entry, categories=[category])
+
+    def _update_checked(self):
+        """
+        Maintains the size of the checked_id list. By default, it keeps the
+        max_cache number of IDs in the checked_id list.
+        """
+        if len(self.checked_id) > self.max_cache:
+            self.checked_id = self.checked_id[:-self.max_cache]
+
+    def update(self):
+        """
+        Retrieves the feed to update the queue and manage the size of the checked-list.
+        """
+        self._update_queue()
+        self._update_checked()
+
+
+class BBCScraper:
+    def __init__(self, feed_entries, first_document_id):
+        self.feed_entries = feed_entries
+
+    def scrape(self, first_document_id, session, mapper_vocab):
         """
         *** In this implementation, category encountered first will be
         registered and subsequent appearances in other categories will be ignored.
         """
-        for category, feedurl in self.feeds.items():
-            feed = feedparser.parse(feedurl)
-            entries = feed['entries']
-            for entry in entries:
-                if entry.id in self.unique_ids:
-                    continue
-                else:
-                    self.unique_ids.append(entry.id)
-                    e = BBCSingleEntry(entry, categories=[category])
-                    e.parse_page()
-                    e.map2orm(first_document_id, session, mapper_vocab)
+        for e in self.feed_entries:
+            e.parse_page()
+            e.map2orm(first_document_id, session, mapper_vocab)
 
-
-class BBCScraper(AbstractScraper):
-    def __init__(self):
-        pass
-
-    def scrape(self):
-        super().scrape()
 
 
 if __name__ == '__main__':
-    feed = feedparser.parse(feedurl_science)
-    entries = feed['entries']
-    for e in entries[:1]:
-        page = BBCSingleEntry(e)
-        page.parse_page()
-        print('='*10, page.title, '='*10)
-        for k,v in e.items():
-            print("{}: {}".format(k, v))
-        # print(page.text)
-        print('\n')
+    manager = BBCEntryManager()
+    manager.update()
+    
+    print("checked: {}".format(len(manager.checked_id)))
+    # print("queued: {}".format(manager.queued))
+    queued_ids = list(manager.queued.keys())
+    for id_ in queued_ids:
+        manager.checked_id.append(id_)
+        del manager.queued[id_]
+        # print("{}({}): {}".format(v.title, v.categories, k))
+    print("checked: {}".format(len(manager.checked_id)))
+    print("queued: {}".format(manager.queued))
+
+    # feed = feedparser.parse(feedurl_science)
+    # entries = feed['entries']
+    # for e in entries[:1]:
+    #     page = BBCSingleEntry(e)
+    #     page.parse_page()
+    #     print('='*10, page.title, '='*10)
+    #     for k,v in e.items():
+    #         print("{}: {}".format(k, v))
+    #     # print(page.text)
+    #     print('\n')
