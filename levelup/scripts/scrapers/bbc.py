@@ -48,7 +48,7 @@ class BBCSingleEntry(AbstractSingleFeedEntry):
         if self.text is not None:
             doc_parser = DocumentORMParser(
                 self.text, 
-                # document_id if document_id is not None else self.id_, 
+                document_id if document_id is not None else self.id_, 
                 mapper_vocab, 
                 session,
                 model='en'

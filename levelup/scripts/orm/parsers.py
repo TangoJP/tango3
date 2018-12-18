@@ -235,7 +235,8 @@ class DocumentORMParser(BaseORMParser):
     however, the ORM seems to take care of that as it iterates over sentences.
     """
     def __init__(self, 
-                 text, 
+                 text,
+                 document_id,
                  vocab_path,
                  session, model='en'):
         """
