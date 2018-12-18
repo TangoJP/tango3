@@ -24,7 +24,7 @@ class SQLAlchemySession:
             self.connection = self.engine.connect()
             self.session = self._session(self.engine)
         except Exception as e:
-            print("SQLAlchemy session could not be created: {}".format(e))
+            print("OPERATION HALTED: SQLAlchemy session could not be created >> {}".format(e))
 
 
 class InitializeDatabase(SQLAlchemySession):
@@ -32,9 +32,9 @@ class InitializeDatabase(SQLAlchemySession):
         super().__init__(path_postgres)
         self.name = name
     
-    def _create_database(self):
-        sql = "CREATE DATABASE %s;" % self.name
-        self.connection.execute(sql)
+    # def _create_database(self):
+    #     sql = "CREATE DATABASE %s;" % self.name
+    #     self.connection.execute(sql)
     
     def _create_tables(self):
         Base = declarative_base()
@@ -46,21 +46,25 @@ class InitializeDatabase(SQLAlchemySession):
             ]
         )
     
-    def _register_database(self, path_json):
-        with open(path_json, 'rb') as infile:
-            db_list = json.load(infile)
-        
-        db_list[self.name] = {
-            "date_created": dt.datetime.now()
-        }
+    def _register_database(self, path_json=None):
+        if path_json is not None:
+            with open(path_json, 'rb') as infile:
+                db_list = json.load(infile)
+            
+            t = dt.datetime.now()
+            db_list[self.name] = {
+                "date_created": str(t)
+            }
 
-        with open(path_json, 'w') as outfile:
-            json.dump(db_list, outfile)
+            print(db_list)
+            
+            with open(path_json, 'w') as outfile:
+                json.dump(db_list, outfile)
 
-    def initialize(self):
-        self._create_database()
+    def initialize(self, path_json=None):
+        # self._create_database()
         self._create_tables()
-        # self._register_database()
+        self._register_database(path_json)
 
 
 class ScrapeSession(SQLAlchemySession):

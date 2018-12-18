@@ -58,9 +58,12 @@ class BBCSingleEntry(AbstractSingleFeedEntry):
 
         doc_parser.analyze()
         doc_parser.write2db(session)
-
+        
         session.commit()
-        session.close()
+        
+        #***SESSION SHOULD BE CLOSED AFTER CALLING THIS***
+        
+        # session.close()
 
 # class BBCEntryMapper(AbstractEntryMapper):
 #     def __init__(self, feed_entry):

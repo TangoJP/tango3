@@ -47,6 +47,7 @@ class WordMetricsORM(ORMBase):
         self.date_added = dt.datetime.now()
         self.last_appearance = dt.datetime.now()
 
+
 class SentenceMetricsORM(ORMBase):
     __tablename__ = 'sentences'
 
