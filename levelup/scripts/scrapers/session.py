@@ -26,6 +26,10 @@ class SQLAlchemySession:
         except Exception as e:
             print("OPERATION HALTED: SQLAlchemy session could not be created >> {}".format(e))
 
+    def close_session(self):
+        if self.session:
+            self.session.close()
+            self.connection.close()
 
 class InitializeDatabase(SQLAlchemySession):
     def __init__(self, name, path_postgres):

@@ -99,9 +99,11 @@ class BBCScraper(AbstractScraper):
 if __name__ == '__main__':
     feed = feedparser.parse(feedurl_science)
     entries = feed['entries']
-    for e in entries[:5]:
+    for e in entries[:1]:
         page = BBCSingleEntry(e)
         page.parse_page()
         print('='*10, page.title, '='*10)
-        print(page.text)
+        for k,v in e.items():
+            print("{}: {}".format(k, v))
+        # print(page.text)
         print('\n')
