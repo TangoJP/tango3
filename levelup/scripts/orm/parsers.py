@@ -88,10 +88,13 @@ class WordORMParser(BaseORMParser):
         if self.is_new: 
             self.metrics = WordMetricsORM(word_id=self.word_id)
             self.metrics.initialize(self.token)
-        else:           
-            self.metrics = session.query(WordMetricsORM).filter_by(word_id=self.word_id).one()
-            self.metrics.last_appearance = dt.datetime.now()
-
+        else:
+            try:           
+                self.metrics = session.query(WordMetricsORM).filter_by(word_id=self.word_id).one()
+                self.metrics.last_appearance = dt.datetime.now()
+            except Exception as e:
+                print("word_id exists in vocabulary but not registered in words database >> {}".format(e))
+    
     
 class SentenceORMParser(BaseORMParser):
     """
@@ -104,14 +107,14 @@ class SentenceORMParser(BaseORMParser):
     """
     def __init__(self, 
                  doc_id, 
-                 in_doc_sentence_index,
+                 in_doc_index,
                  sentence,
                  mapper_vocab,
                  session):
         """
         doc_id : int
             ID of the document the sentence is from
-        in_doc_sentence_index : int
+        in_doc_index : int
             The index of the sentence within the document. If it's the first
             sentence of the document, this would be 0. Then increments 
             subsequently.
@@ -127,7 +130,7 @@ class SentenceORMParser(BaseORMParser):
         self.mapper_vocab = mapper_vocab
         self.metrics = SentenceMetricsORM(
             document_id=doc_id, 
-            in_doc_sentence_index=in_doc_sentence_index)
+            in_doc_index=in_doc_index)
         self.metrics.initialize(self.sentence)
         self.session = session
 
@@ -214,7 +217,7 @@ class SentenceORMParser(BaseORMParser):
         Public API for runnng the sentence-level analysis.
         """
         print("  Processing sentence #{:d} with Spacy..."\
-                .format(self.metrics.in_doc_sentence_index))
+                .format(self.metrics.in_doc_index))
         self._check_words()
         self._check_noun_chunks()
         # self._check_pos_structure()
@@ -227,10 +230,12 @@ class DocumentORMParser(BaseORMParser):
     in. It takes in a single document, iterates over its sentences via
     SentenceORMParses (and WordORMparsers that are nested in there), as it
     collects document level metrics.
+
+    * document_id for DocumentORMMetrics is not specified explicitly here,
+    however, the ORM seems to take care of that as it iterates over sentences.
     """
     def __init__(self, 
                  text, 
-                 document_id, 
                  vocab_path,
                  session, model='en'):
         """
@@ -267,7 +272,7 @@ class DocumentORMParser(BaseORMParser):
         """
         self.nlp = spacy.load(model)
         self.text = text
-        self.document_id = document_id
+        # self.document_id = document_id
 
         self.vocab_path = vocab_path
         with open(self.vocab_path, 'rb') as infile:
@@ -291,7 +296,7 @@ class DocumentORMParser(BaseORMParser):
         """
         Analyze the document by iterating over sentences.
         """
-        print("Processing document #{:d} with Spacy...".format(self.document_id))
+        # print("Processing document #{:d} with Spacy...".format(self.document_id))
 
         # create nlp parsed document
         doc = self.nlp(self.text)

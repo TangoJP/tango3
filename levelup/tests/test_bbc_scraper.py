@@ -13,8 +13,9 @@ PATH_MAPPER_VOCAB = PATH_TESTDATA_ROOT + 'mapper_vocab_bbc.json'
 class TestBBCSingleEntry(unittest.TestCase):
 
     def setUp(self):
-        url = 'http://feeds.bbci.co.uk/news/world/rss.xml'
-        feed = feedparser.parse(url)
+        url1 = 'http://feeds.bbci.co.uk/news/world/rss.xml'
+        url2 = 'http://feeds.bbci.co.uk/news/business/rss.xml'
+        feed = feedparser.parse(url2)
         self.entries = feed['entries']
 
         # with open(PATH_MAPPER_VOCAB, 'rb') as infile:

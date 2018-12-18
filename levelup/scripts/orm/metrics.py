@@ -53,7 +53,7 @@ class SentenceMetricsORM(ORMBase):
 
     document_id = Column(Integer, ForeignKey("documents.document_id"))
     sentence_id = Column(Integer, primary_key=True)
-    in_doc_sentence_index = Column(Integer, default=0)
+    in_doc_index = Column(Integer, default=0)
     raw_text = Column(String)
     num_characters = Column(Integer)
     num_words = Column(Integer)
