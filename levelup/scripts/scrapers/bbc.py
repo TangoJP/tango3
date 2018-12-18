@@ -105,6 +105,17 @@ class BBCEntryManager:
         if len(self.checked_id) > self.max_cache:
             self.checked_id = self.checked_id[:-self.max_cache]
 
+    def mark_as_checked(self, id_):
+        """
+        Remove an id_ and its associated entry obj from queued, then adds it
+        to checked list. If the operation fails, do nothing.
+        """
+        try:
+            del self.queued[id_]
+            self.checked_id.append(id_)
+        except:
+            pass
+
     def update(self):
         """
         Retrieves the feed to update the queue and manage the size of the checked-list.
