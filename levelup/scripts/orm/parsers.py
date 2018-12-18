@@ -286,6 +286,7 @@ class DocumentORMParser(BaseORMParser):
 
         self.metrics = DocumentMetricsORM()
         self.metrics.initialize()
+        self.metrics.document_id = document_id
 
         self.is_new = True    # This implicitly assumes that every document is new. Attribute needed for write2csvdb()
 
