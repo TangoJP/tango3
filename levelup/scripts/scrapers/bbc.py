@@ -108,6 +108,22 @@ class BBCEntryManager:
         if len(self.checked_id) > self.max_cache:
             self.checked_id = self.checked_id[:-self.max_cache]
 
+    def save_status(self, path):
+        """
+        For caching the status of the manager as a serialized pickle obj
+        """
+        pickle.dump(self, path)
+
+    def load_status(self, path):
+        """
+        Load a cached status from a previous session.
+        """
+        prev_manager = pickle.load(path)
+        self.feeds = prev_manager.feeds
+        self.max_cache = prev_manager.max_cache
+        self.checked_id = prev_manager
+        self.queued = prev_manager.queued
+
     def mark_as_checked(self, id_):
         """
         Remove an id_ and its associated entry obj from queued, then adds it
@@ -137,24 +153,24 @@ class BBCScrapeSession(SQLAlchemySession):
 
     def _get_next_docment_id(self):
         query = "SELECT MAX(document_id) as document_id FROM %s" % self.document_db_name
-        # result = self.session.query(DocumentMetricsORM).from_statement(
-        #     sqlalchemy.text(query)
-        # ).one()
         try:
             result = self.engine.execute(query).first()
             self.next_id = result[0] + 1
         except:
             self.next_id = None
-        # return next_id
 
     def scrape(self):
         """
+        *** When calling this object, make sure the manager is loaded, updated
+        before being input to this obj, and the saved after the session ends.
+
         *** It iterates over queued IDs instead of dictionary itself, because
         the dictionary is being updated as iteratoration proceeds.
         """
+        # Assign self.next_id
         self._get_next_docment_id()
-        
-        ### exception handling to be added if next_id is None
+
+        # Scrape and map to DB using ORM
         if self.next_id:
             ids_queued = list(self.manager.queued.keys())
             for i, id_ in enumerate(ids_queued):
@@ -162,20 +178,17 @@ class BBCScrapeSession(SQLAlchemySession):
                 entry.parse_page()
                 entry.map2orm(i + self.next_id, self.session, self.path_vocab_path)
                 self.manager.mark_as_checked(id_)
+        else:
+            raise AttributeError("\
+                BBCScrapeSession._get_next_docment_id() returned None. \
+                Check the name of the database and make sure \'document_id exists.\'" )
 
         self.session.close_all()
 
-if __name__ == '__main__':
-    manager = BBCEntryManager()
-    manager.update()
 
-    # feed = feedparser.parse(feedurl_science)
-    # entries = feed['entries']
-    # for e in entries[:1]:
-    #     page = BBCSingleEntry(e)
-    #     page.parse_page()
-    #     print('='*10, page.title, '='*10)
-    #     for k,v in e.items():
-    #         print("{}: {}".format(k, v))
-    #     # print(page.text)
-    #     print('\n')
+
+
+
+
+
+

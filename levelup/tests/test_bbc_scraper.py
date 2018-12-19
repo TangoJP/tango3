@@ -9,7 +9,7 @@ from levelup.scripts.vocabulary import VocabularyMapper
 PATH_TESTDATA_ROOT = 'levelup/tests/test_data/'
 PATH_MAPPER_VOCAB = PATH_TESTDATA_ROOT + 'mapper_vocab_bbc.json'
 PATH_POSTGRES = 'postgresql+psycopg2://postgres:postgres@127.0.0.1/levelup_test_bbc'
-
+PATH_JSON = 'levelup/tests/test_data/test_init.json'
 
 class TestBBCSingleEntry(unittest.TestCase):
 
@@ -19,14 +19,8 @@ class TestBBCSingleEntry(unittest.TestCase):
         feed = feedparser.parse(url2)
         self.entries = feed['entries']
 
-        # with open(PATH_MAPPER_VOCAB, 'rb') as infile:
-        #     self.mapper_vocab = VocabularyMapper(json.load(infile))
-
-        # path_postgres = 'postgresql+psycopg2://postgres:postgres@127.0.0.1/levelup_test_bbc'
-        path_json = 'levelup/tests/test_data/test_init.json'
-
         init = InitializeDatabase('bbc_test', PATH_POSTGRES)
-        init.initialize(path_json)
+        init.initialize(PATH_JSON)
 
         self.session = init.session
 
@@ -94,8 +88,19 @@ class TestBBCScrapeSession(unittest.TestCase):
         )
 
         session._get_next_docment_id()
-
         print(session.next_id)
+
+        session.close_all()
+
+    def test_scrape(self):
+        manager = BBCEntryManager()
+        manager.update()
+
+        session = BBCScrapeSession(
+            PATH_POSTGRES,
+            PATH_MAPPER_VOCAB,
+            manager
+        )
 
         session.scrape()
         
