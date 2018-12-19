@@ -1,11 +1,14 @@
 import feedparser
 import requests
 import pickle
+import sqlalchemy
 import pandas as pd
 from bs4 import BeautifulSoup
 from levelup.scripts.scrapers.abcs import (
     AbstractScraper, AbstractSingleFeedEntry, AbstractEntryManager)
+from levelup.scripts.scrapers.session import SQLAlchemySession
 from levelup.scripts.orm.parsers import DocumentORMParser
+from levelup.scripts.orm.metrics import DocumentMetricsORM
 
 feedurl_world = 'http://feeds.bbci.co.uk/news/world/rss.xml'
 feedurl_business = 'http://feeds.bbci.co.uk/news/business/rss.xml'
@@ -124,34 +127,47 @@ class BBCEntryManager:
         self._update_checked()
 
 
-class BBCScraper:
-    def __init__(self, feed_entries, first_document_id):
-        self.feed_entries = feed_entries
+class BBCScrapeSession(SQLAlchemySession):
+    def __init__(self, path_database, path_vocab_path, 
+                 entry_manager, document_db_name='documents'):
+        super().__init__(path_database)
+        self.path_vocab_path = path_vocab_path
+        self.manager = entry_manager
+        self.document_db_name = document_db_name
 
-    def scrape(self, first_document_id, session, mapper_vocab):
+    def _get_next_docment_id(self):
+        query = "SELECT MAX(document_id) as document_id FROM %s" % self.document_db_name
+        # result = self.session.query(DocumentMetricsORM).from_statement(
+        #     sqlalchemy.text(query)
+        # ).one()
+        try:
+            result = self.engine.execute(query).first()
+            self.next_id = result[0] + 1
+        except:
+            self.next_id = None
+        # return next_id
+
+    def scrape(self):
         """
-        *** In this implementation, category encountered first will be
-        registered and subsequent appearances in other categories will be ignored.
+        *** It iterates over queued IDs instead of dictionary itself, because
+        the dictionary is being updated as iteratoration proceeds.
         """
-        for e in self.feed_entries:
-            e.parse_page()
-            e.map2orm(first_document_id, session, mapper_vocab)
+        self._get_next_docment_id()
+        
+        ### exception handling to be added if next_id is None
+        if self.next_id:
+            ids_queued = list(self.manager.queued.keys())
+            for i, id_ in enumerate(ids_queued):
+                entry = self.manager.queued[id_]
+                entry.parse_page()
+                entry.map2orm(i + self.next_id, self.session, self.path_vocab_path)
+                self.manager.mark_as_checked(id_)
 
-
+        self.session.close_all()
 
 if __name__ == '__main__':
     manager = BBCEntryManager()
     manager.update()
-    
-    print("checked: {}".format(len(manager.checked_id)))
-    # print("queued: {}".format(manager.queued))
-    queued_ids = list(manager.queued.keys())
-    for id_ in queued_ids:
-        manager.checked_id.append(id_)
-        del manager.queued[id_]
-        # print("{}({}): {}".format(v.title, v.categories, k))
-    print("checked: {}".format(len(manager.checked_id)))
-    print("queued: {}".format(manager.queued))
 
     # feed = feedparser.parse(feedurl_science)
     # entries = feed['entries']

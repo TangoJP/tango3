@@ -14,14 +14,25 @@ from levelup.scripts.vocabulary import VocabularyMapper
 class SQLAlchemySession:
     @staticmethod
     def _session(engine):
+        """
+        Session creation failure is handled by __init__()
+        """
         Session = sessionmaker(bind=engine)
         session = Session()
         return session
 
+    @staticmethod
+    def _connection(engine):
+        """
+        Connection failure is handled by __init__()
+        """
+        connection = engine.connect()
+        return connection
+
     def __init__(self, path_database):
         try:
             self.engine = create_engine(path_database)
-            self.connection = self.engine.connect()
+            self.connection = self._connection
             self.session = self._session(self.engine)
         except Exception as e:
             print("OPERATION HALTED: SQLAlchemy session could not be created >> {}".format(e))
@@ -29,16 +40,20 @@ class SQLAlchemySession:
     def close_session(self):
         if self.session:
             self.session.close()
+    
+    def close_connection(self):
+        if self.connection:
             self.connection.close()
+    
+    def close_all(self):
+        self.close_connection()
+        self.close_session()
+
 
 class InitializeDatabase(SQLAlchemySession):
     def __init__(self, name, path_postgres):
         super().__init__(path_postgres)
         self.name = name
-    
-    # def _create_database(self):
-    #     sql = "CREATE DATABASE %s;" % self.name
-    #     self.connection.execute(sql)
     
     def _create_tables(self):
         Base = declarative_base()
@@ -69,7 +84,7 @@ class InitializeDatabase(SQLAlchemySession):
         # self._create_database()
         self._create_tables()
         self._register_database(path_json)
-
+        self.close_all()
 
 class ScrapeSession(SQLAlchemySession):
     
