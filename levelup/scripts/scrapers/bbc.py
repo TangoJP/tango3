@@ -1,3 +1,4 @@
+import os
 import feedparser
 import requests
 import pickle
@@ -106,7 +107,7 @@ class BBCEntryManager:
         max_cache number of IDs in the checked_id list.
         """
         if len(self.checked_id) > self.max_cache:
-            self.checked_id = self.checked_id[:-self.max_cache]
+            self.checked_id = self.checked_id[-self.max_cache:]
 
     def save_status(self, path):
         """
@@ -118,9 +119,14 @@ class BBCEntryManager:
     def load_status(self, path):
         """
         Load a cached status from a previous session.
+
+        *** may want to replace the error handling with os.path
         """
-        with open(path, 'rb') as infile:
-            prev_manager = pickle.load(infile)
+        try:
+            with open(path, 'rb') as infile:
+                prev_manager = pickle.load(infile)
+        except:
+            prev_manager = BBCEntryManager()
         self.feeds = prev_manager.feeds
         self.max_cache = prev_manager.max_cache
         self.checked_id = prev_manager.checked_id
@@ -146,46 +152,92 @@ class BBCEntryManager:
 
 
 class BBCScrapeSession(SQLAlchemySession):
-    def __init__(self, path_database, path_vocab_path, 
-                 entry_manager, document_db_name='documents'):
+    def __init__(self, 
+                 path_database, 
+                 path_mapper_vocab, 
+                 path_manager,
+                 documents_table_name='documents'):
+        """
+        INPUTS:
+        =======
+        path_database : str
+            Path to the database the data are inserted into.
+        path_mapper_vocab : str
+            Path to the vocabulary mapper JSON file
+        path_manager : str
+            Path to the BBCEntryManager cache (pickle obj)
+        documents_table_name : str
+            Name of the table for documents in the database
+
+        ATTRIBUTES:
+        ===========
+        manager : BBCEntryManager
+            Manage feed entries to be scraped
+        """
+        # Initialize with SQLAlchemySession __init__()
         super().__init__(path_database)
-        self.path_vocab_path = path_vocab_path
-        self.manager = entry_manager
-        self.document_db_name = document_db_name
+
+        # Set paths for vocabulary mapper and entry_manager
+        self.path_mapper_vocab = path_mapper_vocab
+        self.path_manager = path_manager
+
+        # Load BBCEntryManager and update
+        print("Loading and updating BBCEntryManager...")
+        self.manager = BBCEntryManager()
+        self.manager.load_status(path_manager)
+        self.manager.update()
+
+        # Name for documents
+        self.documents_table_name = documents_table_name
 
     def _get_next_docment_id(self):
-        query = "SELECT MAX(document_id) as document_id FROM %s" % self.document_db_name
+        """
+        Access the documents table in the database and queries the document_id
+        of the last document inserted. Then adds 1 to it, so that next_id can
+        be used to inser the next document.
+        """
+        query = "SELECT MAX(document_id) as document_id FROM %s" % self.documents_table_name
         try:
             result = self.engine.execute(query).first()
             self.next_id = result[0] + 1
         except:
-            self.next_id = None
+            self.next_id = 1    # Needs to implement checker for whether the database was empty or the operation failed
 
     def scrape(self):
         """
-        *** When calling this object, make sure the manager is loaded, updated
-        before being input to this obj, and the saved after the session ends.
+        Iterates over the queue in the entry manager. Each entry is scraped 
+        and the inserted into the documents table in the database. During the
+        insertion, DocumentsORMParser will parse the document and sends out
+        parsed data into words and sentences tables as well.
 
-        *** It iterates over queued IDs instead of dictionary itself, because
-        the dictionary is being updated as iteratoration proceeds.
+        Note: It iterates over queued IDs instead of dictionary itself, because
+        the dictionary (manager.queue) is being updated as iteratoration proceeds.
         """
         # Assign self.next_id
         self._get_next_docment_id()
 
         # Scrape and map to DB using ORM
+        counter = 0
         if self.next_id:
             ids_queued = list(self.manager.queued.keys())
             for i, id_ in enumerate(ids_queued):
+                print("Processing {}...".format(id_))
                 entry = self.manager.queued[id_]
                 entry.parse_page()
-                entry.map2orm(i + self.next_id, self.session, self.path_vocab_path)
+                entry.map2orm(i + self.next_id, self.session, self.path_mapper_vocab)
                 self.manager.mark_as_checked(id_)
+                counter += 1
         else:
             raise AttributeError("\
                 BBCScrapeSession._get_next_docment_id() returned None. \
-                Check the name of the database and make sure \'document_id exists.\'" )
+                Check the name of the database and make sure 'document_id exists.'" )
 
+        print("{} entries scraped.".format(counter))
+
+        # Save the manager status and close the session
+        self.manager.save_status(self.path_manager)
         self.session.close_all()
+        print("...Session closed.")
 
 
 

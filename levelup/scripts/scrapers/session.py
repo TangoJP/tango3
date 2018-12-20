@@ -32,7 +32,7 @@ class SQLAlchemySession:
     def __init__(self, path_database):
         try:
             self.engine = create_engine(path_database)
-            self.connection = self._connection
+            self.connection = self._connection(self.engine)
             self.session = self._session(self.engine)
         except Exception as e:
             print("OPERATION HALTED: SQLAlchemy session could not be created >> {}".format(e))

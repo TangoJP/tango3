@@ -93,6 +93,12 @@ class TestBBCEntryManager(unittest.TestCase):
         
 
 class TestBBCScrapeSession(unittest.TestCase):
+
+    def setUp(self):
+        init = InitializeDatabase('bbc_test', PATH_POSTGRES)
+        init.initialize(PATH_JSON)
+        init.close_all()
+
     def test_get_next_docment_id(self):
         manager = BBCEntryManager()
         manager.update()
@@ -115,7 +121,7 @@ class TestBBCScrapeSession(unittest.TestCase):
         session = BBCScrapeSession(
             PATH_POSTGRES,
             PATH_MAPPER_VOCAB,
-            manager
+            PATH_MANAGER_CACHE
         )
 
         session.scrape()
