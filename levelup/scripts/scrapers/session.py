@@ -86,21 +86,59 @@ class InitializeDatabase(SQLAlchemySession):
         self._register_database(path_json)
         self.close_all()
 
-class ScrapeSession(SQLAlchemySession):
+class BaseScrapeSession(SQLAlchemySession):
     
-    def __init__(self, scraper, path_database):
+    def __init__(self, 
+                 path_database, 
+                 path_mapper_vocab, 
+                 path_manager,
+                 documents_table_name='documents'):
+        """
+        INPUTS:
+        =======
+        path_database : str
+            Path to the database the data are inserted into.
+        path_mapper_vocab : str
+            Path to the vocabulary mapper JSON file
+        path_manager : str
+            Path to the BBCEntryManager cache (pickle obj)
+        documents_table_name : str
+            Name of the table for documents in the database
+
+        ATTRIBUTES:
+        ===========
+        manager : BBCEntryManager
+            Manage feed entries to be scraped
+        """
+        # Initialize with SQLAlchemySession __init__()
         super().__init__(path_database)
-        self.scraper = scraper
+
+        # Set paths for vocabulary mapper and entry_manager
+        self.path_mapper_vocab = path_mapper_vocab
+        self.path_manager = path_manager
         
+        # Name for documents
+        self.documents_table_name = documents_table_name
 
-    def _load_vocabulary_from_json(self, path_vocab):
-        with open(path_vocab, 'rb') as infile:
-            self.mapper_vocab = VocabularyMapper(json.load(infile))
+    # def _load_vocabulary_from_json(self, path_vocab):
+    #     with open(self.path_mapper_vocab, 'rb') as infile:
+    #         self.mapper_vocab = VocabularyMapper(json.load(infile))
 
-    def _load_vocabulary_from_postgres(self, words_db="words"):
-        sql = "SELECT lemmatized_word, word_id FROM " + words_db + ";"
-        df = pd.read_sql(sql, self.connection)
-        vocab = df.set_index('lemmatized_word')['word_id'].to_dict()
-        self.mapper_vocab = vocab
+    # def _load_vocabulary_from_postgres(self, words_db="words"):
+    #     sql = "SELECT lemmatized_word, word_id FROM " + words_db + ";"
+    #     df = pd.read_sql(sql, self.connection)
+    #     vocab = df.set_index('lemmatized_word')['word_id'].to_dict()
+    #     self.mapper_vocab = VocabularyMapper(vocab)
 
-    
+    def _get_next_docment_id(self):
+        """
+        Access the documents table in the database and queries the document_id
+        of the last document inserted. Then adds 1 to it, so that next_id can
+        be used to inser the next document.
+        """
+        query = "SELECT MAX(document_id) as document_id FROM %s" % self.documents_table_name
+        try:
+            result = self.engine.execute(query).first()
+            self.next_id = result[0] + 1
+        except:
+            self.next_id = 1    # Needs to implement checker for whether the database was empty or the operation failed

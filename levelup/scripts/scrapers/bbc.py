@@ -82,7 +82,8 @@ class BBCEntryManager:
     object and the addition to checked_id and removal from the queue should be
     done externally.
     """
-    def __init__(self, feeds=BBC_FEEDS, max_cache=200):
+    def __init__(self, path_cache, feeds=BBC_FEEDS, max_cache=200):
+        self.path_cache = path_cache
         self.feeds = feeds
         self.max_cache = max_cache
         self.checked_id = []
@@ -109,24 +110,24 @@ class BBCEntryManager:
         if len(self.checked_id) > self.max_cache:
             self.checked_id = self.checked_id[-self.max_cache:]
 
-    def save_status(self, path):
+    def save_status(self):
         """
         For caching the status of the manager as a serialized pickle obj
         """
-        with open(path, 'wb') as outfile:
+        with open(self.path_cache, 'wb') as outfile:
             pickle.dump(self, outfile)
 
-    def load_status(self, path):
+    def load_status(self):
         """
         Load a cached status from a previous session.
 
         *** may want to replace the error handling with os.path
         """
         try:
-            with open(path, 'rb') as infile:
+            with open(self.path_cache, 'rb') as infile:
                 prev_manager = pickle.load(infile)
         except:
-            prev_manager = BBCEntryManager()
+            prev_manager = BBCEntryManager(self.path_cache)
         self.feeds = prev_manager.feeds
         self.max_cache = prev_manager.max_cache
         self.checked_id = prev_manager.checked_id
@@ -155,7 +156,7 @@ class BBCScrapeSession(SQLAlchemySession):
     def __init__(self, 
                  path_database, 
                  path_mapper_vocab, 
-                 path_manager,
+                 entry_manager,
                  documents_table_name='documents'):
         """
         INPUTS:
@@ -164,8 +165,8 @@ class BBCScrapeSession(SQLAlchemySession):
             Path to the database the data are inserted into.
         path_mapper_vocab : str
             Path to the vocabulary mapper JSON file
-        path_manager : str
-            Path to the BBCEntryManager cache (pickle obj)
+        entry_manager : BBCEnetryManager
+            BBCEntryManager
         documents_table_name : str
             Name of the table for documents in the database
 
@@ -179,12 +180,11 @@ class BBCScrapeSession(SQLAlchemySession):
 
         # Set paths for vocabulary mapper and entry_manager
         self.path_mapper_vocab = path_mapper_vocab
-        self.path_manager = path_manager
 
         # Load BBCEntryManager and update
         print("Loading and updating BBCEntryManager...")
-        self.manager = BBCEntryManager()
-        self.manager.load_status(path_manager)
+        self.manager = entry_manager
+        self.manager.load_status()
         self.manager.update()
 
         # Name for documents
@@ -235,7 +235,7 @@ class BBCScrapeSession(SQLAlchemySession):
         print("{} entries scraped.".format(counter))
 
         # Save the manager status and close the session
-        self.manager.save_status(self.path_manager)
+        self.manager.save_status()
         self.session.close_all()
         print("...Session closed.")
 

@@ -144,23 +144,26 @@ class SentenceORMParser(BaseORMParser):
         """
         for token in self.sentence:
             if (not token.is_punct) and (not token.is_space) and (not token.is_digit):
-                
-                # Instantiate a WordORMParser, which may contain new or existing word_is
-                word_parser = WordORMParser(token, self.mapper_vocab, self.session)
-                
-                # Update the words database
-                # If token.is_new, it creates a new object, otherwise updates
-                # the database (word_parser.last_appearance instance would be updated)
-                word_parser.write2db(self.session)
+                try:
+                    # Instantiate a WordORMParser, which may contain new or existing word_is
+                    word_parser = WordORMParser(token, self.mapper_vocab, self.session)
+                    
+                    # Update the words database
+                    # If token.is_new, it creates a new object, otherwise updates
+                    # the database (word_parser.last_appearance instance would be updated)
+                    word_parser.write2db(self.session)
 
-                # Assign values to Sentence Metrics attributes
-                self.metrics.word_ids.append(word_parser.word_id)
-                self.metrics.pos_tags.append(word_parser.metrics.pos_tag)
-                self.metrics.ent_types.append(word_parser.metrics.ent_type)
+                    # Assign values to Sentence Metrics attributes
+                    self.metrics.word_ids.append(word_parser.word_id)
+                    self.metrics.pos_tags.append(word_parser.metrics.pos_tag)
+                    self.metrics.ent_types.append(word_parser.metrics.ent_type)
 
-                self._check_relative_prns_and_advs(token)
+                    self._check_relative_prns_and_advs(token)
 
-                # self._check_tense(token)
+                    # self._check_tense(token)
+
+                except: # If the operation fails, just continue for now.
+                    continue
 
     def _check_noun_chunks(self):
         """Collect noun chunks in the sentence using Spacy API"""

@@ -47,7 +47,7 @@ class TestBBCEntryManager(unittest.TestCase):
 
     def test_update_method(self):
         # Manager's queue and checked_list should be empty initially
-        manager = BBCEntryManager()
+        manager = BBCEntryManager(PATH_MANAGER_CACHE)
         self.assertEqual(0, len(manager.queued))
         self.assertEqual(0, len(manager.checked_id))
 
@@ -62,7 +62,7 @@ class TestBBCEntryManager(unittest.TestCase):
         num_check = 10                  # Number of entries to mark as checked
 
         # Manager instantiation and retrieve feed info by calling update()
-        manager = BBCEntryManager()
+        manager = BBCEntryManager(PATH_MANAGER_CACHE)
         manager.update()
 
         # Mark num_check number of entries as checked
@@ -77,12 +77,12 @@ class TestBBCEntryManager(unittest.TestCase):
             self.assertEqual(num_check, len(manager.checked_id))
 
     def test_save_and_load(self):
-        manager = BBCEntryManager()
+        manager = BBCEntryManager(PATH_MANAGER_CACHE)
         manager.update()
-        manager.save_status(PATH_MANAGER_CACHE)
+        manager.save_status()
 
-        manager_copy = BBCEntryManager()
-        manager_copy.load_status(PATH_MANAGER_CACHE)
+        manager_copy = BBCEntryManager(PATH_MANAGER_CACHE)
+        manager_copy.load_status()
 
         self.assertEqual(manager.checked_id, manager_copy.checked_id)
         self.assertEqual(len(manager.queued), len(manager_copy.queued))
@@ -100,7 +100,7 @@ class TestBBCScrapeSession(unittest.TestCase):
         init.close_all()
 
     def test_get_next_docment_id(self):
-        manager = BBCEntryManager()
+        manager = BBCEntryManager(PATH_MANAGER_CACHE)
         manager.update()
 
         session = BBCScrapeSession(
@@ -115,13 +115,13 @@ class TestBBCScrapeSession(unittest.TestCase):
         session.close_all()
 
     def test_scrape(self):
-        manager = BBCEntryManager()
+        manager = BBCEntryManager(PATH_MANAGER_CACHE)
         manager.update()
 
         session = BBCScrapeSession(
             PATH_POSTGRES,
             PATH_MAPPER_VOCAB,
-            PATH_MANAGER_CACHE
+            manager
         )
 
         session.scrape()
