@@ -112,16 +112,18 @@ class BBCEntryManager:
         """
         For caching the status of the manager as a serialized pickle obj
         """
-        pickle.dump(self, path)
+        with open(path, 'wb') as outfile:
+            pickle.dump(self, outfile)
 
     def load_status(self, path):
         """
         Load a cached status from a previous session.
         """
-        prev_manager = pickle.load(path)
+        with open(path, 'rb') as infile:
+            prev_manager = pickle.load(infile)
         self.feeds = prev_manager.feeds
         self.max_cache = prev_manager.max_cache
-        self.checked_id = prev_manager
+        self.checked_id = prev_manager.checked_id
         self.queued = prev_manager.queued
 
     def mark_as_checked(self, id_):

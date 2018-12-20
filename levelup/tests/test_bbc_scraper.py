@@ -10,6 +10,7 @@ PATH_TESTDATA_ROOT = 'levelup/tests/test_data/'
 PATH_MAPPER_VOCAB = PATH_TESTDATA_ROOT + 'mapper_vocab_bbc.json'
 PATH_POSTGRES = 'postgresql+psycopg2://postgres:postgres@127.0.0.1/levelup_test_bbc'
 PATH_JSON = 'levelup/tests/test_data/test_init.json'
+PATH_MANAGER_CACHE = 'levelup/tests/test_data/test_manager_cache.pickle'
 
 class TestBBCSingleEntry(unittest.TestCase):
 
@@ -75,6 +76,21 @@ class TestBBCEntryManager(unittest.TestCase):
             self.assertEqual(len_queue-num_check, len(manager.queued))
             self.assertEqual(num_check, len(manager.checked_id))
 
+    def test_save_and_load(self):
+        manager = BBCEntryManager()
+        manager.update()
+        manager.save_status(PATH_MANAGER_CACHE)
+
+        manager_copy = BBCEntryManager()
+        manager_copy.load_status(PATH_MANAGER_CACHE)
+
+        self.assertEqual(manager.checked_id, manager_copy.checked_id)
+        self.assertEqual(len(manager.queued), len(manager_copy.queued))
+        self.assertEqual(
+            sorted(list(manager.queued.keys())), 
+            sorted(list(manager_copy.queued.keys()))
+        )   # check if the IDs in the queue are the same
+        
 
 class TestBBCScrapeSession(unittest.TestCase):
     def test_get_next_docment_id(self):
