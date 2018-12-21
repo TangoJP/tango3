@@ -86,12 +86,13 @@ class InitializeDatabase(SQLAlchemySession):
         self._register_database(path_json)
         self.close_all()
 
-class BaseScrapeSession(SQLAlchemySession):
+
+class ScrapeSession(SQLAlchemySession):
     
     def __init__(self, 
                  path_database, 
                  path_mapper_vocab, 
-                 path_manager,
+                 entry_manager,
                  documents_table_name='documents'):
         """
         INPUTS:
@@ -100,8 +101,8 @@ class BaseScrapeSession(SQLAlchemySession):
             Path to the database the data are inserted into.
         path_mapper_vocab : str
             Path to the vocabulary mapper JSON file
-        path_manager : str
-            Path to the BBCEntryManager cache (pickle obj)
+        entry_manager : EnetryManager obj
+            BaseEntryManager obj
         documents_table_name : str
             Name of the table for documents in the database
 
@@ -115,7 +116,12 @@ class BaseScrapeSession(SQLAlchemySession):
 
         # Set paths for vocabulary mapper and entry_manager
         self.path_mapper_vocab = path_mapper_vocab
-        self.path_manager = path_manager
+        
+        # Load BBCEntryManager and update
+        print("Loading and updating EntryManager...")
+        self.manager = entry_manager
+        self.manager.load_status()
+        self.manager.update()
         
         # Name for documents
         self.documents_table_name = documents_table_name
@@ -142,3 +148,39 @@ class BaseScrapeSession(SQLAlchemySession):
             self.next_id = result[0] + 1
         except:
             self.next_id = 1    # Needs to implement checker for whether the database was empty or the operation failed
+
+    def scrape(self):
+        """
+        Iterates over the queue in the entry manager. Each entry is scraped 
+        and the inserted into the documents table in the database. During the
+        insertion, DocumentsORMParser will parse the document and sends out
+        parsed data into words and sentences tables as well.
+
+        Note: It iterates over queued IDs instead of dictionary itself, because
+        the dictionary (manager.queue) is being updated as iteratoration proceeds.
+        """
+        # Assign self.next_id
+        self._get_next_docment_id()
+
+        # Scrape and map to DB using ORM
+        counter = 0
+        if self.next_id:
+            ids_queued = list(self.manager.queued.keys())
+            for i, id_ in enumerate(ids_queued):
+                print("Processing {}...".format(id_))
+                entry = self.manager.queued[id_]
+                entry.parse_page()
+                entry.map2orm(i + self.next_id, self.session, self.path_mapper_vocab)
+                self.manager.mark_as_checked(id_)
+                counter += 1
+        else:
+            raise AttributeError("\
+                ScrapeSession._get_next_docment_id() returned None. \
+                Check the name of the database and make sure 'document_id exists.'" )
+
+        print("{} entries scraped.".format(counter))
+
+        # Save the manager status and close the session
+        self.manager.save_status()
+        self.session.close_all()
+        print("...Session closed.")

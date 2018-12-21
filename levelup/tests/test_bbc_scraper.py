@@ -2,8 +2,8 @@ import json
 import unittest
 import feedparser
 import time
-from levelup.scripts.scrapers.bbc import BBCSingleEntry, BBCEntryManager, BBCScrapeSession
-from levelup.scripts.scrapers.session import InitializeDatabase
+from levelup.scripts.scrapers.bbc import BBCSingleEntry, BBCEntryManager#, BBCScrapeSession
+from levelup.scripts.scrapers.session import InitializeDatabase, ScrapeSession
 from levelup.scripts.vocabulary import VocabularyMapper
 
 PATH_TESTDATA_ROOT = 'levelup/tests/test_data/'
@@ -102,8 +102,8 @@ class TestBBCScrapeSession(unittest.TestCase):
     def test_get_next_docment_id(self):
         manager = BBCEntryManager(PATH_MANAGER_CACHE)
         manager.update()
-
-        session = BBCScrapeSession(
+        
+        session = ScrapeSession(
             PATH_POSTGRES,
             PATH_MAPPER_VOCAB,
             manager
@@ -118,7 +118,7 @@ class TestBBCScrapeSession(unittest.TestCase):
         manager = BBCEntryManager(PATH_MANAGER_CACHE)
         manager.update()
 
-        session = BBCScrapeSession(
+        session = ScrapeSession(
             PATH_POSTGRES,
             PATH_MAPPER_VOCAB,
             manager
