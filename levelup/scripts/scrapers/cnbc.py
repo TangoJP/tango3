@@ -1,4 +1,5 @@
 import feedparser
+import pickle
 import pandas as pd
 from levelup.scripts.scrapers.abcs import (
     AbstractSingleEntry, AbstractEntryManager)
@@ -27,7 +28,28 @@ feedurl_investing = 'https://www.cnbc.com/id/15839069/device/rss/rss.html'
 feedurl_personalfinance = 'https://www.cnbc.com/id/21324812/device/rss/rss.html'
 
 CNBC_FEEDS = {
-
+    "world": feedurl_world,
+    "usa": feedurl_usa,
+    "asia": feedurl_asia,
+    "europe": feedurl_europe,
+    "business": feedurl_business,
+    "earnings": feedurl_earnings,
+    "commentary": feedurl_commentary,
+    "economy": feedurl_economy,
+    "finance": feedurl_finance,
+    "technology": feedurl_technology,
+    "politics": feedurl_politics,
+    "healthcare": feedurl_healthcare,
+    "realestate": feedurl_realestate,
+    "wealth": feedurl_wealth,
+    "autos": feedurl_autos,
+    "energy": feedurl_energy,
+    "media": feedurl_media,
+    "retail": feedurl_retail,
+    "travel": feedurl_travel,
+    "small_business": feedurl_smallbusiness,
+    "inesting": feedurl_investing,
+    "personal_finance": feedurl_personalfinance
 }
 
 
@@ -54,13 +76,36 @@ class CNBCEntryManager(AbstractEntryManager):
         super().save_status()
 
     def load_status(self):
-        super().load_status()
+        """
+        Load a cached status from a previous session.
+
+        *** may want to replace the error handling with os.path
+        """
+        try:
+            with open(self.path_cache, 'rb') as infile:
+                prev_manager = pickle.load(infile)
+        except:
+            prev_manager = CNBCEntryManager(self.path_cache)
+        self.feeds = prev_manager.feeds
+        self.max_cache = prev_manager.max_cache
+        self.checked_id = prev_manager.checked_id
+        self.queued = prev_manager.queued
 
     def mark_as_checked(self, id_):
         super().mark_as_checked(id_)
 
     def _update_queue(self):
-        super()._update_queue()
+        """
+        Accesses the RSS feed and adds new entries in the feed to the in_queue.
+        """
+        for category, feedurl in self.feeds.items():
+            feed = feedparser.parse(feedurl)
+            for entry in feed['entries']:
+                if entry.id not in self.checked_id:
+                    if entry.id in self.queued.keys():
+                        self.queued[entry.id].categories.append(category)
+                    else:
+                        self.queued[entry.id] = CNBCSingleEntry(entry, categories=[category])
 
     def _update_checked(self):
         super()._update_checked()
