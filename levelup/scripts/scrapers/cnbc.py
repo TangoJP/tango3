@@ -1,5 +1,7 @@
 import feedparser
 import pandas as pd
+from levelup.scripts.scrapers.abcs import (
+    AbstractSingleEntry, AbstractEntryManager)
 
 feedurl_world = 'https://www.cnbc.com/id/100727362/device/rss/rss.html'
 feedurl_usa = 'https://www.cnbc.com/id/15837362/device/rss/rss.html'
@@ -23,5 +25,48 @@ feedurl_travel = 'https://www.cnbc.com/id/10000739/device/rss/rss.html'
 feedurl_smallbusiness = 'https://www.cnbc.com/id/44877279/device/rss/rss.html'
 feedurl_investing = 'https://www.cnbc.com/id/15839069/device/rss/rss.html'
 feedurl_personalfinance = 'https://www.cnbc.com/id/21324812/device/rss/rss.html'
+
+CNBC_FEEDS = {
+
+}
+
+
+
+class CNBCSingleEntry(AbstractSingleEntry):
+    def __init__(self, entry, authors=[], categories=[]):
+        super().__init__(entry)
+        self.source = 'BBC'
+        self.categories = categories
+        self.authors = authors
+    
+    def parse_page(self):
+        super().parse_page()
+    
+    def map2orm(self):
+        super().map2orm()
+
+
+class CNBCEntryManager(AbstractEntryManager):
+    def __init__(self, path_cache, feeds=CNBC_FEEDS, max_cache=200):
+        super().__init__(path_cache, feeds, max_cache=max_cache)
+
+    def save_status(self):
+        super().save_status()
+
+    def load_status(self):
+        super().load_status()
+
+    def mark_as_checked(self, id_):
+        super().mark_as_checked(id_)
+
+    def _update_queue(self):
+        super()._update_queue()
+
+    def _update_checked(self):
+        super()._update_checked()
+
+    def update(self):
+        super().update()
+
 
 
