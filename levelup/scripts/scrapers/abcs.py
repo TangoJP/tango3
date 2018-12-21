@@ -3,7 +3,14 @@ from abc import abstractmethod
 import pickle
 
 
-class AbstractSingleFeedEntry(ABC):
+class AbstractSingleEntry(ABC):
+    """
+    Abstract class for SingleEntry classes. The inherited class would receive
+    a single entry from an EntryManager object. parse_page() method would 
+    access the page link/url, and parses the HTML to extract the main text.
+    map2orm() would process the parsed text and map it to the database via
+    ORMParsers.
+    """
     def __init__(self, entry):
         self.id_ = entry.id
         self.url = entry.link
@@ -13,6 +20,10 @@ class AbstractSingleFeedEntry(ABC):
 
     @abstractmethod
     def parse_page(self):
+        pass
+
+    @abstractmethod
+    def map2orm(self):
         pass
 
 
