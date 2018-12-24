@@ -1,8 +1,12 @@
 import feedparser
 import pickle
+import requests
+from bs4 import BeautifulSoup
 import pandas as pd
 from levelup.scripts.scrapers.abcs import (
     AbstractSingleEntry, AbstractEntryManager)
+from levelup.scripts.orm.parsers import DocumentORMParser
+from levelup.scripts.orm.metrics import DocumentMetricsORM
 
 feedurl_world = 'https://www.cnbc.com/id/100727362/device/rss/rss.html'
 feedurl_usa = 'https://www.cnbc.com/id/15837362/device/rss/rss.html'
@@ -55,17 +59,60 @@ CNBC_FEEDS = {
 
 
 class CNBCSingleEntry(AbstractSingleEntry):
-    def __init__(self, entry, authors=[], categories=[]):
+    def __init__(self, entry, categories=[]):
         super().__init__(entry)
-        self.source = 'BBC'
+        self.source = 'CNBC'
         self.categories = categories
-        self.authors = authors
+        self.authors = []
     
     def parse_page(self):
-        super().parse_page()
-    
-    def map2orm(self):
-        super().map2orm()
+        page = requests.get(self.url)
+        html = page.content
+        
+        if html is not None:
+            soup = BeautifulSoup(html, 'lxml')
+            try:
+                title = soup.find("h1", attrs={"class": "title", "itemprop": "name"})
+                author = soup.find("a", attrs={"rel": "author"})
+                body = soup.find("div", attrs={"class": "group", "itemprop": "articleBody"})
+                story = body.find_all("p")
+
+                text = [p.text for p in story\
+                        if not p.text.startswith("WATCH: ")\
+                        if p.text != 'Subscribe to CNBC on YouTube.']
+
+                self.title = title.text
+                self.authors.append(author.text)
+                self.text = ' '.join(text)
+
+            except:
+                self.text = None
+
+    def map2orm(self, document_id, session, mapper_vocab):
+        """
+        This is a copy of BBC version. It could be made generic
+        """
+        if self.text is not None:
+            doc_parser = DocumentORMParser(
+                self.text, 
+                document_id if document_id is not None else self.id_, 
+                mapper_vocab, 
+                session,
+                model='en'
+            )
+
+            doc_parser.metrics.title = self.title
+            doc_parser.metrics.source = self.source
+            doc_parser.metrics.authors = self.authors
+            doc_parser.metrics.categories = self.categories
+            doc_parser.metrics.document_url = self.url
+
+            doc_parser.analyze()
+            doc_parser.write2db(session)
+            
+            session.commit()
+
+        #***SESSION SHOULD BE CLOSED AFTER CALLING THIS***
 
 
 class CNBCEntryManager(AbstractEntryManager):
