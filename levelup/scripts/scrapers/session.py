@@ -15,7 +15,8 @@ class SQLAlchemySession:
     @staticmethod
     def _session(engine):
         """
-        Session creation failure is handled by __init__()
+        Method for creating a SQLAlchemy Session obj. Session creation 
+        failure is handled by __init__()
         """
         Session = sessionmaker(bind=engine)
         session = Session()
@@ -24,12 +25,25 @@ class SQLAlchemySession:
     @staticmethod
     def _connection(engine):
         """
-        Connection failure is handled by __init__()
+        Method for creating a SQLAlchemy connection obj. Connection failure is 
+        handled by __init__()
         """
         connection = engine.connect()
         return connection
 
     def __init__(self, path_database):
+        """
+        INPUT/ATTRIBUTES:
+        =================
+        path_database : str
+            PATH to the database
+        engine : SQLAlchemy engine obj
+            engine for the database
+        connection : SQLAlchemy connection obj
+            connection using the engine
+        session : SQLAlchemy session obj
+            session using the engine
+        """
         try:
             self.engine = create_engine(path_database)
             self.connection = self._connection(self.engine)
@@ -51,11 +65,20 @@ class SQLAlchemySession:
 
 
 class InitializeDatabase(SQLAlchemySession):
+    """
+    This class should be created whenever a new database using Word, Sentence,
+    and DocumentMetricsORM (and their corresponding parsers) are to be used.
+    It implements methods to create the words, sentences, and documents tables
+    on the database, and stores meta-info in a JSON file.
+    """
     def __init__(self, name, path_postgres):
         super().__init__(path_postgres)
         self.name = name
     
     def _create_tables(self):
+        """
+        Create the three tables on the database.
+        """
         Base = declarative_base()
         Base.metadata.create_all(
             bind=self.engine, tables=[
@@ -66,6 +89,10 @@ class InitializeDatabase(SQLAlchemySession):
         )
     
     def _register_database(self, path_json=None):
+        """
+        Writes the information of the new database in a JSON file that keeps
+        track of databases.
+        """
         if path_json is not None:
             with open(path_json, 'rb') as infile:
                 db_list = json.load(infile)
@@ -81,14 +108,20 @@ class InitializeDatabase(SQLAlchemySession):
                 json.dump(db_list, outfile)
 
     def initialize(self, path_json=None):
-        # self._create_database()
         self._create_tables()
         self._register_database(path_json)
         self.close_all()
 
 
 class ScrapeSession(SQLAlchemySession):
-    
+    """
+    A class for a scraping session. It 1) establish connection/session to/with
+    the database, 2) Gets the last document_id from the last scraping session,
+    3) Iterate throgh the EntryManger as the scraped docs are parsed into the
+    database via ORM.
+
+    *** METHOD FOR LOADING VOCABULARY TO BE IMPLEMENTED.
+    """
     def __init__(self, 
                  path_database, 
                  path_mapper_vocab, 

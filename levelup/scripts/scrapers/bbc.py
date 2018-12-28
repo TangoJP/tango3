@@ -1,15 +1,16 @@
-import os
+#
+# Classes for scraping articles on BBC website
+#
+
 import feedparser
 import requests
 import pickle
 import sqlalchemy
-import pandas as pd
 from bs4 import BeautifulSoup
 from levelup.scripts.scrapers.abcs import (
     AbstractSingleEntry, AbstractEntryManager)
-from levelup.scripts.scrapers.session import SQLAlchemySession
 from levelup.scripts.orm.parsers import DocumentORMParser
-from levelup.scripts.orm.metrics import DocumentMetricsORM
+
 
 feedurl_world = 'http://feeds.bbci.co.uk/news/world/rss.xml'
 feedurl_business = 'http://feeds.bbci.co.uk/news/business/rss.xml'
@@ -70,17 +71,12 @@ class BBCSingleEntry(AbstractSingleEntry):
             
             session.commit()
 
-        #***SESSION SHOULD BE CLOSED AFTER CALLING THIS***
+        #***SESSION SHOULD BE CLOSED AT THE SCRAPER SESSION LEVEL AT THE END***
         
-        # session.close()
-
 
 class BBCEntryManager(AbstractEntryManager):
     """
-    Takes care of feeds. Creates a queue of entries to be scraped and also
-    keeps tracks of entry IDs that have been checked. It's a data storage
-    object and the addition to checked_id and removal from the queue should be
-    done externally.
+    EntryManager for BBC
     """
     def __init__(self, path_cache, feed=BBC_FEEDS, max_cache=200):
         super().__init__(path_cache, feed, max_cache=200)
@@ -109,7 +105,7 @@ class BBCEntryManager(AbstractEntryManager):
 
     def _update_queue(self):
         """
-        Accesses the RSS feed and adds new entries in the feed to the in_queue.
+        Accesses the BBC RSS feed and adds new entries in the feed to the in_queue.
         """
         for category, feedurl in self.feeds.items():
             feed = feedparser.parse(feedurl)

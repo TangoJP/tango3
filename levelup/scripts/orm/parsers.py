@@ -304,7 +304,7 @@ class DocumentORMParser(BaseORMParser):
         """
         Analyze the document by iterating over sentences.
         """
-        # print("Processing document #{:d} with Spacy...".format(self.document_id))
+        print("Processing document #{:d} with Spacy...".format(self.metrics.document_id))
 
         # create nlp parsed document
         doc = self.nlp(self.text)

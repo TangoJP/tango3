@@ -1,12 +1,15 @@
+#
+# Classes for scraping articles on BBC website
+#
+
 import feedparser
 import pickle
 import requests
 from bs4 import BeautifulSoup
-import pandas as pd
 from levelup.scripts.scrapers.abcs import (
     AbstractSingleEntry, AbstractEntryManager)
 from levelup.scripts.orm.parsers import DocumentORMParser
-from levelup.scripts.orm.metrics import DocumentMetricsORM
+
 
 feedurl_world = 'https://www.cnbc.com/id/100727362/device/rss/rss.html'
 feedurl_usa = 'https://www.cnbc.com/id/15837362/device/rss/rss.html'
@@ -55,7 +58,6 @@ CNBC_FEEDS = {
     "inesting": feedurl_investing,
     "personal_finance": feedurl_personalfinance
 }
-
 
 
 class CNBCSingleEntry(AbstractSingleEntry):
