@@ -92,9 +92,11 @@ class WordORMParser(BaseORMParser):
             try:           
                 self.metrics = session.query(WordMetricsORM).filter_by(word_id=self.word_id).one()
                 self.metrics.last_appearance = dt.datetime.now()
-            except Exception as e:
-                print("word_id exists in vocabulary but not registered in words database >> {}".format(e))
-    
+            except:# Exception as e:
+                print("word_id exists in vocabulary but not registered in words database.\
+                      Creating a new entry with word_id={}.".format(self.word_id))
+                self.metrics = WordMetricsORM(word_id=self.word_id)
+                self.metrics.initialize(self.token)
     
 class SentenceORMParser(BaseORMParser):
     """
@@ -147,7 +149,8 @@ class SentenceORMParser(BaseORMParser):
                 try:
                     # Instantiate a WordORMParser, which may contain new or existing word_is
                     word_parser = WordORMParser(token, self.mapper_vocab, self.session)
-                    
+                    word_parser.metrics.num_appearance_cumulative += 1
+
                     # Update the words database
                     # If token.is_new, it creates a new object, otherwise updates
                     # the database (word_parser.last_appearance instance would be updated)
