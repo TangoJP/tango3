@@ -24,7 +24,7 @@ print(len(counts))
 def get_countvector(list_of_counters):
     unique_keys = set([
         int(key)
-        for counter in counts
+        for counter in list_of_counters
         for key in counter.keys()])
     unique_keys = sorted(list(unique_keys))
 

@@ -55,7 +55,7 @@ CNBC_FEEDS = {
     "retail": feedurl_retail,
     "travel": feedurl_travel,
     "small_business": feedurl_smallbusiness,
-    "inesting": feedurl_investing,
+    "investing": feedurl_investing,
     "personal_finance": feedurl_personalfinance
 }
 

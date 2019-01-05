@@ -1,0 +1,17 @@
+- Cluster and identify most related articles
+- Cluster and identify articles of the same difficulty
+
+- Model difficulty of an article or sentence by analyzing text complexity
+
+- Identification of core vocabulary
+
+- Model to identify topics
+    - Just regular LDA, LSA, etc
+    - Alternatively, use word2vec or doc2vec space
+    - Visualzation
+
+- Create source-specific word2vec models once enough data are accumulated (I could
+retrain core model(s) with additional data from different sources). Same thing can be done
+for each topic
+
+- WordCloud
