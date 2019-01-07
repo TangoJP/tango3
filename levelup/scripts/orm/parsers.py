@@ -5,7 +5,7 @@ import datetime as dt
 from collections import Counter
 from abc import ABC, abstractmethod, abstractclassmethod
 from levelup.scripts.orm.metrics import (
-    WordMetricsORM, SentenceMetricsORM, DocumentMetricsORM)
+    WordMetrics, SentenceMetrics, DocumentMetrics)
 from levelup.scripts.vocabulary import VocabularyMapper
 from levelup.scripts.from_others import subject_object_extraction as soe
 
@@ -67,7 +67,7 @@ class WordORMParser(BaseORMParser):
         is_new : boolean
             True if lemmatized_token exists in mapper_vocab (i.e. it's a newly
             encountered word)
-        metrics: WordMetricsORM object
+        metrics: WordMetrics object
             ORM object to store token-related metrics / information.
         """
         lemma = token.lemma_
@@ -83,19 +83,19 @@ class WordORMParser(BaseORMParser):
         # if not, it creates a new key-value pair in the map
         self.word_id = self.mapper_vocab.get_word_id(self.lemmatized_token)
 
-        # If new, create & initialize a new WordMetricsORM instance
+        # If new, create & initialize a new WordMetrics instance
         # If not new, retrive the existing obj with the word_id
         if self.is_new: 
-            self.metrics = WordMetricsORM(word_id=self.word_id)
+            self.metrics = WordMetrics(word_id=self.word_id)
             self.metrics.initialize(self.token)
         else:
             try:           
-                self.metrics = session.query(WordMetricsORM).filter_by(word_id=self.word_id).one()
+                self.metrics = session.query(WordMetrics).filter_by(word_id=self.word_id).one()
                 self.metrics.last_appearance = dt.datetime.now()
             except:# Exception as e:
                 print("word_id exists in vocabulary but not registered in words database.\
                       Creating a new entry with word_id={}.".format(self.word_id))
-                self.metrics = WordMetricsORM(word_id=self.word_id)
+                self.metrics = WordMetrics(word_id=self.word_id)
                 self.metrics.initialize(self.token)
     
 class SentenceORMParser(BaseORMParser):
@@ -130,7 +130,7 @@ class SentenceORMParser(BaseORMParser):
         # Attribute initialization and/or declarations
         self.sentence = sentence
         self.mapper_vocab = mapper_vocab
-        self.metrics = SentenceMetricsORM(
+        self.metrics = SentenceMetrics(
             document_id=doc_id, 
             in_doc_index=in_doc_index)
         self.metrics.initialize(self.sentence)
@@ -272,7 +272,7 @@ class DocumentORMParser(BaseORMParser):
             Counter object that collects rel. pronouns and adverbs counts
         tense_counter : Counter
             Counter object that collects tense counts
-        metrics : DocumentMetricsORM
+        metrics : DocumentMetrics
             Object to collect document level metrics
         is_new : bool
             If document is new. By default it's always new.
@@ -291,7 +291,7 @@ class DocumentORMParser(BaseORMParser):
         self.relative_pronoun_counter = Counter({})
         self.tense_counter = Counter({})
 
-        self.metrics = DocumentMetricsORM()
+        self.metrics = DocumentMetrics()
         self.metrics.initialize()
         self.metrics.document_id = document_id
 

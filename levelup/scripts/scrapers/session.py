@@ -7,7 +7,7 @@ from sqlalchemy import create_engine
 from sqlalchemy.orm import sessionmaker
 from sqlalchemy.ext.declarative import declarative_base
 from levelup.scripts.orm.metrics import (
-    WordMetricsORM, SentenceMetricsORM, DocumentMetricsORM)
+    WordMetrics, SentenceMetrics, DocumentMetrics)
 from levelup.scripts.vocabulary import VocabularyMapper
 
 
@@ -67,7 +67,7 @@ class SQLAlchemySession:
 class InitializeDatabase(SQLAlchemySession):
     """
     This class should be created whenever a new database using Word, Sentence,
-    and DocumentMetricsORM (and their corresponding parsers) are to be used.
+    and DocumentMetrics (and their corresponding parsers) are to be used.
     It implements methods to create the words, sentences, and documents tables
     on the database, and stores meta-info in a JSON file.
     """
@@ -82,9 +82,9 @@ class InitializeDatabase(SQLAlchemySession):
         Base = declarative_base()
         Base.metadata.create_all(
             bind=self.engine, tables=[
-                WordMetricsORM.__table__,
-                SentenceMetricsORM.__table__, 
-                DocumentMetricsORM.__table__
+                WordMetrics.__table__,
+                SentenceMetrics.__table__, 
+                DocumentMetrics.__table__
             ]
         )
     

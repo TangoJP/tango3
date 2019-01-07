@@ -7,7 +7,7 @@ from sqlalchemy.ext.declarative import declarative_base
 ORMBase = declarative_base()
 
 
-class WordMetricsORM(ORMBase):
+class WordMetrics(ORMBase):
     __tablename__ = 'words'
 
     word_id = Column(Integer, primary_key=True)
@@ -27,7 +27,7 @@ class WordMetricsORM(ORMBase):
     last_appearance = Column(DateTime)
 
     def __repr__(self):
-        return "<WordMetricsORM(word_id={}, lemmatized_word='{}', pos_tag={}, ent_type={})>"\
+        return "<WordMetrics(word_id={}, lemmatized_word='{}', pos_tag={}, ent_type={})>"\
                 .format(self.word_id, self.lemmatized_word, self.pos_tag, self.ent_type)
 
     def initialize(self, token):
@@ -48,7 +48,7 @@ class WordMetricsORM(ORMBase):
         self.last_appearance = dt.datetime.now()
 
 
-class SentenceMetricsORM(ORMBase):
+class SentenceMetrics(ORMBase):
     __tablename__ = 'sentences'
 
     document_id = Column(Integer, ForeignKey("documents.document_id"))
@@ -68,7 +68,7 @@ class SentenceMetricsORM(ORMBase):
     date_added = Column(DateTime)
 
     def __repr__(self):
-        return "<SentenceMetricsORM(document_id={}, sentence_id={}, raw_text=\"{}\")>"\
+        return "<SentenceMetrics(document_id={}, sentence_id={}, raw_text=\"{}\")>"\
                 .format(self.document_id, self.sentence_id, self.raw_text)
 
     def initialize(self, sentence):
@@ -86,7 +86,7 @@ class SentenceMetricsORM(ORMBase):
         self.date_added = dt.datetime.now()
 
 
-class DocumentMetricsORM(ORMBase):
+class DocumentMetrics(ORMBase):
     __tablename__ = 'documents'
 
     document_id = Column(Integer, primary_key=True)
@@ -112,7 +112,7 @@ class DocumentMetricsORM(ORMBase):
     tense_counter = Column(JSON)
 
     def __repr__(self):
-        return "<DocumentMetricsORM(document_id={}, title={}, source={}, date_added={})>"\
+        return "<DocumentMetrics(document_id={}, title={}, source={}, date_added={})>"\
                 .format(self.document_id, self.title, self.source, self.date_added)
 
     def initialize(self):
