@@ -14,6 +14,10 @@ class WordMetricsORM(ORMBase):
     lemmatized_word = Column(String)
     num_characters = Column(Integer)
     num_appearance_cumulative = Column(Integer)
+    num_appearance_last_week = Column(Integer)
+    num_appearance_last_month = Column(Integer)
+    num_appearance_last_three_months = Column(Integer)
+    num_appearance_last_year = Column(Integer)
     pos_tag = Column(String)
     ent_type = Column(String)
     is_stop = Column(Boolean)
@@ -35,6 +39,10 @@ class WordMetricsORM(ORMBase):
         self.lemmatized_word = lemma if lemma != '-PRON-' else token.text.lower()
         self.num_characters = len(self.lemmatized_word)
         self.num_appearance_cumulative = 0
+        self.num_appearance_last_week = 0
+        self.num_appearance_last_month = 0
+        self.num_appearance_last_three_months = 0
+        self.num_appearance_last_year = 0
         self.pos_tag = token.tag_
         self.ent_type = token.ent_type_
         self.is_stop = token.is_stop
