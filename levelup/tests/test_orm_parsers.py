@@ -2,7 +2,7 @@ import unittest
 from sqlalchemy import create_engine
 from sqlalchemy.ext.declarative import declarative_base
 from sqlalchemy.orm import sessionmaker
-from levelup.scripts.orm.parsers import DocumentORMParser
+from levelup.scripts.orm.parsers import DocumentParser
 from levelup.scripts.orm.metrics import (
     WordMetrics, SentenceMetrics, DocumentMetrics)
 from levelup.tests.create_pubmed_testset import create_pubmed_testset
@@ -11,7 +11,7 @@ PATH_TESTDATA_ROOT = 'levelup/tests/test_data/'
 PATH_MAPPER_VOCAB = PATH_TESTDATA_ROOT + 'mapper_vocabulary.json'
 
 
-class TestDocumentORMParser(unittest.TestCase):
+class TestDocumentParser(unittest.TestCase):
 
     def setUp(self):
         testset = create_pubmed_testset()
@@ -45,7 +45,7 @@ class TestDocumentORMParser(unittest.TestCase):
         for i, path in enumerate(self.data_files):
             with open(path, 'r') as infile:
                 text = infile.read()
-            doc_parser = DocumentORMParser(
+            doc_parser = DocumentParser(
                 text, 
                 i, 
                 PATH_MAPPER_VOCAB, 

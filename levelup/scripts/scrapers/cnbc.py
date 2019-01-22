@@ -8,7 +8,7 @@ import requests
 from bs4 import BeautifulSoup
 from levelup.scripts.scrapers.abcs import (
     AbstractSingleEntry, AbstractEntryManager)
-from levelup.scripts.orm.parsers import DocumentORMParser
+from levelup.scripts.orm.parsers import DocumentParser
 
 
 feedurl_world = 'https://www.cnbc.com/id/100727362/device/rss/rss.html'
@@ -95,7 +95,7 @@ class CNBCSingleEntry(AbstractSingleEntry):
         This is a copy of BBC version. It could be made generic
         """
         if self.text is not None:
-            doc_parser = DocumentORMParser(
+            doc_parser = DocumentParser(
                 self.text, 
                 document_id if document_id is not None else self.id_, 
                 mapper_vocab, 
