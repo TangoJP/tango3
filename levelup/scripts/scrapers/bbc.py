@@ -9,7 +9,7 @@ import sqlalchemy
 from bs4 import BeautifulSoup
 from levelup.scripts.scrapers.abcs import (
     AbstractSingleEntry, AbstractEntryManager)
-from levelup.scripts.orm.parsers import DocumentORMParser
+from levelup.scripts.orm.parsers import DocumentParser
 
 
 feedurl_world = 'http://feeds.bbci.co.uk/news/world/rss.xml'
@@ -52,7 +52,7 @@ class BBCSingleEntry(AbstractSingleEntry):
 
     def map2orm(self, document_id, session, mapper_vocab):
         if self.text is not None:
-            doc_parser = DocumentORMParser(
+            doc_parser = DocumentParser(
                 self.text, 
                 document_id if document_id is not None else self.id_, 
                 mapper_vocab, 

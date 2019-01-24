@@ -5,11 +5,11 @@ import datetime as dt
 from collections import Counter
 from abc import ABC, abstractmethod, abstractclassmethod
 from levelup.scripts.orm.metrics import (
-    WordMetricsORM, SentenceMetricsORM, DocumentMetricsORM)
+    WordMetrics, SentenceMetrics, DocumentMetrics)
 from levelup.scripts.vocabulary import VocabularyMapper
 from levelup.scripts.from_others import subject_object_extraction as soe
 
-class AbstractORMParser(ABC):
+class AbstractParser(ABC):
     """
     Abstract class for Object Reltional Mapping parsers that utilize
     ORM via SQLAlchemy
@@ -23,10 +23,10 @@ class AbstractORMParser(ABC):
         pass
 
 
-class BaseORMParser(AbstractORMParser):
+class BaseParser(AbstractParser):
     """
-    BaseORMParser that implements write2db() method required by
-    AbstractORMParser. Any object that inherits from this class must have an
+    BaseParser that implements write2db() method required by
+    AbstractParser. Any object that inherits from this class must have an
     attribute named 'metrics'
     """
     def write2db(self, session, commit=True):
@@ -39,7 +39,7 @@ class BaseORMParser(AbstractORMParser):
                 session.commit()
 
 
-class WordORMParser(BaseORMParser):
+class WordParser(BaseParser):
     """
     A class for parsing a Token object (from Spacy) into a postgresql via
     SQLAlchemy.
@@ -67,7 +67,7 @@ class WordORMParser(BaseORMParser):
         is_new : boolean
             True if lemmatized_token exists in mapper_vocab (i.e. it's a newly
             encountered word)
-        metrics: WordMetricsORM object
+        metrics: WordMetrics object
             ORM object to store token-related metrics / information.
         """
         lemma = token.lemma_
@@ -83,25 +83,25 @@ class WordORMParser(BaseORMParser):
         # if not, it creates a new key-value pair in the map
         self.word_id = self.mapper_vocab.get_word_id(self.lemmatized_token)
 
-        # If new, create & initialize a new WordMetricsORM instance
+        # If new, create & initialize a new WordMetrics instance
         # If not new, retrive the existing obj with the word_id
         if self.is_new: 
-            self.metrics = WordMetricsORM(word_id=self.word_id)
+            self.metrics = WordMetrics(word_id=self.word_id)
             self.metrics.initialize(self.token)
         else:
             try:           
-                self.metrics = session.query(WordMetricsORM).filter_by(word_id=self.word_id).one()
+                self.metrics = session.query(WordMetrics).filter_by(word_id=self.word_id).one()
                 self.metrics.last_appearance = dt.datetime.now()
             except:# Exception as e:
                 print("word_id exists in vocabulary but not registered in words database.\
                       Creating a new entry with word_id={}.".format(self.word_id))
-                self.metrics = WordMetricsORM(word_id=self.word_id)
+                self.metrics = WordMetrics(word_id=self.word_id)
                 self.metrics.initialize(self.token)
     
-class SentenceORMParser(BaseORMParser):
+class SentenceParser(BaseParser):
     """
     A class for parsing a Sentence object (from Spacy) into a postgresql via
-    SQLAlchemy. WordORMParser is nested in the for-loop of this parser.
+    SQLAlchemy. WordParser is nested in the for-loop of this parser.
 
     It takes in a 'sent' obj when spacy object is iterated via doc.sents, and
     iterates over tokens/words, which are processed by WordMetricsParser, as
@@ -130,7 +130,7 @@ class SentenceORMParser(BaseORMParser):
         # Attribute initialization and/or declarations
         self.sentence = sentence
         self.mapper_vocab = mapper_vocab
-        self.metrics = SentenceMetricsORM(
+        self.metrics = SentenceMetrics(
             document_id=doc_id, 
             in_doc_index=in_doc_index)
         self.metrics.initialize(self.sentence)
@@ -147,8 +147,8 @@ class SentenceORMParser(BaseORMParser):
         for token in self.sentence:
             if (not token.is_punct) and (not token.is_space) and (not token.is_digit):
                 try:
-                    # Instantiate a WordORMParser, which may contain new or existing word_is
-                    word_parser = WordORMParser(token, self.mapper_vocab, self.session)
+                    # Instantiate a WordParser, which may contain new or existing word_is
+                    word_parser = WordParser(token, self.mapper_vocab, self.session)
                     word_parser.metrics.num_appearance_cumulative += 1
 
                     # Update the words database
@@ -230,11 +230,11 @@ class SentenceORMParser(BaseORMParser):
         self.metrics.num_words = len(self.metrics.word_ids)
 
 
-class DocumentORMParser(BaseORMParser):
+class DocumentParser(BaseParser):
     """
-    Highest level parser that WordORMParser and SentenceORMParser are nested
+    Highest level parser that WordParser and SentenceParser are nested
     in. It takes in a single document, iterates over its sentences via
-    SentenceORMParses (and WordORMparsers that are nested in there), as it
+    SentenceORMParses (and WordParsers that are nested in there), as it
     collects document level metrics.
 
     * document_id for DocumentORMMetrics is not specified explicitly here,
@@ -272,7 +272,7 @@ class DocumentORMParser(BaseORMParser):
             Counter object that collects rel. pronouns and adverbs counts
         tense_counter : Counter
             Counter object that collects tense counts
-        metrics : DocumentMetricsORM
+        metrics : DocumentMetrics
             Object to collect document level metrics
         is_new : bool
             If document is new. By default it's always new.
@@ -291,7 +291,7 @@ class DocumentORMParser(BaseORMParser):
         self.relative_pronoun_counter = Counter({})
         self.tense_counter = Counter({})
 
-        self.metrics = DocumentMetricsORM()
+        self.metrics = DocumentMetrics()
         self.metrics.initialize()
         self.metrics.document_id = document_id
 
@@ -311,8 +311,8 @@ class DocumentORMParser(BaseORMParser):
 
         # Iterate over sentences
         for sent_index, sent in enumerate(doc.sents):
-            # Parse the sentence with SentenceORMParser
-            sent_parser = SentenceORMParser(
+            # Parse the sentence with SentenceParser
+            sent_parser = SentenceParser(
                 self.metrics.document_id,
                 sent_index, 
                 sent,

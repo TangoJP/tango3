@@ -2,16 +2,16 @@ import unittest
 from sqlalchemy import create_engine
 from sqlalchemy.ext.declarative import declarative_base
 from sqlalchemy.orm import sessionmaker
-from levelup.scripts.orm.parsers import DocumentORMParser
+from levelup.scripts.orm.parsers import DocumentParser
 from levelup.scripts.orm.metrics import (
-    WordMetricsORM, SentenceMetricsORM, DocumentMetricsORM)
+    WordMetrics, SentenceMetrics, DocumentMetrics)
 from levelup.tests.create_pubmed_testset import create_pubmed_testset
 
 PATH_TESTDATA_ROOT = 'levelup/tests/test_data/'
 PATH_MAPPER_VOCAB = PATH_TESTDATA_ROOT + 'mapper_vocabulary.json'
 
 
-class TestDocumentORMParser(unittest.TestCase):
+class TestDocumentParser(unittest.TestCase):
 
     def setUp(self):
         testset = create_pubmed_testset()
@@ -24,17 +24,17 @@ class TestDocumentORMParser(unittest.TestCase):
         # Drop any previously created table
         Base.metadata.drop_all(
             bind=engine, tables=[
-                WordMetricsORM.__table__,
-                SentenceMetricsORM.__table__, 
-                DocumentMetricsORM.__table__
+                WordMetrics.__table__,
+                SentenceMetrics.__table__, 
+                DocumentMetrics.__table__
             ]
         )
         # Then create a new one
         Base.metadata.create_all(
             bind=engine, tables=[
-                WordMetricsORM.__table__,
-                SentenceMetricsORM.__table__, 
-                DocumentMetricsORM.__table__
+                WordMetrics.__table__,
+                SentenceMetrics.__table__, 
+                DocumentMetrics.__table__
             ]
         )
         self.Session = sessionmaker(bind=engine)
@@ -45,7 +45,7 @@ class TestDocumentORMParser(unittest.TestCase):
         for i, path in enumerate(self.data_files):
             with open(path, 'r') as infile:
                 text = infile.read()
-            doc_parser = DocumentORMParser(
+            doc_parser = DocumentParser(
                 text, 
                 i, 
                 PATH_MAPPER_VOCAB, 
@@ -59,17 +59,17 @@ class TestDocumentORMParser(unittest.TestCase):
 
         num_prints = 10
 
-        print("="*15, "DocumentMetricsORM Objects", "="*15)
-        for obj in session.query(DocumentMetricsORM).all()[:num_prints]:
+        print("="*15, "DocumentMetrics Objects", "="*15)
+        for obj in session.query(DocumentMetrics).all()[:num_prints]:
             print(obj)
         
-        print("="*15, "SentenceMetricsORM Objects", "="*15)
-        for obj in session.query(SentenceMetricsORM).all()[:num_prints]:
+        print("="*15, "SentenceMetrics Objects", "="*15)
+        for obj in session.query(SentenceMetrics).all()[:num_prints]:
             print(obj)
             # print('\t{}'.format(obj.noun_chunks))
         
-        print("="*15, "WordMetricsORM Objects", "="*15)
-        for obj in session.query(WordMetricsORM).all()[:num_prints]:
+        print("="*15, "WordMetrics Objects", "="*15)
+        for obj in session.query(WordMetrics).all()[:num_prints]:
             print(obj)
 
         session.close()

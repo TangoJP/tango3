@@ -1,7 +1,7 @@
 import unittest
 import datetime as dt
 from levelup.scripts.scrapers.session import InitializeDatabase, ScrapeSession
-from levelup.scripts.orm.metrics import WordMetricsORM
+from levelup.scripts.orm.metrics import WordMetrics
 
 class TestInitializeDatabase(unittest.TestCase):
 
@@ -18,7 +18,7 @@ class TestInitializeDatabase(unittest.TestCase):
 
         init.initialize(self.path_json)
 
-        obj1 = WordMetricsORM(
+        obj1 = WordMetrics(
             word_id=0,
             lemmatized_word="dragon",
             num_characters=6,
@@ -38,7 +38,7 @@ class TestInitializeDatabase(unittest.TestCase):
         init.session.commit()
 
         first_obj = init.session\
-                        .query(WordMetricsORM)\
+                        .query(WordMetrics)\
                         .filter_by(word_id=0).first()
 
         self.assertEqual(0, first_obj.word_id)
