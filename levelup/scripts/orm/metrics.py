@@ -148,4 +148,5 @@ class DocumentMetrics(ORMBase):
         self.tense_counter = {}
 
 
-
+class NounChunkMetrics(ORMBase):
+    pass
