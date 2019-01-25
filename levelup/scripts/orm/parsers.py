@@ -92,7 +92,8 @@ class WordParser(BaseParser):
             try:           
                 self.metrics = session.query(WordMetrics).filter_by(word_id=self.word_id).one()
                 self.metrics.last_appearance = dt.datetime.now()
-            except:# Exception as e:
+            except Exception as e:
+                print("{}".format(e))
                 print("word_id exists in vocabulary but not registered in words database.\
                       Creating a new entry with word_id={}.".format(self.word_id))
                 self.metrics = WordMetrics(word_id=self.word_id)
