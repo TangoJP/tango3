@@ -163,11 +163,11 @@ class ScrapeSession(SQLAlchemySession):
     #     with open(self.path_mapper_vocab, 'rb') as infile:
     #         self.mapper_vocab = VocabularyMapper(json.load(infile))
 
-    # def _load_vocabulary_from_postgres(self, words_db="words"):
-    #     sql = "SELECT lemmatized_word, word_id FROM " + words_db + ";"
-    #     df = pd.read_sql(sql, self.connection)
-    #     vocab = df.set_index('lemmatized_word')['word_id'].to_dict()
-    #     self.mapper_vocab = VocabularyMapper(vocab)
+    def _load_vocabulary_from_postgres(self, words_db="words"):
+        sql = "SELECT lemmatized_word, word_id FROM " + words_db + ";"
+        df = pd.read_sql(sql, self.connection)
+        vocab = df.set_index('lemmatized_word')['word_id'].to_dict()
+        self.mapper_vocab = VocabularyMapper(vocab)
 
     def _get_next_docment_id(self):
         """
