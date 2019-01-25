@@ -40,7 +40,7 @@ for i, mngr in enumerate(managers):
     print("{}: Scraping...".format(names[i]))
     session = ScrapeSession(
         PATH_POSTGRES,
-        PATH_MAPPER_VOCAB,
+        # PATH_MAPPER_VOCAB,
         mngr
     )
     session.scrape()

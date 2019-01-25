@@ -50,12 +50,12 @@ class BBCSingleEntry(AbstractSingleEntry):
             except:
                 self.text = None
 
-    def map2orm(self, document_id, session, mapper_vocab):
+    def map2orm(self, document_id, session):#, mapper_vocab):
         if self.text is not None:
             doc_parser = DocumentParser(
                 self.text, 
-                document_id if document_id is not None else self.id_, 
-                mapper_vocab, 
+                document_id,# if document_id is not None else self.id_, 
+                # mapper_vocab, 
                 session,
                 model='en'
             )

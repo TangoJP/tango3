@@ -44,12 +44,12 @@ class WordParser(BaseParser):
     A class for parsing a Token object (from Spacy) into a postgresql via
     SQLAlchemy.
     """
-    def __init__(self, token, mapper_vocab, session):
+    def __init__(self, token, session):#mapper_vocab, session):
         """
         INPUTS:
         =======
         token : Token object from Spacy
-        mapper_vocab : JSONDatabase(wrapper=VocabularyMapper)
+        ###mapper_vocab : JSONDatabase(wrapper=VocabularyMapper)
         session : session object from SQLAlchemy
 
         ATTRIBUTES:
@@ -58,14 +58,14 @@ class WordParser(BaseParser):
             Fromt the input
         lemmatized_token : str
             Lemmatized token via token.lemma_ attribute of Spacy obj
-        mapper_vocab : JSONDatabase(wrapper=VocabularyMapper)
+        ###mapper_vocab : JSONDatabase(wrapper=VocabularyMapper)
             Maps a (lemmatized) word to a word ID
         word_id : int
-            Word ID mapped by mapper_vocab
+            Word ID mapped by session.mapper_vocab
         seesion : session created by sessionmaker() (SQLAlchemy)
             Session object used to conduct transactions
         is_new : boolean
-            True if lemmatized_token exists in mapper_vocab (i.e. it's a newly
+            True if lemmatized_token exists in session.mapper_vocab (i.e. it's a newly
             encountered word)
         metrics: WordMetrics object
             ORM object to store token-related metrics / information.
@@ -73,15 +73,15 @@ class WordParser(BaseParser):
         lemma = token.lemma_
         self.token = token
         self.lemmatized_token = lemma if lemma != '-PRON-' else token.text.lower()
-        self.mapper_vocab = mapper_vocab
+        # self.mapper_vocab = mapper_vocab
         self.session = session
 
         # Check if lemmatized_token exists in the mapper_vocab 
-        self.is_new = True if self.mapper_vocab.get(self.lemmatized_token) is None else False
+        self.is_new = True if self.session.mapper_vocab.get(self.lemmatized_token) is None else False
 
         # Get the word_id. If it exists in the mapper, it gets the value,
         # if not, it creates a new key-value pair in the map
-        self.word_id = self.mapper_vocab.get_word_id(self.lemmatized_token)
+        self.word_id = self.session.mapper_vocab.get_word_id(self.lemmatized_token)
 
         # If new, create & initialize a new WordMetrics instance
         # If not new, retrive the existing obj with the word_id
@@ -112,7 +112,7 @@ class SentenceParser(BaseParser):
                  doc_id, 
                  in_doc_index,
                  sentence,
-                 mapper_vocab,
+                #  mapper_vocab,
                  session):
         """
         doc_id : int
@@ -123,14 +123,14 @@ class SentenceParser(BaseParser):
             subsequently.
         sentence : Spacy "sentence" from doc iterator
             Iterating 'sentence' yields Token objects.
-        mapper_vocab : JSONDatabase(wrapper=VocabularyMapper)
-            Maps a (lemmatized) word to a word ID
+        ###mapper_vocab : JSONDatabase(wrapper=VocabularyMapper)
+            Maps a (lemmatized) word to a word ID###
         seesion : session created by sessionmaker() (SQLAlchemy)
             Session object used to conduct transactions
         """
         # Attribute initialization and/or declarations
         self.sentence = sentence
-        self.mapper_vocab = mapper_vocab
+        # self.mapper_vocab = mapper_vocab
         self.metrics = SentenceMetrics(
             document_id=doc_id, 
             in_doc_index=in_doc_index)
@@ -149,7 +149,7 @@ class SentenceParser(BaseParser):
             if (not token.is_punct) and (not token.is_space) and (not token.is_digit):
                 try:
                     # Instantiate a WordParser, which may contain new or existing word_is
-                    word_parser = WordParser(token, self.mapper_vocab, self.session)
+                    word_parser = WordParser(token, self.session.mapper_vocab)#, self.session)
                     word_parser.metrics.num_appearance_cumulative += 1
 
                     # Update the words database
@@ -244,7 +244,7 @@ class DocumentParser(BaseParser):
     def __init__(self, 
                  text,
                  document_id,
-                 vocab_path,
+                #  vocab_path,
                  session, model='en'):
         """
         INPUTS:
@@ -253,8 +253,8 @@ class DocumentParser(BaseParser):
             The document text to parse
         document_id : int
             ID of the document
-        mapper_vocab : TBD
-            Mapper for vocabulary. It maps a str (word) to an int (word_id)
+        ###mapper_vocab : TBD
+            Mapper for vocabulary. It maps a str (word) to an int (word_id)###
         session: SQLAlchemy session obj
         model : str
             Spacy model
@@ -280,11 +280,11 @@ class DocumentParser(BaseParser):
         """
         self.nlp = spacy.load(model)
         self.text = text
-        # self.document_id = document_id
+        self.document_id = document_id
 
-        self.vocab_path = vocab_path
-        with open(self.vocab_path, 'rb') as infile:
-            self.mapper_vocab = VocabularyMapper(json.load(infile))
+        # self.vocab_path = vocab_path
+        # with open(self.vocab_path, 'rb') as infile:
+        #     self.mapper_vocab = VocabularyMapper(json.load(infile))
 
         self.word_counter = Counter({})
         self.noun_chunks_counter = Counter({})
@@ -317,7 +317,7 @@ class DocumentParser(BaseParser):
                 self.metrics.document_id,
                 sent_index, 
                 sent,
-                self.mapper_vocab,
+                # self.session.mapper_vocab,
                 self.session
             )
             sent_parser.analyze()
@@ -342,7 +342,7 @@ class DocumentParser(BaseParser):
         self.metrics.noun_chunks_counter = dict(self.noun_chunks_counter)
     
         # Save mapper_vocab
-        self.mapper_vocab.write2json(self.vocab_path)
+        # self.mapper_vocab.write2json(self.vocab_path)
 
 
  ### END
