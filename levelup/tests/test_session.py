@@ -2,6 +2,8 @@ import unittest
 import datetime as dt
 from levelup.scripts.scrapers.session import InitializeDatabase, ScrapeSession
 from levelup.scripts.orm.metrics import WordMetrics
+from levelup.scripts.scrapers.bbc import BBCEntryManager
+from levelup.scripts.vocabulary import VocabularyMapper
 
 class TestInitializeDatabase(unittest.TestCase):
 
@@ -47,6 +49,37 @@ class TestInitializeDatabase(unittest.TestCase):
 
         init.session.close()
 
+
+class TestVocabularyCache(unittest.TestCase):
+    
+    def setUp(self):
+        PATH_POSTGRES = 'postgresql+psycopg2://postgres:postgres@127.0.0.1/levelup_test_run1'
+        PATH_MANAGER_CACHE = 'levelup/test_run1/data/bbc_manager_cache.pickle'
+    
+        manager = BBCEntryManager(PATH_MANAGER_CACHE)
+        manager.update()
+        
+        self.session = ScrapeSession(
+            PATH_POSTGRES,
+            manager
+        )
+        
+    def test_vocabulary_cache_creation(self):
+        # No mapper_vocab attribute before loading
+        self.assertFalse(hasattr(self.session, 'mapper_vocab'))
+
+        # Load vocabulary from postgres
+        self.session._load_vocabulary_from_postgres(words_db="words")
+
+        # Assert that mapper_vocab attribute exists
+        self.assertTrue(hasattr(self.session, 'mapper_vocab'))
+        self.assertTrue(isinstance(self.session.mapper_vocab, VocabularyMapper))
+
+        print("============= Vocabulary Mapper =============")
+        print(self.session.mapper_vocab)
+
+        # Close the session
+        self.session.close_all()
 
 if __name__ == '__main__':
     unittest.main()

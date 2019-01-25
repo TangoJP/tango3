@@ -124,7 +124,7 @@ class ScrapeSession(SQLAlchemySession):
     """
     def __init__(self, 
                  path_database, 
-                 path_mapper_vocab, 
+                #  path_mapper_vocab, 
                  entry_manager,
                  documents_table_name='documents'):
         """
@@ -148,7 +148,7 @@ class ScrapeSession(SQLAlchemySession):
         super().__init__(path_database)
 
         # Set paths for vocabulary mapper and entry_manager
-        self.path_mapper_vocab = path_mapper_vocab
+        # self.path_mapper_vocab = path_mapper_vocab
         
         # Load BBCEntryManager and update
         print("Loading and updating EntryManager...")
@@ -192,6 +192,9 @@ class ScrapeSession(SQLAlchemySession):
         Note: It iterates over queued IDs instead of dictionary itself, because
         the dictionary (manager.queue) is being updated as iteratoration proceeds.
         """
+        # Load vocabulary
+        self._load_vocabulary_from_postgres(words_db="words")
+
         # Assign self.next_id
         self._get_next_docment_id()
 
