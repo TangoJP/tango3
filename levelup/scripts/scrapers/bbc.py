@@ -54,8 +54,7 @@ class BBCSingleEntry(AbstractSingleEntry):
         if self.text is not None:
             doc_parser = DocumentParser(
                 self.text, 
-                document_id,# if document_id is not None else self.id_, 
-                # mapper_vocab, 
+                document_id,
                 session,
                 model='en'
             )

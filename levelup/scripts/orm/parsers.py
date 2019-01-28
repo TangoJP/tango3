@@ -90,7 +90,7 @@ class WordParser(BaseParser):
             self.metrics.initialize(self.token)
         else:
             try:           
-                self.metrics = session.query(WordMetrics).filter_by(word_id=self.word_id).one()
+                self.metrics = self.session.query(WordMetrics).filter_by(word_id=self.word_id).one()
                 self.metrics.last_appearance = dt.datetime.now()
             except Exception as e:
                 print("{}".format(e))
@@ -98,7 +98,10 @@ class WordParser(BaseParser):
                       Creating a new entry with word_id={}.".format(self.word_id))
                 self.metrics = WordMetrics(word_id=self.word_id)
                 self.metrics.initialize(self.token)
-    
+
+        # self.session.add(self.metrics)
+        
+
 class SentenceParser(BaseParser):
     """
     A class for parsing a Sentence object (from Spacy) into a postgresql via
@@ -112,7 +115,6 @@ class SentenceParser(BaseParser):
                  doc_id, 
                  in_doc_index,
                  sentence,
-                #  mapper_vocab,
                  session):
         """
         doc_id : int
@@ -135,9 +137,11 @@ class SentenceParser(BaseParser):
             document_id=doc_id, 
             in_doc_index=in_doc_index)
         self.metrics.initialize(self.sentence)
-        self.session = session
 
         self.is_new = True    # This implicitly assumes that every sentence is new. Attribute needed for write2db()
+
+        self.session = session
+        # self.session.add(self.metrics)
 
     def _check_words(self):
         """
@@ -155,7 +159,7 @@ class SentenceParser(BaseParser):
                     # Update the words database
                     # If token.is_new, it creates a new object, otherwise updates
                     # the database (word_parser.last_appearance instance would be updated)
-                    word_parser.write2db(self.session)
+                    word_parser.write2db(self.session, commit=True)
 
                     # Assign values to Sentence Metrics attributes
                     self.metrics.word_ids.append(word_parser.word_id)
@@ -244,8 +248,8 @@ class DocumentParser(BaseParser):
     def __init__(self, 
                  text,
                  document_id,
-                #  vocab_path,
-                 session, model='en'):
+                 session, 
+                 model='en'):
         """
         INPUTS:
         =======
@@ -282,9 +286,6 @@ class DocumentParser(BaseParser):
         self.text = text
         self.document_id = document_id
 
-        # self.vocab_path = vocab_path
-        # with open(self.vocab_path, 'rb') as infile:
-        #     self.mapper_vocab = VocabularyMapper(json.load(infile))
 
         self.word_counter = Counter({})
         self.noun_chunks_counter = Counter({})
@@ -300,6 +301,7 @@ class DocumentParser(BaseParser):
 
         self.session = session
         self.session.add(self.metrics)
+        self.session.commit()
 
     def analyze(self):
         """
@@ -317,11 +319,10 @@ class DocumentParser(BaseParser):
                 self.metrics.document_id,
                 sent_index, 
                 sent,
-                # self.session.mapper_vocab,
                 self.session
             )
             sent_parser.analyze()
-            sent_parser.write2db(self.session)
+            sent_parser.write2db(self.session, commit=True)
 
             # Add number attributes of metrics
             self.metrics.num_sentences += 1
@@ -341,8 +342,6 @@ class DocumentParser(BaseParser):
         self.metrics.relative_pronoun_counter = dict(self.relative_pronoun_counter)
         self.metrics.noun_chunks_counter = dict(self.noun_chunks_counter)
     
-        # Save mapper_vocab
-        # self.mapper_vocab.write2json(self.vocab_path)
 
 
  ### END
