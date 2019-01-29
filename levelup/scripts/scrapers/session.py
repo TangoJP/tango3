@@ -207,7 +207,7 @@ class ScrapeSession(SQLAlchemySession):
                 print("Processing {}...".format(id_))
                 entry = self.manager.queued[id_]
                 entry.parse_page()
-                entry.map2orm(i + self.next_id, self.session)#, self.path_mapper_vocab)
+                entry.map2orm(i + self.next_id, self)#, self.path_mapper_vocab)
                 self.manager.mark_as_checked(id_)
                 counter += 1
         else:

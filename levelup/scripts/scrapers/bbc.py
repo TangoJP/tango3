@@ -50,12 +50,12 @@ class BBCSingleEntry(AbstractSingleEntry):
             except:
                 self.text = None
 
-    def map2orm(self, document_id, session):#, mapper_vocab):
+    def map2orm(self, document_id, scrape_session):#, mapper_vocab):
         if self.text is not None:
             doc_parser = DocumentParser(
                 self.text, 
                 document_id,
-                session,
+                scrape_session,
                 model='en'
             )
 
@@ -68,7 +68,7 @@ class BBCSingleEntry(AbstractSingleEntry):
             doc_parser.analyze()
             doc_parser.write2db(commit=True)
             
-            session.commit()
+            scrape_session.session.commit()
 
         #***SESSION SHOULD BE CLOSED AT THE SCRAPER SESSION LEVEL AT THE END***
         
