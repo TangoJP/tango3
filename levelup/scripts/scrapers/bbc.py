@@ -66,7 +66,7 @@ class BBCSingleEntry(AbstractSingleEntry):
             doc_parser.metrics.document_url = self.url
 
             doc_parser.analyze()
-            doc_parser.write2db(session)
+            doc_parser.write2db(commit=True)
             
             session.commit()
 

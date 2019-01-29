@@ -29,14 +29,14 @@ class BaseParser(AbstractParser):
     AbstractParser. Any object that inherits from this class must have an
     attribute named 'metrics'
     """
-    def write2db(self, session, commit=True):
+    def write2db(self, commit=True):
         """
         Write to the database by using SQLAlchemy's session.add() method.
         """
         if self.is_new:
-            session.add(self.metrics)
+            self.session.add(self.metrics)
             if commit:
-                session.commit()
+                self.session.commit()
 
 
 class WordParser(BaseParser):
@@ -75,6 +75,7 @@ class WordParser(BaseParser):
         self.lemmatized_token = lemma if lemma != '-PRON-' else token.text.lower()
         # self.mapper_vocab = mapper_vocab
         self.session = session
+        print("session has mapper_vocab:", hasattr(self.session, 'mapper_vocab'))
 
         # Check if lemmatized_token exists in the mapper_vocab 
         self.is_new = True if self.session.mapper_vocab.get(self.lemmatized_token) is None else False
@@ -141,6 +142,7 @@ class SentenceParser(BaseParser):
         self.is_new = True    # This implicitly assumes that every sentence is new. Attribute needed for write2db()
 
         self.session = session
+        print("sent_parser mapper_vocab?: ", hasattr(self.session, 'mapper_vocab'))
         # self.session.add(self.metrics)
 
     def _check_words(self):
@@ -153,13 +155,13 @@ class SentenceParser(BaseParser):
             if (not token.is_punct) and (not token.is_space) and (not token.is_digit):
                 try:
                     # Instantiate a WordParser, which may contain new or existing word_is
-                    word_parser = WordParser(token, self.session.mapper_vocab)#, self.session)
+                    word_parser = WordParser(token, self.session)#.mapper_vocab)#, self.session)
                     word_parser.metrics.num_appearance_cumulative += 1
 
                     # Update the words database
                     # If token.is_new, it creates a new object, otherwise updates
                     # the database (word_parser.last_appearance instance would be updated)
-                    word_parser.write2db(self.session, commit=True)
+                    word_parser.write2db(commit=True)
 
                     # Assign values to Sentence Metrics attributes
                     self.metrics.word_ids.append(word_parser.word_id)
@@ -170,7 +172,8 @@ class SentenceParser(BaseParser):
 
                     # self._check_tense(token)
 
-                except: # If the operation fails, just continue for now.
+                except Exception as e: # If the operation fails, just continue for now.
+                    print("word_id not inserted due to:{}".format(e))
                     continue
 
     def _check_noun_chunks(self):
@@ -286,7 +289,6 @@ class DocumentParser(BaseParser):
         self.text = text
         self.document_id = document_id
 
-
         self.word_counter = Counter({})
         self.noun_chunks_counter = Counter({})
         self.pos_structure_counter = Counter({})
@@ -303,10 +305,14 @@ class DocumentParser(BaseParser):
         self.session.add(self.metrics)
         self.session.commit()
 
+        # print("doc_parser mapper_vocab?: ", hasattr(self.session, 'mapper_vocab'))
+
+
     def analyze(self):
         """
         Analyze the document by iterating over sentences.
         """
+        print("doc_parser mapper_vocab?: ", hasattr(self.session, 'mapper_vocab'))
         print("Processing document #{:d} with Spacy...".format(self.metrics.document_id))
 
         # create nlp parsed document
@@ -322,7 +328,7 @@ class DocumentParser(BaseParser):
                 self.session
             )
             sent_parser.analyze()
-            sent_parser.write2db(self.session, commit=True)
+            sent_parser.write2db(commit=True)
 
             # Add number attributes of metrics
             self.metrics.num_sentences += 1

@@ -167,6 +167,7 @@ class ScrapeSession(SQLAlchemySession):
         sql = "SELECT lemmatized_word, word_id FROM " + words_db + ";"
         df = pd.read_sql(sql, self.connection)
         vocab = df.set_index('lemmatized_word')['word_id'].to_dict()
+        print('mapper_vocab:', vocab)
         self.mapper_vocab = VocabularyMapper(vocab)
 
     def _get_next_docment_id(self):
