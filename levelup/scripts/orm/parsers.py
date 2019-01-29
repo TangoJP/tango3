@@ -44,13 +44,12 @@ class WordParser(BaseParser):
     A class for parsing a Token object (from Spacy) into a postgresql via
     SQLAlchemy.
     """
-    def __init__(self, token, scrape_session):#mapper_vocab, session):
+    def __init__(self, token, scrape_session):
         """
         INPUTS:
         =======
         token : Token object from Spacy
-        ###mapper_vocab : JSONDatabase(wrapper=VocabularyMapper)
-        session : session object from SQLAlchemy
+        scrape_session : ScrapeSession object (see /scrapers/session.py)
 
         ATTRIBUTES:
         ===========
@@ -58,12 +57,12 @@ class WordParser(BaseParser):
             Fromt the input
         lemmatized_token : str
             Lemmatized token via token.lemma_ attribute of Spacy obj
-        ###mapper_vocab : JSONDatabase(wrapper=VocabularyMapper)
-            Maps a (lemmatized) word to a word ID
         word_id : int
             Word ID mapped by session.mapper_vocab
-        seesion : session created by sessionmaker() (SQLAlchemy)
-            Session object used to conduct transactions
+        scrape_session : ScrapeSession object (see /scrapers/session.py)
+            ScrapeSession object used to conduct transactions (via its 
+            .session attribute) as well as to map vocabulary (via
+            .mapper_vocab attribute)
         is_new : boolean
             True if lemmatized_token exists in session.mapper_vocab (i.e. it's a newly
             encountered word)
@@ -73,9 +72,7 @@ class WordParser(BaseParser):
         lemma = token.lemma_
         self.token = token
         self.lemmatized_token = lemma if lemma != '-PRON-' else token.text.lower()
-        # self.mapper_vocab = mapper_vocab
         self.scrape_session = scrape_session
-        print("session has mapper_vocab:", hasattr(self.scrape_session, 'mapper_vocab'))
 
         # Check if lemmatized_token exists in the mapper_vocab 
         self.is_new = True if self.scrape_session.mapper_vocab.get(self.lemmatized_token) is None else False
@@ -99,8 +96,6 @@ class WordParser(BaseParser):
                       Creating a new entry with word_id={}.".format(self.word_id))
                 self.metrics = WordMetrics(word_id=self.word_id)
                 self.metrics.initialize(self.token)
-
-        # self.session.add(self.metrics)
         
 
 class SentenceParser(BaseParser):
@@ -126,14 +121,13 @@ class SentenceParser(BaseParser):
             subsequently.
         sentence : Spacy "sentence" from doc iterator
             Iterating 'sentence' yields Token objects.
-        ###mapper_vocab : JSONDatabase(wrapper=VocabularyMapper)
-            Maps a (lemmatized) word to a word ID###
-        seesion : session created by sessionmaker() (SQLAlchemy)
-            Session object used to conduct transactions
+        scrape_session : ScrapeSession object (see /scrapers/session.py)
+            ScrapeSession object used to conduct transactions (via its 
+            .session attribute) as well as to map vocabulary (via
+            .mapper_vocab attribute)
         """
         # Attribute initialization and/or declarations
         self.sentence = sentence
-        # self.mapper_vocab = mapper_vocab
         self.metrics = SentenceMetrics(
             document_id=doc_id, 
             in_doc_index=in_doc_index)
@@ -142,8 +136,6 @@ class SentenceParser(BaseParser):
         self.is_new = True    # This implicitly assumes that every sentence is new. Attribute needed for write2db()
 
         self.scrape_session = scrape_session
-        print("sent_parser mapper_vocab?: ", hasattr(self.scrape_session, 'mapper_vocab'))
-        # self.session.add(self.metrics)
 
     def _check_words(self):
         """
@@ -155,12 +147,8 @@ class SentenceParser(BaseParser):
             if (not token.is_punct) and (not token.is_space) and (not token.is_digit):
                 try:
                     # Instantiate a WordParser, which may contain new or existing word_is
-                    word_parser = WordParser(token, self.scrape_session)#.mapper_vocab)#, self.session)
+                    word_parser = WordParser(token, self.scrape_session)
                     word_parser.metrics.num_appearance_cumulative += 1
-
-                    # Update the words database
-                    # If token.is_new, it creates a new object, otherwise updates
-                    # the database (word_parser.last_appearance instance would be updated)
                     word_parser.write2db(commit=True)
 
                     # Assign values to Sentence Metrics attributes
@@ -305,14 +293,10 @@ class DocumentParser(BaseParser):
         self.scrape_session.session.add(self.metrics)
         self.scrape_session.session.commit()
 
-        # print("doc_parser mapper_vocab?: ", hasattr(self.session, 'mapper_vocab'))
-
-
     def analyze(self):
         """
         Analyze the document by iterating over sentences.
         """
-        print("doc_parser mapper_vocab?: ", hasattr(self.scrape_session, 'mapper_vocab'))
         print("Processing document #{:d} with Spacy...".format(self.metrics.document_id))
 
         # create nlp parsed document

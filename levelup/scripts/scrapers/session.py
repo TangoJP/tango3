@@ -123,8 +123,7 @@ class ScrapeSession(SQLAlchemySession):
     *** METHOD FOR LOADING VOCABULARY TO BE IMPLEMENTED.
     """
     def __init__(self, 
-                 path_database, 
-                #  path_mapper_vocab, 
+                 path_database,
                  entry_manager,
                  documents_table_name='documents'):
         """
@@ -146,9 +145,6 @@ class ScrapeSession(SQLAlchemySession):
         """
         # Initialize with SQLAlchemySession __init__()
         super().__init__(path_database)
-
-        # Set paths for vocabulary mapper and entry_manager
-        # self.path_mapper_vocab = path_mapper_vocab
         
         # Load BBCEntryManager and update
         print("Loading and updating EntryManager...")
@@ -159,15 +155,10 @@ class ScrapeSession(SQLAlchemySession):
         # Name for documents
         self.documents_table_name = documents_table_name
 
-    # def _load_vocabulary_from_json(self, path_vocab):
-    #     with open(self.path_mapper_vocab, 'rb') as infile:
-    #         self.mapper_vocab = VocabularyMapper(json.load(infile))
-
     def _load_vocabulary_from_postgres(self, words_db="words"):
         sql = "SELECT lemmatized_word, word_id FROM " + words_db + ";"
         df = pd.read_sql(sql, self.connection)
         vocab = df.set_index('lemmatized_word')['word_id'].to_dict()
-        print('mapper_vocab:', vocab)
         self.mapper_vocab = VocabularyMapper(vocab)
 
     def _get_next_docment_id(self):

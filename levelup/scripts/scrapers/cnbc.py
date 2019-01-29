@@ -90,16 +90,15 @@ class CNBCSingleEntry(AbstractSingleEntry):
             except:
                 self.text = None
 
-    def map2orm(self, document_id, session, mapper_vocab):
+    def map2orm(self, document_id, scrape_session):
         """
         This is a copy of BBC version. It could be made generic
         """
         if self.text is not None:
             doc_parser = DocumentParser(
                 self.text, 
-                document_id if document_id is not None else self.id_, 
-                mapper_vocab, 
-                session,
+                document_id,# if document_id is not None else self.id_, 
+                scrape_session,
                 model='en'
             )
 
@@ -110,9 +109,9 @@ class CNBCSingleEntry(AbstractSingleEntry):
             doc_parser.metrics.document_url = self.url
 
             doc_parser.analyze()
-            doc_parser.write2db(session)
+            doc_parser.write2db(commit=True)
             
-            session.commit()
+            scrape_session.session.commit()
 
         #***SESSION SHOULD BE CLOSED AFTER CALLING THIS***
 

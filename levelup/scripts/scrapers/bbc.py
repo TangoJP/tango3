@@ -50,7 +50,7 @@ class BBCSingleEntry(AbstractSingleEntry):
             except:
                 self.text = None
 
-    def map2orm(self, document_id, scrape_session):#, mapper_vocab):
+    def map2orm(self, document_id, scrape_session):
         if self.text is not None:
             doc_parser = DocumentParser(
                 self.text, 

@@ -1,8 +1,8 @@
 #
 # Preliminary test run to collect data from BBC and CNBC
 # Code is based on test_bbc_scraper.py
-
-
+#
+#
 
 import json
 import unittest
@@ -40,7 +40,6 @@ for i, mngr in enumerate(managers):
     print("{}: Scraping...".format(names[i]))
     session = ScrapeSession(
         PATH_POSTGRES,
-        # PATH_MAPPER_VOCAB,
         mngr
     )
     session.scrape()
