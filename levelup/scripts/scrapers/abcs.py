@@ -86,6 +86,14 @@ class AbstractEntryManager(ABC):
         pass
 
     @abstractmethod
+    def check_status(self, name='EntryManager'):
+        print("========== {} Status ==========".format(name))
+        print("Max # of Entries Cached: {}".format(self.max_cache))
+        print("# Entries Currently Cached: {}".format(len(self.queued)))
+        print("# Entries checked so far: {}".format(len(self.checked_id)))
+        print("================================")
+
+    @abstractmethod
     def mark_as_checked(self, id_):
         """
         Remove an id_ and its associated entry obj from queued, then adds it
@@ -120,8 +128,3 @@ class AbstractEntryManager(ABC):
         """
         self._update_queue()
         self._update_checked()
-
-
-
-
-    

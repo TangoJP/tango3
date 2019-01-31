@@ -151,6 +151,7 @@ class ScrapeSession(SQLAlchemySession):
         self.manager = entry_manager
         self.manager.load_status()
         self.manager.update()
+        self.manager.check_status()
         
         # Name for documents
         self.documents_table_name = documents_table_name
@@ -209,6 +210,7 @@ class ScrapeSession(SQLAlchemySession):
         print("{} entries scraped.".format(counter))
 
         # Save the manager status and close the session
+        self.manager.check_status()
         self.manager.save_status()
         self.session.close_all()
         print("...Session closed.")

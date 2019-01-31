@@ -139,6 +139,9 @@ class CNBCEntryManager(AbstractEntryManager):
         self.checked_id = prev_manager.checked_id
         self.queued = prev_manager.queued
 
+    def check_status(self):
+        super().check_status(name='CNBC Entry Manager')
+
     def mark_as_checked(self, id_):
         super().mark_as_checked(id_)
 
@@ -160,6 +163,6 @@ class CNBCEntryManager(AbstractEntryManager):
 
     def update(self):
         super().update()
-
+    
 
 
