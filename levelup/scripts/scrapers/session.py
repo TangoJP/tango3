@@ -7,8 +7,8 @@ from sqlalchemy import create_engine
 from sqlalchemy.orm import sessionmaker
 from sqlalchemy.ext.declarative import declarative_base
 from levelup.scripts.orm.metrics import (
-    WordMetrics, SentenceMetrics, DocumentMetrics)
-from levelup.scripts.vocabulary import VocabularyMapper
+    WordMetrics, SentenceMetrics, DocumentMetrics, NounChunkMetrics)
+from levelup.scripts.vocabulary import VocabularyMapper, NounChunkMapper
 
 
 class SQLAlchemySession:
@@ -84,7 +84,8 @@ class InitializeDatabase(SQLAlchemySession):
             bind=self.engine, tables=[
                 WordMetrics.__table__,
                 SentenceMetrics.__table__, 
-                DocumentMetrics.__table__
+                DocumentMetrics.__table__,
+                NounChunkMetrics.__table__
             ]
         )
     
@@ -162,6 +163,12 @@ class ScrapeSession(SQLAlchemySession):
         vocab = df.set_index('lemmatized_word')['word_id'].to_dict()
         self.mapper_vocab = VocabularyMapper(vocab)
 
+    def _load_noun_chunks_from_postgres(self, noun_chunk_db="noun_chunks"):
+        sql = "SELECT noun_chunk, noun_chunk_id FROM " + noun_chunk_db + ";"
+        df = pd.read_sql(sql, self.connection)
+        vocab = df.set_index('noun_chunk')['noun_chunk_id'].to_dict()
+        self.mapper_noun_chunks = NounChunkMapper(vocab)
+
     def _get_next_docment_id(self):
         """
         Access the documents table in the database and queries the document_id
@@ -185,9 +192,10 @@ class ScrapeSession(SQLAlchemySession):
         Note: It iterates over queued IDs instead of dictionary itself, because
         the dictionary (manager.queue) is being updated as iteratoration proceeds.
         """
-        # Load vocabulary
+        # Load vocabulary and noun_chunks
         self._load_vocabulary_from_postgres(words_db="words")
-
+        self._load_noun_chunks_from_postgres(noun_chunk_db="noun_chunks")
+        
         # Assign self.next_id
         self._get_next_docment_id()
 

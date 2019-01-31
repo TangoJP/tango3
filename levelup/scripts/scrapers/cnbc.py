@@ -6,7 +6,7 @@ import feedparser
 import pickle
 import requests
 from bs4 import BeautifulSoup
-from levelup.scripts.scrapers.abcs import (
+from levelup.scripts.scrapers.entry import (
     AbstractSingleEntry, AbstractEntryManager)
 from levelup.scripts.orm.parsers import DocumentParser
 

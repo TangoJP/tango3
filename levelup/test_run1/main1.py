@@ -26,9 +26,10 @@ if True:
     init.initialize(PATH_JSON)
     init.close_all()
 
-manager_bbc = BBCEntryManager(PATH_BBC_MANAGER_CACHE)
-manager_cnbs = CNBCEntryManager(PATH_CNBC_MANAGER_CACHE)
-managers = [manager_bbc, manager_cnbs]
+managers = [
+    BBCEntryManager(PATH_BBC_MANAGER_CACHE), 
+    CNBCEntryManager(PATH_CNBC_MANAGER_CACHE)
+]
 names = ['BBC', 'CNBC']
 
 # update manager

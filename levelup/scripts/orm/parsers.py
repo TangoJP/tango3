@@ -5,7 +5,7 @@ import datetime as dt
 from collections import Counter
 from abc import ABC, abstractmethod, abstractclassmethod
 from levelup.scripts.orm.metrics import (
-    WordMetrics, SentenceMetrics, DocumentMetrics)
+    WordMetrics, SentenceMetrics, DocumentMetrics, NounChunkMetrics)
 from levelup.scripts.vocabulary import VocabularyMapper
 from levelup.scripts.from_others import subject_object_extraction as soe
 
@@ -97,6 +97,30 @@ class WordParser(BaseParser):
                 self.metrics = WordMetrics(word_id=self.word_id)
                 self.metrics.initialize(self.token)
         
+
+class NounChunkParser(BaseParser):
+    def __init__(self, noun_chunk, scrape_session):
+        self.noun_chunk = noun_chunk
+        self.scrape_session = scrape_session
+
+        self.is_new = True # if ... else False
+
+        self.noun_chunk_id = 0 # add get_id method here
+
+        if self.is_new:
+            self.metrics = NounChunkMetrics(noun_chunk_id=self.noun_chunk_id)
+            self.metrics.initialize(self.noun_chunk)
+        else:
+            try:
+                self.metrics = self.scrape_session.session.query(NounChunkMetrics).filter_by(noun_chunk_id=self.noun_chunk_id).one()
+                self.metrics.last_appearance = dt.datetime.now()
+            except Exception as e:
+                print("{}".format(e))
+                print("noun_chunk_id exists in vocabulary but not registered in noun_chunks database.\
+                      Creating a new entry with noun_chunk_id={}.".format(self.noun_chunk_id))
+                self.metrics = NounChunkMetrics(noun_chunk_id=self.noun_chunk_id)
+                self.metrics.initialize(self.noun_chunk)
+
 
 class SentenceParser(BaseParser):
     """

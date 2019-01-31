@@ -148,5 +148,31 @@ class DocumentMetrics(ORMBase):
         self.tense_counter = {}
 
 
-# class NounChunkMetrics(ORMBase):
-#     pass
+class NounChunkMetrics(ORMBase):
+    __tablename__ = 'noun_chunks'
+
+    noun_chunk_id = Column(Integer, primary_key=True)
+    noun_chunk = Column(String)
+    num_appearance_cumulative = Column(Integer)
+    num_appearance_last_week = Column(Integer)
+    num_appearance_last_month = Column(Integer)
+    num_appearance_last_three_months = Column(Integer)
+    num_appearance_last_year = Column(Integer)
+    difficulty = Column(Float, default=0.)
+    date_added = Column(DateTime)
+    last_appearance = Column(DateTime)
+
+    def __repr__(self):
+        return "<NounChunkMetrics(word_id={}, noun_chunk='{}')>"\
+                .format(self.noun_chunk_id, self.noun_chunk)
+
+    def initialize(self, noun_chunk):
+        self.noun_chunk = noun_chunk
+        self.num_appearance_cumulative = 0
+        self.num_appearance_last_week = 0
+        self.num_appearance_last_month = 0
+        self.num_appearance_last_three_months = 0
+        self.num_appearance_last_year = 0
+        self.difficulty = 0
+        self.date_added = dt.datetime.now()
+        self.last_appearance = dt.datetime.now()
