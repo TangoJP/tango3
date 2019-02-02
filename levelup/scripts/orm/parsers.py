@@ -199,6 +199,7 @@ class SentenceParser(BaseParser):
             re.IGNORECASE
         )
         for chunk in self.sentence.noun_chunks:
+            chunk_found = False
             if remove_pattern1.match(chunk.text) is not None:
                 continue
             elif bool(remove_pattern2.match(chunk.text)):
@@ -206,8 +207,15 @@ class SentenceParser(BaseParser):
                     continue
                 else:
                     self.metrics.noun_chunks.append(remove_pattern2.sub('', chunk.text).strip())
+                    chunk_found = True
             else:
                 self.metrics.noun_chunks.append(chunk.text.replace('\n', ' ').strip())
+                chunk_found = True
+            
+            if chunk_found:
+                nchunk_parser = NounChunkParser(chunk.text, self.scrape_session)
+                nchunk_parser.metrics.num_appearance_cumulative += 1
+                nchunk_parser.write2db(commit=True)
                     
     def _check_pos_structure(self):
         """Identify gramatical structure of the sentence (e.g. SV, SVOO, etc)"""
