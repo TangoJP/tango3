@@ -103,9 +103,9 @@ class NounChunkParser(BaseParser):
         self.noun_chunk = noun_chunk
         self.scrape_session = scrape_session
 
-        self.is_new = True # if ... else False
+        self.is_new = True if self.scrape_session.mapper_noun_chunks.get(self.noun_chunk) is None else False
 
-        self.noun_chunk_id = 0 # add get_id method here
+        self.noun_chunk_id = self.scrape_session.mapper_noun_chunks.get_word_id(self.noun_chunk)
 
         if self.is_new:
             self.metrics = NounChunkMetrics(noun_chunk_id=self.noun_chunk_id)
