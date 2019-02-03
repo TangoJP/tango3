@@ -66,7 +66,7 @@ class SentenceMetrics(ORMBase):
     num_characters = Column(Integer)
     num_words = Column(Integer)
     word_ids = Column(ARRAY(Integer))
-    noun_chunks = Column(ARRAY(String))
+    noun_chunk_ids = Column(ARRAY(String))
     pos_tags = Column(ARRAY(String))
     ent_types = Column(ARRAY(String))
     pos_structure = Column(String)              # Use of part-of-speech structures
@@ -84,7 +84,7 @@ class SentenceMetrics(ORMBase):
         self.num_characters = len(self.raw_text)
         self.num_words = 0
         self.word_ids = []
-        self.noun_chunks = []
+        self.noun_chunk_ids = []
         self.pos_tags = []
         self.ent_types = []
         self.date_added = dt.datetime.now()
@@ -114,7 +114,7 @@ class DocumentMetrics(ORMBase):
 
     # Counter Objects as JSON
     word_counter = Column(JSON)
-    noun_chunks_counter = Column(JSON)
+    noun_chunk_counter = Column(JSON)
     pos_structure_counter = Column(JSON)
     relative_pronoun_counter = Column(JSON)
     tense_counter = Column(JSON)
@@ -142,7 +142,7 @@ class DocumentMetrics(ORMBase):
 
         # Counters
         self.word_counter = {}
-        self.noun_chunks_counter = {}
+        self.noun_chunk_counter = {}
         self.pos_structure_counter = {}
         self.relative_pronoun_counter = {}
         self.tense_counter = {}

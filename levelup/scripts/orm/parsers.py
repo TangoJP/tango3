@@ -199,21 +199,20 @@ class SentenceParser(BaseParser):
             re.IGNORECASE
         )
         for chunk in self.sentence.noun_chunks:
-            chunk_found = False
+            nchunk_text = None
             if remove_pattern1.match(chunk.text) is not None:
                 continue
             elif bool(remove_pattern2.match(chunk.text)):
                 if len(chunk.text.split()) <= 2:
                     continue
                 else:
-                    self.metrics.noun_chunks.append(remove_pattern2.sub('', chunk.text).strip())
-                    chunk_found = True
+                    nchunk_text = remove_pattern2.sub('', chunk.text).strip()
             else:
-                self.metrics.noun_chunks.append(chunk.text.replace('\n', ' ').strip())
-                chunk_found = True
+                nchunk_text = chunk.text.replace('\n', ' ').strip()
             
-            if chunk_found:
-                nchunk_parser = NounChunkParser(chunk.text, self.scrape_session)
+            if nchunk_text is not None:
+                nchunk_parser = NounChunkParser(nchunk_text, self.scrape_session)
+                self.metrics.noun_chunk_ids.append(nchunk_parser.noun_chunk_id)
                 nchunk_parser.metrics.num_appearance_cumulative += 1
                 nchunk_parser.write2db(commit=True)
                     
@@ -310,7 +309,7 @@ class DocumentParser(BaseParser):
         self.document_id = document_id
 
         self.word_counter = Counter({})
-        self.noun_chunks_counter = Counter({})
+        self.noun_chunk_counter = Counter({})
         self.pos_structure_counter = Counter({})
         self.relative_pronoun_counter = Counter({})
         self.tense_counter = Counter({})
@@ -353,7 +352,7 @@ class DocumentParser(BaseParser):
 
             # Update Counter attributes
             self.word_counter += Counter(sent_parser.metrics.word_ids)
-            self.noun_chunks_counter += Counter(sent_parser.metrics.noun_chunks)
+            self.noun_chunk_counter += Counter(sent_parser.metrics.noun_chunk_ids)
             self.pos_structure_counter += Counter(sent_parser.metrics.pos_structure)
             self.relative_pronoun_counter += Counter(sent_parser.metrics.relative_pronouns)
             self.tense_counter += Counter(sent_parser.metrics.tense)
@@ -362,7 +361,7 @@ class DocumentParser(BaseParser):
         self.metrics.word_counter = dict(self.word_counter)
         self.metrics.pos_structure_counter = dict(self.pos_structure_counter)
         self.metrics.relative_pronoun_counter = dict(self.relative_pronoun_counter)
-        self.metrics.noun_chunks_counter = dict(self.noun_chunks_counter)
+        self.metrics.noun_chunk_counter = dict(self.noun_chunk_counter)
     
 
 
