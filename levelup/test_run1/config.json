@@ -1,0 +1,10 @@
+{   
+    "SQLALCHEMY_CONNECTION_METHOD": "postgresql+psycopg2",
+    "PATH_POSTGRES":"postgresql+psycopg2://postgres:postgres@127.0.0.1/levelup_test_run1_1",
+    "PATH_MAPPER_VOCAB": "levelup/test_run1/data/mapper_vocab.json",
+    "PATH_INIT_JSON": "levelup/test_run1/data/init.json",
+    "PATHS_MANAGER_CACHE": {
+        "BBC": "levelup/test_run1/data/bbc_manager_cache.pickle",
+        "CNBC": "levelup/test_run1/data/cnbc_manager_cache.pickle"
+    }
+}
