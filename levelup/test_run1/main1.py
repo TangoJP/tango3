@@ -4,13 +4,14 @@
 #
 #
 
+import os
 import json
 import unittest
 import feedparser
 import time
 from levelup.scripts.scrapers.bbc import BBCSingleEntry, BBCEntryManager
 from levelup.scripts.scrapers.cnbc import CNBCSingleEntry, CNBCEntryManager
-from levelup.scripts.scrapers.session import InitializeDatabase, ScrapeSession
+from levelup.scripts.sessions.session import InitializeDatabase, ScrapeSession
 from levelup.scripts.vocabulary import VocabularyMapper
 
 
@@ -23,6 +24,9 @@ PATH_CNBC_MANAGER_CACHE = PATH_ROOT + 'data/cnbc_manager_cache.pickle'
 
 if True:
     init = InitializeDatabase('bbc_test', PATH_POSTGRES)
+    if not os.path.isfile(PATH_JSON):
+        with open(PATH_JSON, 'w') as f:
+            f.write("{}")
     init.initialize(PATH_JSON)
     init.close_all()
 

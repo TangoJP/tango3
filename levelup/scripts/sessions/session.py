@@ -3,7 +3,7 @@ import sqlalchemy
 import json
 import pandas as pd
 import datetime as dt
-from sqlalchemy import create_engine
+from sqlalchemy import create_engine, inspect
 from sqlalchemy.orm import sessionmaker
 from sqlalchemy.ext.declarative import declarative_base
 from levelup.scripts.orm.metrics import (
@@ -62,6 +62,10 @@ class SQLAlchemySession:
     def close_all(self):
         self.close_connection()
         self.close_session()
+    
+    def get_table_names(self):
+        inspector = inspect(self.engine)
+        return inspector.get_table_names()
 
 
 class InitializeDatabase(SQLAlchemySession):
@@ -108,9 +112,24 @@ class InitializeDatabase(SQLAlchemySession):
             with open(path_json, 'w') as outfile:
                 json.dump(db_list, outfile)
 
+    def _check_if_tables_exist(self):
+        words_exists = self.engine.dialect.has_table(self.engine, 'words')
+        sentences_exists = self.engine.dialect.has_table(self.engine, 'sentences')
+        documents_exists = self.engine.dialect.has_table(self.engine, 'documents')
+
+        if words_exists and sentences_exists and documents_exists:
+            return True
+        else:
+            return False
+
     def initialize(self, path_json=None):
-        self._create_tables()
-        self._register_database(path_json)
+        # Initialize if any table missing
+        if not self._check_if_tables_exist():
+            self._create_tables()
+            self._register_database(path_json)
+        else:
+            print("words, sentences, documents tables already exist...")
+            print("Closing InitializeDatabase session...")
         self.close_all()
 
 
