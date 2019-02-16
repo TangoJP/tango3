@@ -18,11 +18,11 @@ entry_manager_classes = {
 }
 
 # Load config from a json file
-with open('levelup/test_run1/config.json', 'r') as infile:
+with open('levelup/test_run2/config.json', 'r') as infile:
     config = json.load(infile)
 
 # Initialize as needed
-init = InitializeDatabase('bbc_test', config['PATH_POSTGRES'])
+init = InitializeDatabase('test_run2', config['PATH_POSTGRES'])
 if not os.path.isfile(config['PATH_INIT_JSON']):
     with open(config['PATH_INIT_JSON'], 'w') as f:
         f.write("{}")

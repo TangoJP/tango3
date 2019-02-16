@@ -7,7 +7,8 @@ from sqlalchemy import create_engine, inspect
 from sqlalchemy.orm import sessionmaker
 from sqlalchemy.ext.declarative import declarative_base
 from levelup.scripts.orm.metrics import (
-    WordMetrics, SentenceMetrics, DocumentMetrics, NounChunkMetrics)
+    WordMetrics, SentenceMetrics, DocumentMetrics, NounChunkMetrics,
+    WordAppearance, NounChunkAppearance)
 from levelup.scripts.vocabulary import VocabularyMapper, NounChunkMapper
 
 
@@ -89,7 +90,9 @@ class InitializeDatabase(SQLAlchemySession):
                 WordMetrics.__table__,
                 SentenceMetrics.__table__, 
                 DocumentMetrics.__table__,
-                NounChunkMetrics.__table__
+                NounChunkMetrics.__table__,
+                WordAppearance.__table__,
+                NounChunkAppearance.__table__
             ]
         )
     

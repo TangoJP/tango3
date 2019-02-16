@@ -161,6 +161,7 @@ class SentenceParser(BaseParser):
         self.is_new = True    # This implicitly assumes that every sentence is new. Attribute needed for write2db()
 
         self.scrape_session = scrape_session
+        self.scrape_session.session.add(self.metrics)
 
     def _check_words(self):
         """
@@ -179,6 +180,7 @@ class SentenceParser(BaseParser):
                     # Register appearance in word_appearance table
                     appearance = WordAppearance()
                     appearance.register(word_parser.word_id, self.metrics.sentence_id)
+                    self.scrape_session.session.add(appearance)
 
                     # Assign values to Sentence Metrics attributes
                     self.metrics.word_ids.append(word_parser.word_id)
@@ -224,7 +226,9 @@ class SentenceParser(BaseParser):
                 # Register appearance in noun_chunk_appearance table
                 appearance = NounChunkAppearance()
                 appearance.register(nchunk_parser.noun_chunk_id, self.metrics.sentence_id)
-                    
+                self.scrape_session.session.add(appearance)
+
+
     def _check_pos_structure(self):
         """Identify gramatical structure of the sentence (e.g. SV, SVOO, etc)"""
         print(soe.findSVOs(self.sentence))
