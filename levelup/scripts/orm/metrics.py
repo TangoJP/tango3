@@ -183,11 +183,13 @@ class WordAppearance(ORMBase):
 
     serial_id = Column(Integer, primary_key=True)
     word_id = Column(Integer, ForeignKey("words.word_id"))
+    sentence_id = Column(Integer, ForeignKey("sentences.sentence_id"))
     date_appearance = Column(DateTime)      # Record just dates
     # num_appearance = Column(Integer)        # number of appearance for that date
 
-    def register(self, word_id):
+    def register(self, word_id, sentence_id):
         self.word_id = word_id
+        self.sentence_id = sentence_id
         self.date_appearance = dt.datetime.now()
         # self.num_appearance = 1
 
@@ -197,10 +199,12 @@ class NounChunkAppearance(ORMBase):
 
     serial_id = Column(Integer, primary_key=True)
     noun_chunk_id = Column(Integer, ForeignKey("noun_chunks.noun_chunk_id"))
+    sentence_id = Column(Integer, ForeignKey("sentences.sentence_id"))
     date_appearance = Column(DateTime)      # Record just dates
     # num_appearance = Column(Integer)        # number of appearance for that date
 
-    def register(self, noun_chunk_id):
+    def register(self, noun_chunk_id, sentence_id):
         self.noun_chunk_id = noun_chunk_id
+        self.sentence_id = sentence_id
         self.date_appearance = dt.datetime.now()
         # self.num_appearance = 1

@@ -97,10 +97,6 @@ class WordParser(BaseParser):
                       Creating a new entry with word_id={}.".format(self.word_id))
                 self.metrics = WordMetrics(word_id=self.word_id)
                 self.metrics.initialize(self.token)
-        
-        # Add appearance
-        self.appearance = WordAppearance()
-        self.appearance.register(self.word_id)
 
 
 class NounChunkParser(BaseParser):
@@ -125,10 +121,6 @@ class NounChunkParser(BaseParser):
                       Creating a new entry with noun_chunk_id={}.".format(self.noun_chunk_id))
                 self.metrics = NounChunkMetrics(noun_chunk_id=self.noun_chunk_id)
                 self.metrics.initialize(self.noun_chunk)
-
-        # Add appearance
-        self.appearance = NounChunkAppearance()
-        self.appearance.register(self.noun_chunk_id)
 
 
 class SentenceParser(BaseParser):
@@ -184,6 +176,10 @@ class SentenceParser(BaseParser):
                     word_parser.metrics.num_appearance_cumulative += 1
                     word_parser.write2db(commit=True)
 
+                    # Register appearance in word_appearance table
+                    appearance = WordAppearance()
+                    appearance.register(word_parser.word_id, self.metrics.sentence_id)
+
                     # Assign values to Sentence Metrics attributes
                     self.metrics.word_ids.append(word_parser.word_id)
                     self.metrics.pos_tags.append(word_parser.metrics.pos_tag)
@@ -224,6 +220,10 @@ class SentenceParser(BaseParser):
                 self.metrics.noun_chunk_ids.append(nchunk_parser.noun_chunk_id)
                 nchunk_parser.metrics.num_appearance_cumulative += 1
                 nchunk_parser.write2db(commit=True)
+
+                # Register appearance in noun_chunk_appearance table
+                appearance = NounChunkAppearance()
+                appearance.register(nchunk_parser.noun_chunk_id, self.metrics.sentence_id)
                     
     def _check_pos_structure(self):
         """Identify gramatical structure of the sentence (e.g. SV, SVOO, etc)"""
