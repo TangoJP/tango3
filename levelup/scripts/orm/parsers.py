@@ -5,7 +5,8 @@ import datetime as dt
 from collections import Counter
 from abc import ABC, abstractmethod, abstractclassmethod
 from levelup.scripts.orm.metrics import (
-    WordMetrics, SentenceMetrics, DocumentMetrics, NounChunkMetrics)
+    WordMetrics, SentenceMetrics, DocumentMetrics, NounChunkMetrics,
+    WordAppearance, NounChunkAppearance)
 from levelup.scripts.vocabulary import VocabularyMapper
 from levelup.scripts.from_others import subject_object_extraction as soe
 
@@ -97,6 +98,10 @@ class WordParser(BaseParser):
                 self.metrics = WordMetrics(word_id=self.word_id)
                 self.metrics.initialize(self.token)
         
+        # Add appearance
+        self.appearance = WordAppearance()
+        self.appearance.register(self.word_id)
+
 
 class NounChunkParser(BaseParser):
     def __init__(self, noun_chunk, scrape_session):
@@ -120,6 +125,10 @@ class NounChunkParser(BaseParser):
                       Creating a new entry with noun_chunk_id={}.".format(self.noun_chunk_id))
                 self.metrics = NounChunkMetrics(noun_chunk_id=self.noun_chunk_id)
                 self.metrics.initialize(self.noun_chunk)
+
+        # Add appearance
+        self.appearance = NounChunkAppearance()
+        self.appearance.register(self.noun_chunk_id)
 
 
 class SentenceParser(BaseParser):

@@ -176,3 +176,31 @@ class NounChunkMetrics(ORMBase):
         self.difficulty = 0
         self.date_added = dt.datetime.now()
         self.last_appearance = dt.datetime.now()
+
+
+class WordAppearance(ORMBase):
+    __tablename__ = 'word_appearance'
+
+    serial_id = Column(Integer, primary_key=True)
+    word_id = Column(Integer, ForeignKey("words.word_id"))
+    date_appearance = Column(DateTime)      # Record just dates
+    # num_appearance = Column(Integer)        # number of appearance for that date
+
+    def register(self, word_id):
+        self.word_id = word_id
+        self.date_appearance = dt.datetime.now()
+        # self.num_appearance = 1
+
+
+class NounChunkAppearance(ORMBase):
+    __tablename__ = 'noun_chunk_appearance'
+
+    serial_id = Column(Integer, primary_key=True)
+    noun_chunk_id = Column(Integer, ForeignKey("noun_chunks.noun_chunk_id"))
+    date_appearance = Column(DateTime)      # Record just dates
+    # num_appearance = Column(Integer)        # number of appearance for that date
+
+    def register(self, noun_chunk_id):
+        self.noun_chunk_id = noun_chunk_id
+        self.date_appearance = dt.datetime.now()
+        # self.num_appearance = 1
