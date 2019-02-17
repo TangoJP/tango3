@@ -205,6 +205,23 @@ class SentenceParser(BaseParser):
             '^the |^a |^an |^many |^no |^its |^their |^our |^numerous |^various |^other |^another |^recent |^i\.e\.,', 
             re.IGNORECASE
         )
+        remove_list1 = [
+            'I', 'you', 'he', 'she', 'they', 'we', 'it',
+            'me', 'him', 'them', 'us',
+            'my', 'your', 'his', 'her', 'their', 'its', '\'s',
+            'mine', 'yours', 'hers', 'theirs',
+            'myself', 'yourself', 'himself', 'herself', 
+            'themselves', 'ourselves', 'itself', 'oneself',
+            'who', 'when', 'what', 'where', 'which', 'that',
+            'anyone', 'someone'
+        ]
+        remove_list2 = [
+            'Sunday', 'Monday', 'Tuesday', 'Wednesday', 
+            'Thursday', 'Friday', 'Saturday',
+            'January', 'February', 'March', 'April', 
+            'May', 'June', 'July', 'August',    # May could be off the list for Theresa May
+            'September', 'October', 'November', 'December'
+        ]
         for chunk in self.sentence.noun_chunks:
             nchunk_text = None
             if remove_pattern1.match(chunk.text) is not None:
@@ -227,7 +244,6 @@ class SentenceParser(BaseParser):
                 appearance = NounChunkAppearance()
                 appearance.register(nchunk_parser.noun_chunk_id, self.metrics.sentence_id)
                 self.scrape_session.session.add(appearance)
-
 
     def _check_pos_structure(self):
         """Identify gramatical structure of the sentence (e.g. SV, SVOO, etc)"""
