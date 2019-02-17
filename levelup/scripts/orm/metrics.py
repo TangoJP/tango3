@@ -14,10 +14,10 @@ class WordMetrics(ORMBase):
     lemmatized_word = Column(String)
     num_characters = Column(Integer)
     num_appearance_cumulative = Column(Integer)
-    num_appearance_last_week = Column(Integer)
-    num_appearance_last_month = Column(Integer)
-    num_appearance_last_three_months = Column(Integer)
-    num_appearance_last_year = Column(Integer)
+    # num_appearance_last_week = Column(Integer)
+    # num_appearance_last_month = Column(Integer)
+    # num_appearance_last_three_months = Column(Integer)
+    # num_appearance_last_year = Column(Integer)
     pos_tag = Column(String)
     ent_type = Column(String)
     is_stop = Column(Boolean)
@@ -39,10 +39,10 @@ class WordMetrics(ORMBase):
         self.lemmatized_word = lemma if lemma != '-PRON-' else token.text.lower()
         self.num_characters = len(self.lemmatized_word)
         self.num_appearance_cumulative = 0
-        self.num_appearance_last_week = 0
-        self.num_appearance_last_month = 0
-        self.num_appearance_last_three_months = 0
-        self.num_appearance_last_year = 0
+        # self.num_appearance_last_week = 0
+        # self.num_appearance_last_month = 0
+        # self.num_appearance_last_three_months = 0
+        # self.num_appearance_last_year = 0
         self.pos_tag = token.tag_
         self.ent_type = token.ent_type_
         self.is_stop = token.is_stop
@@ -154,10 +154,10 @@ class NounChunkMetrics(ORMBase):
     noun_chunk_id = Column(Integer, primary_key=True)
     noun_chunk = Column(String)
     num_appearance_cumulative = Column(Integer)
-    num_appearance_last_week = Column(Integer)
-    num_appearance_last_month = Column(Integer)
-    num_appearance_last_three_months = Column(Integer)
-    num_appearance_last_year = Column(Integer)
+    # num_appearance_last_week = Column(Integer)
+    # num_appearance_last_month = Column(Integer)
+    # num_appearance_last_three_months = Column(Integer)
+    # num_appearance_last_year = Column(Integer)
     difficulty = Column(Float, default=0.)
     date_added = Column(DateTime)
     last_appearance = Column(DateTime)
@@ -169,10 +169,10 @@ class NounChunkMetrics(ORMBase):
     def initialize(self, noun_chunk):
         self.noun_chunk = noun_chunk
         self.num_appearance_cumulative = 0
-        self.num_appearance_last_week = 0
-        self.num_appearance_last_month = 0
-        self.num_appearance_last_three_months = 0
-        self.num_appearance_last_year = 0
+        # self.num_appearance_last_week = 0
+        # self.num_appearance_last_month = 0
+        # self.num_appearance_last_three_months = 0
+        # self.num_appearance_last_year = 0
         self.difficulty = 0
         self.date_added = dt.datetime.now()
         self.last_appearance = dt.datetime.now()
