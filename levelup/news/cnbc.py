@@ -8,7 +8,7 @@ import requests
 from bs4 import BeautifulSoup
 from levelup.scripts.entry import (
     AbstractSingleEntry, AbstractEntryManager)
-from levelup.scripts.orm.parsers import DocumentParser
+from levelup.scripts.parsers import DocumentParser
 
 
 feedurl_world = 'https://www.cnbc.com/id/100727362/device/rss/rss.html'

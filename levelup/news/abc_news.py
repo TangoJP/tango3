@@ -7,7 +7,7 @@ import requests
 import pickle
 import sqlalchemy
 from bs4 import BeautifulSoup
-from levelup.scripts.scrapers.entry import (
+from levelup.scripts.entry import (
     AbstractSingleEntry, AbstractEntryManager)
-from levelup.scripts.orm.parsers import DocumentParser
+from levelup.scripts.parsers import DocumentParser
 

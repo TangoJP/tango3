@@ -9,7 +9,7 @@ import sqlalchemy
 from bs4 import BeautifulSoup
 from levelup.scripts.entry import (
     AbstractSingleEntry, AbstractEntryManager)
-from levelup.scripts.orm.parsers import DocumentParser
+from levelup.scripts.parsers import DocumentParser
 
 
 feedurl_world = 'http://feeds.bbci.co.uk/news/world/rss.xml'

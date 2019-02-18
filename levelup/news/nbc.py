@@ -9,5 +9,5 @@ import sqlalchemy
 from bs4 import BeautifulSoup
 from levelup.scripts.entry import (
     AbstractSingleEntry, AbstractEntryManager)
-from levelup.scripts.orm.parsers import DocumentParser
+from levelup.scripts.parsers import DocumentParser
 
