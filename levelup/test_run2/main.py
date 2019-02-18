@@ -6,8 +6,8 @@
 
 import os
 import json
-from levelup.scripts.scrapers.bbc import BBCEntryManager
-from levelup.scripts.scrapers.cnbc import CNBCEntryManager
+from levelup.news.bbc import BBCEntryManager
+from levelup.news.cnbc import CNBCEntryManager
 from levelup.scripts.sessions.session import InitializeDatabase, ScrapeSession
 
 
