@@ -8,7 +8,7 @@ import os
 import json
 from levelup.news.bbc import BBCEntryManager
 from levelup.news.cnbc import CNBCEntryManager
-from levelup.scripts.sessions.session import InitializeDatabase, ScrapeSession
+from levelup.scripts.session import InitializeDatabase, ScrapeSession
 
 
 # NAME:ENTRY_MANAGER MAPPER
