@@ -4,7 +4,7 @@
 
 import pandas as pd
 import json
-from levelup.scripts.analysis import vectorize
+from levelup.analysis import vectorize
 
 # Use functions in vectorize to get core vocabulary
 
