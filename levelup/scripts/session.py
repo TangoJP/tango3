@@ -6,7 +6,7 @@ import datetime as dt
 from sqlalchemy import create_engine, inspect
 from sqlalchemy.orm import sessionmaker
 from sqlalchemy.ext.declarative import declarative_base
-from levelup.scripts.orm.metrics import (
+from levelup.scripts.orms import (
     WordMetrics, SentenceMetrics, DocumentMetrics, NounChunkMetrics,
     WordAppearance, NounChunkAppearance)
 from levelup.scripts.vocabulary import VocabularyMapper, NounChunkMapper

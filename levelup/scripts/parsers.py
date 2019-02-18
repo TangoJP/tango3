@@ -4,7 +4,7 @@ import spacy
 import datetime as dt
 from collections import Counter
 from abc import ABC, abstractmethod, abstractclassmethod
-from levelup.scripts.orm.metrics import (
+from levelup.scripts.orms import (
     WordMetrics, SentenceMetrics, DocumentMetrics, NounChunkMetrics,
     WordAppearance, NounChunkAppearance)
 from levelup.scripts.vocabulary import VocabularyMapper
