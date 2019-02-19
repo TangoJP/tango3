@@ -2,6 +2,7 @@
 # Classes for scraping articles on NBC website
 #
 
+import re
 import feedparser
 import requests
 import pickle
@@ -43,26 +44,35 @@ class ABCSingleEntry(AbstractSingleEntry):
         self.authors = []
     
     def parse_page(self):
-        page = requests.get(self.url)
+        page = requests.get(
+            self.url)#,
+            # headers={"User_Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/70.0.3538.77 Safari/537.36"})
         html = page.content
-        
+
         if html is not None:
             soup = BeautifulSoup(html, 'lxml')
-            try:
-                title = soup.find("h1", attrs={"class": "StoryHeader__mainHeadline--1gg9G fonts__tiemposHeadlineRegular--cwNOl"})
-                author = soup.find("a", attrs={"class": "StoryPage__bylineAnchor--11MiK"})
-                body = soup.find("div", attrs={"id": "articleBody", "itemprop": "articleBody"})
-                story = body.find_all("p")
+            print(soup)
+            # try:
+            title = soup.find(class_=re.compile("StoryHeader"))#__mainHeadline--1gg9G fonts__tiemposHeadlineRegular--cwNOl"})
+            print("Checking Scraping: ", title.text)
 
-                text = [p.text for p in story]
+            author = soup.find("a", attrs={"class": "StoryPage__bylineAnchor--11MiK"})
+            print("Checking Scraping: ", author)
 
-                self.title = title.text
-                self.authors.append(author.text)
-                self.text = ' '.join(text)
+            body = soup.find(id=re.compile("articleBody"))
+            story = body.find_all("p")
 
-            except Exception as e:
-                print(e)
-                self.text = None
+            text = [p.text for p in story]
+
+            print("Checking Scraping: ", text)
+
+            # self.title = title.text
+            # self.authors.append(author.text)
+            self.text = ' '.join(text)
+
+            # except Exception as e:
+            #     print(e)
+            #     self.text = None
 
     def map2orm(self, document_id, scrape_session):
         """
