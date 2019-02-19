@@ -44,14 +44,16 @@ class ABCSingleEntry(AbstractSingleEntry):
         self.authors = []
     
     def parse_page(self):
+        print("URL from BaseEntry:", self.url)
         page = requests.get(
-            self.url)#,
-            # headers={"User_Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/70.0.3538.77 Safari/537.36"})
+            self.url,
+            headers={"User_Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/70.0.3538.77 Safari/537.36"})
         html = page.content
 
         if html is not None:
             soup = BeautifulSoup(html, 'lxml')
-            print(soup)
+            # print(soup.prettify())
+
             # try:
             title = soup.find(class_=re.compile("StoryHeader"))#__mainHeadline--1gg9G fonts__tiemposHeadlineRegular--cwNOl"})
             print("Checking Scraping: ", title.text)
