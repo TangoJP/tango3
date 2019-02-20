@@ -27,7 +27,7 @@ class TestABCSingleEntry(unittest.TestCase):
     def test_parsing_and_mapping(self):
         t1 = time.time()
 
-        for i, e in enumerate(self.entries[:3]):
+        for i, e in enumerate(self.entries[6:8]):
             page = ABCSingleEntry(e)
             page.parse_page()
 
