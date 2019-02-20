@@ -11,7 +11,8 @@ from bs4 import BeautifulSoup
 from levelup.scripts.entry import (
     AbstractSingleEntry, AbstractEntryManager)
 from levelup.scripts.parsers import DocumentParser
-
+from selenium import webdriver
+import time
 
 feedurl_world = 'http://feeds.abcnews.com/abcnews/internationalheadlines'
 feedurl_usa = 'http://feeds.abcnews.com/abcnews/usheadlines'
@@ -45,33 +46,47 @@ class ABCSingleEntry(AbstractSingleEntry):
     
     def parse_page(self):
         print("URL from BaseEntry:", self.url)
-        page = requests.get(
-            self.url,
-            headers={"User_Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/70.0.3538.77 Safari/537.36"})
-        html = page.content
+        
+        time.sleep(1)
+        browser = webdriver.Firefox()
+        browser.get(self.url)
+        html = browser.page_source
+        browser.quit()
+
+        # page = requests.get(
+        #     self.url,
+        #     headers={"User_Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/70.0.3538.77 Safari/537.36"})
+        # html = page.content
 
         if html is not None:
             soup = BeautifulSoup(html, 'lxml')
             # print(soup.prettify())
 
-            # try:
-            title = soup.find(class_=re.compile("StoryHeader"))#__mainHeadline--1gg9G fonts__tiemposHeadlineRegular--cwNOl"})
-            print("Checking Scraping: ", title.text)
+            try:
+                title = soup.find(class_=re.compile("StoryHeader"))#__mainHeadline--1gg9G fonts__tiemposHeadlineRegular--cwNOl"})
+                self.title = title.text
+            except:
+                self.title = "unknown"
 
-            author = soup.find("a", attrs={"class": "StoryPage__bylineAnchor--11MiK"})
-            print("Checking Scraping: ", author)
+            try:
+                author = soup.find("a", attrs={"class": re.compile("StoryPage__bylineAnchor")})
+                self.authors.append(author.text)
+            except:
+                self.authors.append("unknown")
 
-            body = soup.find(id=re.compile("articleBody"))
-            story = body.find_all("p")
+            try:
+                body = soup.find(id=re.compile("articleBody"))
+                story = body.find_all("p")
 
-            text = [p.text for p in story]
+                text = [p.text for p in story]
+                self.text = ' '.join(text)
+            except:
+                self.text = None
+            # print("Checking Scraping: ", text)
 
-            print("Checking Scraping: ", text)
-
-            # self.title = title.text
-            # self.authors.append(author.text)
-            self.text = ' '.join(text)
-
+            
+            
+            
             # except Exception as e:
             #     print(e)
             #     self.text = None
