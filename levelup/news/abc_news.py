@@ -47,7 +47,7 @@ class ABCSingleEntry(AbstractSingleEntry):
     def parse_page(self):        
         # time.sleep(1)
         if '/video/' not in self.url:
-            browser = webdriver.Firefox()
+            browser = webdriver.Chrome()
             browser.get(self.url)
             html = browser.page_source
             browser.quit()
