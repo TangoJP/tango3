@@ -12,6 +12,7 @@ from levelup.scripts.entry import (
     AbstractSingleEntry, AbstractEntryManager)
 from levelup.scripts.parsers import DocumentParser
 from selenium import webdriver
+from selenium.webdriver.chrome.options import Options
 import time
 
 feedurl_world = 'http://feeds.abcnews.com/abcnews/internationalheadlines'
@@ -47,7 +48,9 @@ class ABCSingleEntry(AbstractSingleEntry):
     def parse_page(self):        
         # time.sleep(1)
         if '/video/' not in self.url:
-            browser = webdriver.Chrome()
+            chrome_options = Options()
+            chrome_options.add_argument("--headless")
+            browser = webdriver.Chrome(options=chrome_options)
             browser.get(self.url)
             html = browser.page_source
             browser.quit()
