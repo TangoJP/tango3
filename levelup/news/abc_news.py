@@ -85,7 +85,7 @@ class ABCSingleEntry(AbstractSingleEntry):
         if self.text is not None:
             doc_parser = DocumentParser(
                 self.text, 
-                document_id,# if document_id is not None else self.id_, 
+                document_id,
                 scrape_session,
                 model='en'
             )
@@ -102,3 +102,55 @@ class ABCSingleEntry(AbstractSingleEntry):
             scrape_session.session.commit()
 
         #***SESSION SHOULD BE CLOSED AFTER CALLING THIS***
+
+
+class ABCEntryManager(AbstractEntryManager):
+    """
+    EntryManager for ABC news
+    """
+    def __init__(self, path_cache, feed=ABC_FEEDS, max_cache=200):
+        super().__init__(path_cache, feed, max_cache=200)
+
+    def save_status(self):
+        super().save_status()
+
+    def load_status(self):
+        """
+        Load a cached status from a previous session.
+
+        *** may want to replace the error handling with os.path
+        """
+        try:
+            with open(self.path_cache, 'rb') as infile:
+                prev_manager = pickle.load(infile)
+        except:
+            prev_manager = ABCEntryManager(self.path_cache)
+        self.feeds = prev_manager.feeds
+        self.max_cache = prev_manager.max_cache
+        self.checked_id = prev_manager.checked_id
+        self.queued = prev_manager.queued
+
+    def check_status(self):
+        super().check_status(name='ABC Entry Manager')
+
+    def mark_as_checked(self, id_):
+        super().mark_as_checked(id_)
+
+    def _update_queue(self):
+        """
+        Accesses the BBC RSS feed and adds new entries in the feed to the in_queue.
+        """
+        for category, feedurl in self.feeds.items():
+            feed = feedparser.parse(feedurl)
+            for entry in feed['entries']:
+                if entry.id not in self.checked_id:
+                    if entry.id in self.queued.keys():
+                        self.queued[entry.id].categories.append(category)
+                    else:
+                        self.queued[entry.id] = ABCSingleEntry(entry, categories=[category])
+
+    def _update_checked(self):
+        super()._update_checked()
+
+    def update(self):
+        super().update()

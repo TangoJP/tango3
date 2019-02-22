@@ -2,8 +2,8 @@ import json
 import unittest
 import feedparser
 import time
-from levelup.scripts.scrapers.bbc import BBCSingleEntry, BBCEntryManager#, BBCScrapeSession
-from levelup.scripts.scrapers.session import InitializeDatabase, ScrapeSession
+from levelup.news.bbc import BBCSingleEntry, BBCEntryManager#, BBCScrapeSession
+from levelup.news.session import InitializeDatabase, ScrapeSession
 from levelup.scripts.vocabulary import VocabularyMapper
 
 PATH_TESTDATA_ROOT = 'levelup/tests/test_data/'
