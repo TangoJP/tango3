@@ -99,6 +99,17 @@ class WordParser(BaseParser):
                 self.metrics.initialize(self.token)
 
 
+class WordAppearanceParser(BaseParser):
+    def __init__(self, word_id, sentence_id, scrape_session):
+        self.word_id = word_id
+        self.sentence_id = sentence_id
+        self.scrape_session = scrape_session
+
+        self.is_new = True
+        self.metrics = WordAppearance()
+        self.metrics.register(self.word_id, self.metrics.sentence_id)
+
+
 class NounChunkParser(BaseParser):
     def __init__(self, noun_chunk, scrape_session):
         self.noun_chunk = noun_chunk
@@ -161,7 +172,8 @@ class SentenceParser(BaseParser):
         self.is_new = True    # This implicitly assumes that every sentence is new. Attribute needed for write2db()
 
         self.scrape_session = scrape_session
-        # self.scrape_session.session.add(self.metrics)
+        self.scrape_session.session.add(self.metrics)
+        # self.scrape_session.session.commit()
 
     def _check_words(self):
         """
@@ -177,19 +189,20 @@ class SentenceParser(BaseParser):
                     word_parser.metrics.num_appearance_cumulative += 1
                     word_parser.write2db(commit=True)
 
-                    # Register appearance in word_appearance table
                     appearance = WordAppearance()
                     appearance.register(word_parser.word_id, self.metrics.sentence_id)
                     self.scrape_session.session.add(appearance)
-                    self.scrape_session.session.commit()
+                    # self.scrape_session.session.commit()
 
                     # Assign values to Sentence Metrics attributes
+                    # self.scrape_session.session.add(self.metrics)
                     self.metrics.word_ids.append(word_parser.word_id)
                     self.metrics.pos_tags.append(word_parser.metrics.pos_tag)
                     self.metrics.ent_types.append(word_parser.metrics.ent_type)
 
                     self._check_relative_prns_and_advs(token)
 
+                    # self.scrape_session.session.commit()
                     # self._check_tense(token)
 
                 except Exception as e: # If the operation fails, just continue for now.
