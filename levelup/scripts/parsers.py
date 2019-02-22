@@ -172,7 +172,7 @@ class SentenceParser(BaseParser):
         self.is_new = True    # This implicitly assumes that every sentence is new. Attribute needed for write2db()
 
         self.scrape_session = scrape_session
-        self.scrape_session.session.add(self.metrics)
+        # self.scrape_session.session.add(self.metrics)
         # self.scrape_session.session.commit()
 
     def _check_words(self):
@@ -298,7 +298,7 @@ class SentenceParser(BaseParser):
         self._check_noun_chunks()
         # self._check_pos_structure()
         self.metrics.num_words = len(self.metrics.word_ids)
-        self.scrape_session.session.add(self.metrics)
+        # self.scrape_session.session.add(self.metrics)
 
 class DocumentParser(BaseParser):
     """
