@@ -19,10 +19,10 @@ class TestABCSingleEntry(unittest.TestCase):
         feed = feedparser.parse(url)
         self.entries = feed['entries']
 
-        # init = InitializeDatabase('cnbc_test', PATH_POSTGRES)
-        # init.initialize(PATH_JSON)
+        init = InitializeDatabase('abc_test', PATH_POSTGRES)
+        init.initialize(PATH_JSON)
 
-        # self.session = init.session
+        self.session = init.session
 
     def test_parsing_and_mapping(self):
         t1 = time.time()
@@ -36,7 +36,7 @@ class TestABCSingleEntry(unittest.TestCase):
             print("By {}".format(page.authors))
             print(page.text)
             print('\n')
-            # page.map2orm(i, self.session, PATH_MAPPER_VOCAB)
+            page.map2orm(i, self.session)
         
         t2 = time.time()
 

@@ -225,7 +225,7 @@ class ScrapeSession(SQLAlchemySession):
         counter = 0
         if self.next_id:
             ids_queued = list(self.manager.queued.keys())
-            for i, id_ in enumerate(ids_queued[:1]):
+            for i, id_ in enumerate(ids_queued):
                 print("Processing {}...".format(id_))
                 entry = self.manager.queued[id_]
                 entry.parse_page()

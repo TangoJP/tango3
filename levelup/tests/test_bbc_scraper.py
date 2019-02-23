@@ -34,7 +34,7 @@ class TestBBCSingleEntry(unittest.TestCase):
 
             print("Doc{} : {}".format(i+1, page.title))
 
-            page.map2orm(i, self.session, PATH_MAPPER_VOCAB)
+            page.map2orm(i, self.session)
         
         t2 = time.time()
 

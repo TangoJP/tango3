@@ -10,6 +10,7 @@ from levelup.scripts.orms import (
 from levelup.scripts.vocabulary import VocabularyMapper
 from levelup.scripts.from_others import subject_object_extraction as soe
 
+
 class AbstractParser(ABC):
     """
     Abstract class for Object Reltional Mapping parsers that utilize
@@ -147,7 +148,8 @@ class SentenceParser(BaseParser):
                  doc_id, 
                  in_doc_index,
                  sentence,
-                 scrape_session):
+                 scrape_session,
+                 sentences_table_name='sentences'):
         """
         doc_id : int
             ID of the document the sentence is from
@@ -164,16 +166,27 @@ class SentenceParser(BaseParser):
         """
         # Attribute initialization and/or declarations
         self.sentence = sentence
+
+        self.scrape_session = scrape_session
+
+        # Get next sentence_id
+        query = "SELECT MAX(sentence_id) as sentence_id FROM %s" % sentences_table_name
+        try:
+            result = self.scrape_session.engine.execute(query).first()
+            next_id = result[0] + 1
+        except:
+            next_id = 1  
+
         self.metrics = SentenceMetrics(
             document_id=doc_id, 
             in_doc_index=in_doc_index)
         self.metrics.initialize(self.sentence)
+        self.metrics.sentence_id = next_id
 
         self.is_new = True    # This implicitly assumes that every sentence is new. Attribute needed for write2db()
 
-        self.scrape_session = scrape_session
-        # self.scrape_session.session.add(self.metrics)
-        # self.scrape_session.session.commit()
+        self.word_appearances_list = []
+        self.nchunk_appearances_list = []
 
     def _check_words(self):
         """
@@ -191,19 +204,14 @@ class SentenceParser(BaseParser):
 
                     appearance = WordAppearance()
                     appearance.register(word_parser.word_id, self.metrics.sentence_id)
-                    self.scrape_session.session.add(appearance)
-                    # self.scrape_session.session.commit()
+                    self.word_appearances_list.append(appearance)
 
                     # Assign values to Sentence Metrics attributes
-                    # self.scrape_session.session.add(self.metrics)
                     self.metrics.word_ids.append(word_parser.word_id)
                     self.metrics.pos_tags.append(word_parser.metrics.pos_tag)
                     self.metrics.ent_types.append(word_parser.metrics.ent_type)
 
                     self._check_relative_prns_and_advs(token)
-
-                    # self.scrape_session.session.commit()
-                    # self._check_tense(token)
 
                 except Exception as e: # If the operation fails, just continue for now.
                     print("word_id not inserted due to:{}".format(e))
@@ -232,10 +240,12 @@ class SentenceParser(BaseParser):
         remove_list2 = [
             'Sunday', 'Monday', 'Tuesday', 'Wednesday', 
             'Thursday', 'Friday', 'Saturday',
-            'January', 'February', 'March', 'April', 
-            'May', 'June', 'July', 'August',    # May could be off the list for Theresa May
+            'January', 'February', 'March', 'April', #'May', 
+            'June', 'July', 'August',
             'September', 'October', 'November', 'December'
         ]
+        to_remove = remove_list1 + remove_list2
+
         for chunk in self.sentence.noun_chunks:
             nchunk_text = None
             if remove_pattern1.match(chunk.text) is not None:
@@ -248,7 +258,7 @@ class SentenceParser(BaseParser):
             else:
                 nchunk_text = chunk.text.replace('\n', ' ').strip()
             
-            if nchunk_text is not None:
+            if (nchunk_text is not None) and (nchunk_text not in to_remove):
                 nchunk_parser = NounChunkParser(nchunk_text, self.scrape_session)
                 self.metrics.noun_chunk_ids.append(nchunk_parser.noun_chunk_id)
                 nchunk_parser.metrics.num_appearance_cumulative += 1
@@ -257,7 +267,7 @@ class SentenceParser(BaseParser):
                 # Register appearance in noun_chunk_appearance table
                 appearance = NounChunkAppearance()
                 appearance.register(nchunk_parser.noun_chunk_id, self.metrics.sentence_id)
-                self.scrape_session.session.add(appearance)
+                self.nchunk_appearances_list.append(appearance)
 
     def _check_pos_structure(self):
         """Identify gramatical structure of the sentence (e.g. SV, SVOO, etc)"""
@@ -298,7 +308,7 @@ class SentenceParser(BaseParser):
         self._check_noun_chunks()
         # self._check_pos_structure()
         self.metrics.num_words = len(self.metrics.word_ids)
-        # self.scrape_session.session.add(self.metrics)
+
 
 class DocumentParser(BaseParser):
     """
@@ -314,7 +324,8 @@ class DocumentParser(BaseParser):
                  text,
                  document_id,
                  scrape_session, 
-                 model='en'):
+                 model='en',
+                 sentences_table_name='sentences'):
         """
         INPUTS:
         =======
@@ -350,10 +361,11 @@ class DocumentParser(BaseParser):
         self.nlp = spacy.load(model)
         self.text = text
         self.document_id = document_id
+        self.sentences_table_name = sentences_table_name
 
         self.word_counter = Counter({})
         self.noun_chunk_counter = Counter({})
-        self.pos_structure_counter = Counter({})
+        # self.pos_structure_counter = Counter({})
         self.relative_pronoun_counter = Counter({})
         self.tense_counter = Counter({})
 
@@ -385,8 +397,12 @@ class DocumentParser(BaseParser):
                 sent,
                 self.scrape_session
             )
+            # sent_parser.metrics.sentence_id = self.next_id + sent_index
             sent_parser.analyze()
             sent_parser.write2db(commit=True)
+
+            self.scrape_session.session.add_all(sent_parser.word_appearances_list)
+            self.scrape_session.session.add_all(sent_parser.nchunk_appearances_list)
 
             # Add number attributes of metrics
             self.metrics.num_sentences += 1
@@ -396,13 +412,13 @@ class DocumentParser(BaseParser):
             # Update Counter attributes
             self.word_counter += Counter(sent_parser.metrics.word_ids)
             self.noun_chunk_counter += Counter(sent_parser.metrics.noun_chunk_ids)
-            self.pos_structure_counter += Counter(sent_parser.metrics.pos_structure)
+            # self.pos_structure_counter += Counter(sent_parser.metrics.pos_structure)
             self.relative_pronoun_counter += Counter(sent_parser.metrics.relative_pronouns)
             self.tense_counter += Counter(sent_parser.metrics.tense)
 
         # Re-assigne the metrics attributes with Counter objects
         self.metrics.word_counter = dict(self.word_counter)
-        self.metrics.pos_structure_counter = dict(self.pos_structure_counter)
+        # self.metrics.pos_structure_counter = dict(self.pos_structure_counter)
         self.metrics.relative_pronoun_counter = dict(self.relative_pronoun_counter)
         self.metrics.noun_chunk_counter = dict(self.noun_chunk_counter)
     
