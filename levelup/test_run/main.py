@@ -8,21 +8,25 @@ import os
 import json
 from levelup.news.bbc import BBCEntryManager
 from levelup.news.cnbc import CNBCEntryManager
+from levelup.news.abc_news import ABCEntryManager
+from levelup.news.reuters import ReutersEntryManager
 from levelup.scripts.session import InitializeDatabase, ScrapeSession
 
 
 # NAME:ENTRY_MANAGER MAPPER
 entry_manager_classes = {
     "BBC": BBCEntryManager,
-    "CNBC": CNBCEntryManager
+    "CNBC": CNBCEntryManager,
+    "ABC": ABCEntryManager,
+    "Reuters": ReutersEntryManager
 }
 
 # Load config from a json file
-with open('levelup/test_run1/config.json', 'r') as infile:
+with open('levelup/test_run/config.json', 'r') as infile:
     config = json.load(infile)
 
 # Initialize as needed
-init = InitializeDatabase('test_run1', config['PATH_POSTGRES'])
+init = InitializeDatabase('test_run', config['PATH_POSTGRES'])
 if not os.path.isfile(config['PATH_INIT_JSON']):
     with open(config['PATH_INIT_JSON'], 'w') as f:
         f.write("{}")
