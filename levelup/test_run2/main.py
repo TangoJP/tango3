@@ -9,6 +9,7 @@ import json
 from levelup.news.bbc import BBCEntryManager
 from levelup.news.cnbc import CNBCEntryManager
 from levelup.news.abc_news import ABCEntryManager
+from levelup.news.reuters import ReutersEntryManager
 from levelup.scripts.session import InitializeDatabase, ScrapeSession
 
 
@@ -16,7 +17,8 @@ from levelup.scripts.session import InitializeDatabase, ScrapeSession
 entry_manager_classes = {
     "BBC": BBCEntryManager,
     "CNBC": CNBCEntryManager,
-    "ABC": ABCEntryManager
+    "ABC": ABCEntryManager,
+    "Reuters": ReutersEntryManager
 }
 
 # Load config from a json file

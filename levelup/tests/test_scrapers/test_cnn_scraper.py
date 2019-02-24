@@ -37,13 +37,13 @@ class TestCNNSingleEntry(unittest.TestCase):
             print("By {}".format(page.authors))
             print(page.text)
             print('\n')
-            page.map2orm(i, self.session)
+            # page.map2orm(i, self.session)
         
         t2 = time.time()
 
-        self.session.close()
+        # self.session.close()
 
-        print("{} documents parsed and mapped to db in {}s".format(len(self.entries), t2-t1))
+        # print("{} documents parsed and mapped to db in {}s".format(len(self.entries), t2-t1))
 
 
 class TestCNNEntryManager(unittest.TestCase):
