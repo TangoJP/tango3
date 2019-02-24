@@ -6,14 +6,14 @@ from sqlalchemy import (create_engine, Column,
     Integer, String, Boolean, DateTime, Float, TEXT)
 from sqlalchemy.ext.declarative import declarative_base
 from sqlalchemy.orm import sessionmaker
-from levelup.scripts.orm.metrics import (
+from tangocollector.scripts.orm.metrics import (
     WordMetrics, SentenceMetrics, DocumentMetrics)
 
 
 class TestWordMetrics(unittest.TestCase):
 
     def setUp(self):
-        engine = create_engine('postgresql+psycopg2://postgres:postgres@127.0.0.1/levelup_test')
+        engine = create_engine('postgresql+psycopg2://postgres:postgres@127.0.0.1/tangocollector_test')
         self.Session = sessionmaker(bind=engine)
 
         Base = declarative_base()
@@ -121,7 +121,7 @@ class TestWordMetrics(unittest.TestCase):
 class TestSentenceAndDocORM(unittest.TestCase):
 
     def setUp(self):
-        engine = create_engine('postgresql+psycopg2://benkyo:study@127.0.0.1/levelup_test')
+        engine = create_engine('postgresql+psycopg2://benkyo:study@127.0.0.1/tangocollector_test')
         self.Session = sessionmaker(bind=engine)
 
         self.Base = declarative_base()

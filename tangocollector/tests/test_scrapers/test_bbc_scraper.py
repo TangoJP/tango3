@@ -2,15 +2,15 @@ import json
 import unittest
 import feedparser
 import time
-from levelup.news.bbc import BBCSingleEntry, BBCEntryManager#, BBCScrapeSession
-from levelup.news.session import InitializeDatabase, ScrapeSession
-from levelup.scripts.vocabulary import VocabularyMapper
+from tangocollector.news.bbc import BBCSingleEntry, BBCEntryManager#, BBCScrapeSession
+from tangocollector.news.session import InitializeDatabase, ScrapeSession
+from tangocollector.scripts.vocabulary import VocabularyMapper
 
-PATH_TESTDATA_ROOT = 'levelup/tests/test_data/'
+PATH_TESTDATA_ROOT = 'tangocollector/tests/test_data/'
 PATH_MAPPER_VOCAB = PATH_TESTDATA_ROOT + 'mapper_vocab_bbc.json'
-PATH_POSTGRES = 'postgresql+psycopg2://postgres:postgres@127.0.0.1/levelup_test_bbc'
-PATH_JSON = 'levelup/tests/test_data/test_init.json'
-PATH_MANAGER_CACHE = 'levelup/tests/test_data/test_manager_cache.pickle'
+PATH_POSTGRES = 'postgresql+psycopg2://postgres:postgres@127.0.0.1/tangocollector_test_bbc'
+PATH_JSON = 'tangocollector/tests/test_data/test_init.json'
+PATH_MANAGER_CACHE = 'tangocollector/tests/test_data/test_manager_cache.pickle'
 
 class TestBBCSingleEntry(unittest.TestCase):
 

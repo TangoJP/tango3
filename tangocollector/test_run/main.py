@@ -6,11 +6,11 @@
 
 import os
 import json
-from levelup.news.bbc import BBCEntryManager
-from levelup.news.cnbc import CNBCEntryManager
-from levelup.news.abc_news import ABCEntryManager
-from levelup.news.reuters import ReutersEntryManager
-from levelup.scripts.session import InitializeDatabase, ScrapeSession
+from tangocollector.news.bbc import BBCEntryManager
+from tangocollector.news.cnbc import CNBCEntryManager
+from tangocollector.news.abc_news import ABCEntryManager
+from tangocollector.news.reuters import ReutersEntryManager
+from tangocollector.scripts.session import InitializeDatabase, ScrapeSession
 
 
 # NAME:ENTRY_MANAGER MAPPER
@@ -22,7 +22,7 @@ entry_manager_classes = {
 }
 
 # Load config from a json file
-with open('levelup/test_run/config.json', 'r') as infile:
+with open('tangocollector/test_run/config.json', 'r') as infile:
     config = json.load(infile)
 
 # Initialize as needed

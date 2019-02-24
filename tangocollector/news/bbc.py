@@ -1,5 +1,5 @@
 #
-# Classes for scraping articles on Reuters website
+# Classes for scraping articles on BBC website
 #
 
 import feedparser
@@ -7,46 +7,32 @@ import requests
 import pickle
 import sqlalchemy
 from bs4 import BeautifulSoup
-from levelup.scripts.entry import (
+from tangocollector.scripts.entry import (
     AbstractSingleEntry, AbstractEntryManager)
-from levelup.scripts.parsers import DocumentParser
+from tangocollector.scripts.parsers import DocumentParser
 
 
-feedurl_world = 'http://feeds.reuters.com/Reuters/worldNews'
-feedurl_business = 'http://feeds.reuters.com/reuters/businessNews'
-feedurl_health = 'http://feeds.reuters.com/reuters/healthNews'
-feedurl_science = 'http://feeds.reuters.com/reuters/scienceNews'
-feedurl_technology = 'http://feeds.reuters.com/reuters/technologyNews'
-feedurl_entertainment = 'http://feeds.reuters.com/reuters/entertainment'
-feedurl_company = 'http://feeds.reuters.com/reuters/companyNews'
-feedurl_environment = 'http://feeds.reuters.com/reuters/environment'
-feedurl_lifestyle = 'http://feeds.reuters.com/reuters/lifestyle'
-feedurl_money = 'http://feeds.reuters.com/news/wealth'
-feedurl_politics = 'http://feeds.reuters.com/Reuters/PoliticsNews'
-feedurl_science = 'http://feeds.reuters.com/reuters/scienceNews'
-feedurl_usa = 'http://feeds.reuters.com/Reuters/domesticNews'
+feedurl_world = 'http://feeds.bbci.co.uk/news/world/rss.xml'
+feedurl_business = 'http://feeds.bbci.co.uk/news/business/rss.xml'
+feedurl_health = 'http://feeds.bbci.co.uk/news/health/rss.xml'
+feedurl_science = 'http://feeds.bbci.co.uk/news/science_and_environment/rss.xml'
+feedurl_technology = 'http://feeds.bbci.co.uk/news/technology/rss.xml'
+feedurl_entertainment = 'http://feeds.bbci.co.uk/news/entertainment_and_arts/rss.xml'
 
-Reuters_FEEDS = {
+BBC_FEEDS = {
     "world": feedurl_world,
     "business": feedurl_business,
     "health": feedurl_health,
     "science": feedurl_science,
     "technology": feedurl_technology,
-    "entertainment": feedurl_entertainment,
-    "company": feedurl_company,
-    "environment": feedurl_environment,
-    "lifestyle": feedurl_lifestyle,
-    "money": feedurl_money,
-    "politics": feedurl_politics,
-    "science": feedurl_science,
-    "usa": feedurl_usa
+    "entertainment": feedurl_entertainment
 }
 
 
-class ReutersSingleEntry(AbstractSingleEntry):
+class BBCSingleEntry(AbstractSingleEntry):
     def __init__(self, entry, authors=[], categories=[]):
         super().__init__(entry)
-        self.source = 'Reuters'
+        self.source = 'BBC'
         self.categories = categories
         self.authors = authors
     
@@ -56,21 +42,8 @@ class ReutersSingleEntry(AbstractSingleEntry):
         
         if html is not None:
             soup = BeautifulSoup(html, 'lxml')
-
+            body = soup.find("div", "story-body__inner")
             try:
-                title = soup.find(class_="ArticleHeader_headline")
-                self.title = title.text
-            except:
-                self.title = "unknown"
-
-            # try:
-            #     author = soup.find(class_="Attribution_content")
-            #     self.authors.append(author.text)
-            # except:
-            #     self.authors.append("unknown")
-
-            try:
-                body = soup.find(class_="StandardArticleBody_body")
                 story = body.find_all("p")
                 text = [p.text for p in story]
                 self.text = ' '.join(text)
@@ -100,11 +73,11 @@ class ReutersSingleEntry(AbstractSingleEntry):
         #***SESSION SHOULD BE CLOSED AT THE SCRAPER SESSION LEVEL AT THE END***
         
 
-class ReutersEntryManager(AbstractEntryManager):
+class BBCEntryManager(AbstractEntryManager):
     """
-    EntryManager for Reuters
+    EntryManager for BBC
     """
-    def __init__(self, path_cache, feed=Reuters_FEEDS, max_cache=200):
+    def __init__(self, path_cache, feed=BBC_FEEDS, max_cache=200):
         super().__init__(path_cache, feed, max_cache=200)
 
     def save_status(self):
@@ -120,21 +93,21 @@ class ReutersEntryManager(AbstractEntryManager):
             with open(self.path_cache, 'rb') as infile:
                 prev_manager = pickle.load(infile)
         except:
-            prev_manager = ReutersEntryManager(self.path_cache)
+            prev_manager = BBCEntryManager(self.path_cache)
         self.feeds = prev_manager.feeds
         self.max_cache = prev_manager.max_cache
         self.checked_id = prev_manager.checked_id
         self.queued = prev_manager.queued
 
     def check_status(self):
-        super().check_status(name='Reuters Entry Manager')
+        super().check_status(name='BBC Entry Manager')
 
     def mark_as_checked(self, id_):
         super().mark_as_checked(id_)
 
     def _update_queue(self):
         """
-        Accesses the Reuters RSS feed and adds new entries in the feed to the in_queue.
+        Accesses the BBC RSS feed and adds new entries in the feed to the in_queue.
         """
         for category, feedurl in self.feeds.items():
             feed = feedparser.parse(feedurl)
@@ -143,7 +116,7 @@ class ReutersEntryManager(AbstractEntryManager):
                     if entry.id in self.queued.keys():
                         self.queued[entry.id].categories.append(category)
                     else:
-                        self.queued[entry.id] = ReutersSingleEntry(entry, categories=[category])
+                        self.queued[entry.id] = BBCSingleEntry(entry, categories=[category])
 
     def _update_checked(self):
         super()._update_checked()

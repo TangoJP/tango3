@@ -4,11 +4,11 @@ import spacy
 import datetime as dt
 from collections import Counter
 from abc import ABC, abstractmethod, abstractclassmethod
-from levelup.scripts.orms import (
+from tangocollector.scripts.orms import (
     WordMetrics, SentenceMetrics, DocumentMetrics, NounChunkMetrics,
     WordAppearance, NounChunkAppearance)
-from levelup.scripts.vocabulary import VocabularyMapper
-from levelup.scripts.from_others import subject_object_extraction as soe
+from tangocollector.scripts.vocabulary import VocabularyMapper
+from tangocollector.scripts.from_others import subject_object_extraction as soe
 
 
 class AbstractParser(ABC):

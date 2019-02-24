@@ -6,9 +6,9 @@ import feedparser
 import pickle
 import requests
 from bs4 import BeautifulSoup
-from levelup.scripts.entry import (
+from tangocollector.scripts.entry import (
     AbstractSingleEntry, AbstractEntryManager)
-from levelup.scripts.parsers import DocumentParser
+from tangocollector.scripts.parsers import DocumentParser
 
 
 feedurl_world = 'https://www.cnbc.com/id/100727362/device/rss/rss.html'

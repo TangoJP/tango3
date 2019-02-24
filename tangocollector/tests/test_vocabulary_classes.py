@@ -1,5 +1,5 @@
 import unittest
-from levelup.scripts.vocabulary import VocabularyMapper, VocabularyCounter
+from tangocollector.scripts.vocabulary import VocabularyMapper, VocabularyCounter
 
 class TestVocabularyMapper(unittest.TestCase):
 

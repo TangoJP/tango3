@@ -7,9 +7,9 @@ import requests
 import pickle
 import sqlalchemy
 from bs4 import BeautifulSoup
-from levelup.scripts.entry import (
+from tangocollector.scripts.entry import (
     AbstractSingleEntry, AbstractEntryManager)
-from levelup.scripts.parsers import DocumentParser
+from tangocollector.scripts.parsers import DocumentParser
 
 
 feedurl_world = 'https://www.cbsnews.com/latest/rss/world'

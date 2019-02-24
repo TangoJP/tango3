@@ -2,15 +2,15 @@ import json
 import unittest
 import feedparser
 import time
-from levelup.news.reuters import ReutersSingleEntry, ReutersEntryManager
-from levelup.scripts.session import InitializeDatabase, ScrapeSession
-from levelup.scripts.vocabulary import VocabularyMapper
+from tangocollector.news.reuters import ReutersSingleEntry, ReutersEntryManager
+from tangocollector.scripts.session import InitializeDatabase, ScrapeSession
+from tangocollector.scripts.vocabulary import VocabularyMapper
 
-PATH_TESTDATA_ROOT = 'levelup/tests/test_data/'
+PATH_TESTDATA_ROOT = 'tangocollector/tests/test_data/'
 PATH_MAPPER_VOCAB = PATH_TESTDATA_ROOT + 'mapper_vocab_reuters.json'
-PATH_POSTGRES = 'postgresql+psycopg2://postgres:postgres@127.0.0.1/levelup_test_reuters'
-PATH_JSON = 'levelup/tests/test_data/test_init.json'
-PATH_MANAGER_CACHE = 'levelup/tests/test_data/reuters_manager_cache.pickle'
+PATH_POSTGRES = 'postgresql+psycopg2://postgres:postgres@127.0.0.1/tangocollector_test_reuters'
+PATH_JSON = 'tangocollector/tests/test_data/test_init.json'
+PATH_MANAGER_CACHE = 'tangocollector/tests/test_data/reuters_manager_cache.pickle'
 
 class TestReutersSingleEntry(unittest.TestCase):
 

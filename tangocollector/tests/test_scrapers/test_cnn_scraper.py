@@ -2,24 +2,24 @@ import json
 import unittest
 import feedparser
 import time
-from levelup.news.abc_news import ABCSingleEntry, ABCEntryManager#, ABCScrapeSession
-from levelup.scripts.session import InitializeDatabase, ScrapeSession
-from levelup.scripts.vocabulary import VocabularyMapper
+from tangocollector.news.cnn import CNNSingleEntry, CNNEntryManager
+from tangocollector.scripts.session import InitializeDatabase, ScrapeSession
+from tangocollector.scripts.vocabulary import VocabularyMapper
 
-PATH_TESTDATA_ROOT = 'levelup/tests/test_data/'
-PATH_MAPPER_VOCAB = PATH_TESTDATA_ROOT + 'mapper_vocab_abc.json'
-PATH_POSTGRES = 'postgresql+psycopg2://postgres:postgres@127.0.0.1/levelup_test_abc'
-PATH_JSON = 'levelup/tests/test_data/test_init.json'
-PATH_MANAGER_CACHE = 'levelup/tests/test_data/abc_manager_cache.pickle'
+PATH_TESTDATA_ROOT = 'tangocollector/tests/test_data/'
+PATH_MAPPER_VOCAB = PATH_TESTDATA_ROOT + 'mapper_vocab_cnn.json'
+PATH_POSTGRES = 'postgresql+psycopg2://postgres:postgres@127.0.0.1/tangocollector_test_cnn'
+PATH_JSON = 'tangocollector/tests/test_data/test_init.json'
+PATH_MANAGER_CACHE = 'tangocollector/tests/test_data/cnn_manager_cache.pickle'
 
-class TestABCSingleEntry(unittest.TestCase):
+class TestCNNSingleEntry(unittest.TestCase):
 
     def setUp(self):
-        url = 'http://feeds.abcnews.com/abcnews/internationalheadlines'
+        url = 'http://rss.cnn.com/rss/edition_world.rss'
         feed = feedparser.parse(url)
         self.entries = feed['entries']
 
-        init = InitializeDatabase('abc_test', PATH_POSTGRES)
+        init = InitializeDatabase('cnn_test', PATH_POSTGRES)
         init.initialize(PATH_JSON)
 
         self.session = init.session
@@ -28,7 +28,8 @@ class TestABCSingleEntry(unittest.TestCase):
         t1 = time.time()
 
         for i, e in enumerate(self.entries[:5]):
-            page = ABCSingleEntry(e)
+            print("ID: {}\n published: {}\n link:{}".format(e.id, e.published, e.link))
+            page = CNNSingleEntry(e)
             page.parse_page()
 
             print("----------------------------------------------")
@@ -40,16 +41,16 @@ class TestABCSingleEntry(unittest.TestCase):
         
         t2 = time.time()
 
-        self.session.close()
+        # self.session.close()
 
-        print("{} documents parsed and mapped to db in {}s".format(len(self.entries), t2-t1))
+        # print("{} documents parsed and mapped to db in {}s".format(len(self.entries), t2-t1))
 
 
-class TestABCEntryManager(unittest.TestCase):
+class TestCNNEntryManager(unittest.TestCase):
 
     def test_update_method(self):
         # Manager's queue and checked_list should be empty initially
-        manager = ABCEntryManager(PATH_MANAGER_CACHE)
+        manager = CNNEntryManager(PATH_MANAGER_CACHE)
         self.assertEqual(0, len(manager.queued))
         self.assertEqual(0, len(manager.checked_id))
 
@@ -64,7 +65,7 @@ class TestABCEntryManager(unittest.TestCase):
         num_check = 10                  # Number of entries to mark as checked
 
         # Manager instantiation and retrieve feed info by calling update()
-        manager = ABCEntryManager(PATH_MANAGER_CACHE)
+        manager = CNNEntryManager(PATH_MANAGER_CACHE)
         manager.update()
 
         # Mark num_check number of entries as checked
@@ -79,11 +80,11 @@ class TestABCEntryManager(unittest.TestCase):
             self.assertEqual(num_check, len(manager.checked_id))
 
     def test_save_and_load(self):
-        manager = ABCEntryManager(PATH_MANAGER_CACHE)
+        manager = CNNEntryManager(PATH_MANAGER_CACHE)
         manager.update()
         manager.save_status()
 
-        manager_copy = ABCEntryManager(PATH_MANAGER_CACHE)
+        manager_copy = CNNEntryManager(PATH_MANAGER_CACHE)
         manager_copy.load_status()
 
         self.assertEqual(manager.checked_id, manager_copy.checked_id)
@@ -94,15 +95,15 @@ class TestABCEntryManager(unittest.TestCase):
         )   # check if the IDs in the queue are the same
         
 
-class TestABCScrapeSession(unittest.TestCase):
+class TestCNNScrapeSession(unittest.TestCase):
 
     def setUp(self):
-        init = InitializeDatabase('abc_test', PATH_POSTGRES)
+        init = InitializeDatabase('cnn_test', PATH_POSTGRES)
         init.initialize(PATH_JSON)
         init.close_all()
 
     def test_get_next_docment_id(self):
-        manager = ABCEntryManager(PATH_MANAGER_CACHE)
+        manager = CNNEntryManager(PATH_MANAGER_CACHE)
         manager.update()
         
         session = ScrapeSession(
@@ -116,7 +117,7 @@ class TestABCScrapeSession(unittest.TestCase):
         session.close_all()
 
     def test_scrape(self):
-        manager = ABCEntryManager(PATH_MANAGER_CACHE)
+        manager = CNNEntryManager(PATH_MANAGER_CACHE)
         manager.update()
 
         session = ScrapeSession(

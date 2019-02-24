@@ -1,38 +1,53 @@
 #
-# Classes for scraping articles on BBC website
+# Classes for scraping articles on CNN website
 #
 
+import re
 import feedparser
 import requests
 import pickle
 import sqlalchemy
 from bs4 import BeautifulSoup
-from levelup.scripts.entry import (
+from tangocollector.scripts.entry import (
     AbstractSingleEntry, AbstractEntryManager)
-from levelup.scripts.parsers import DocumentParser
+from tangocollector.scripts.parsers import DocumentParser
 
 
-feedurl_world = 'http://feeds.bbci.co.uk/news/world/rss.xml'
-feedurl_business = 'http://feeds.bbci.co.uk/news/business/rss.xml'
-feedurl_health = 'http://feeds.bbci.co.uk/news/health/rss.xml'
-feedurl_science = 'http://feeds.bbci.co.uk/news/science_and_environment/rss.xml'
-feedurl_technology = 'http://feeds.bbci.co.uk/news/technology/rss.xml'
-feedurl_entertainment = 'http://feeds.bbci.co.uk/news/entertainment_and_arts/rss.xml'
+feedurl_world = 'http://rss.cnn.com/rss/edition_world.rss'
+feedurl_africa = 'http://rss.cnn.com/rss/edition_africa.rss'
+feedurl_americas = 'http://rss.cnn.com/rss/edition_americas.rss'
+feedurl_asia = 'http://rss.cnn.com/rss/edition_asia.rss'
+feedurl_europe = 'http://rss.cnn.com/rss/edition_europe.rss'
+feedurl_middleeast = 'http://rss.cnn.com/rss/edition_meast.rss'
+feedurl_usa = 'http://rss.cnn.com/rss/edition_us.rss'
+feedurl_money = 'http://rss.cnn.com/rss/money_news_international.rss'
+feedurl_technology = 'http://rss.cnn.com/rss/edition_technology.rss'
+feedurl_science = 'http://rss.cnn.com/rss/edition_space.rss'
+feedurl_entertainment = 'http://rss.cnn.com/rss/edition_entertainment.rss'
+feedurl_sports = 'http://rss.cnn.com/rss/edition_sport.rss'
+feedurl_travel = 'http://rss.cnn.com/rss/edition_travel.rss'
 
-BBC_FEEDS = {
+CNN_FEEDS = {
     "world": feedurl_world,
-    "business": feedurl_business,
-    "health": feedurl_health,
-    "science": feedurl_science,
+    "africa": feedurl_africa,
+    "americas": feedurl_americas,
+    "asia": feedurl_asia,
+    "europe": feedurl_europe,
+    "middleeast": feedurl_middleeast,
+    "usa": feedurl_usa,
+    "money": feedurl_money,
     "technology": feedurl_technology,
-    "entertainment": feedurl_entertainment
+    "science": feedurl_science,
+    "enterntainment": feedurl_entertainment,
+    "sports": feedurl_sports,
+    "travel": feedurl_travel
 }
 
 
-class BBCSingleEntry(AbstractSingleEntry):
+class CNNSingleEntry(AbstractSingleEntry):
     def __init__(self, entry, authors=[], categories=[]):
         super().__init__(entry)
-        self.source = 'BBC'
+        self.source = 'CNN'
         self.categories = categories
         self.authors = authors
     
@@ -42,10 +57,23 @@ class BBCSingleEntry(AbstractSingleEntry):
         
         if html is not None:
             soup = BeautifulSoup(html, 'lxml')
-            body = soup.find("div", "story-body__inner")
+
             try:
-                story = body.find_all("p")
-                text = [p.text for p in story]
+                title = soup.find(class_="pg-headline")
+                self.title = title.text
+            except:
+                self.title = "unknown"
+
+            try:
+                author = soup.find("a", attrs={"class": "metadata__byline__author"})
+                self.authors.append(author.text)
+            except:
+                self.authors.append("unknown")
+
+            try:
+                body = soup.find("div", attrs={"class": "pg-rail-tall__body", "itemprop":"articleBody"})
+                story = body.find_all(class_=re.compile("zn-body__paragraph"))
+                text = [p_div.text for p_div in story]
                 self.text = ' '.join(text)
             except:
                 self.text = None
@@ -73,11 +101,11 @@ class BBCSingleEntry(AbstractSingleEntry):
         #***SESSION SHOULD BE CLOSED AT THE SCRAPER SESSION LEVEL AT THE END***
         
 
-class BBCEntryManager(AbstractEntryManager):
+class CNNEntryManager(AbstractEntryManager):
     """
-    EntryManager for BBC
+    EntryManager for CNN
     """
-    def __init__(self, path_cache, feed=BBC_FEEDS, max_cache=200):
+    def __init__(self, path_cache, feed=CNN_FEEDS, max_cache=200):
         super().__init__(path_cache, feed, max_cache=200)
 
     def save_status(self):
@@ -93,21 +121,21 @@ class BBCEntryManager(AbstractEntryManager):
             with open(self.path_cache, 'rb') as infile:
                 prev_manager = pickle.load(infile)
         except:
-            prev_manager = BBCEntryManager(self.path_cache)
+            prev_manager = CNNEntryManager(self.path_cache)
         self.feeds = prev_manager.feeds
         self.max_cache = prev_manager.max_cache
         self.checked_id = prev_manager.checked_id
         self.queued = prev_manager.queued
 
     def check_status(self):
-        super().check_status(name='BBC Entry Manager')
+        super().check_status(name='CNN Entry Manager')
 
     def mark_as_checked(self, id_):
         super().mark_as_checked(id_)
 
     def _update_queue(self):
         """
-        Accesses the BBC RSS feed and adds new entries in the feed to the in_queue.
+        Accesses the CNN RSS feed and adds new entries in the feed to the in_queue.
         """
         for category, feedurl in self.feeds.items():
             feed = feedparser.parse(feedurl)
@@ -116,16 +144,10 @@ class BBCEntryManager(AbstractEntryManager):
                     if entry.id in self.queued.keys():
                         self.queued[entry.id].categories.append(category)
                     else:
-                        self.queued[entry.id] = BBCSingleEntry(entry, categories=[category])
+                        self.queued[entry.id] = CNNSingleEntry(entry, categories=[category])
 
     def _update_checked(self):
         super()._update_checked()
 
     def update(self):
         super().update()
-        
-
-
-
-
-

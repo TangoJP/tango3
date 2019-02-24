@@ -8,9 +8,9 @@ import requests
 import pickle
 import sqlalchemy
 from bs4 import BeautifulSoup
-from levelup.scripts.entry import (
+from tangocollector.scripts.entry import (
     AbstractSingleEntry, AbstractEntryManager)
-from levelup.scripts.parsers import DocumentParser
+from tangocollector.scripts.parsers import DocumentParser
 from selenium import webdriver
 from selenium.webdriver.chrome.options import Options
 import time

@@ -1,15 +1,15 @@
 import unittest
 import datetime as dt
-from levelup.scripts.scrapers.session import InitializeDatabase, ScrapeSession
-from levelup.scripts.orm.metrics import WordMetrics
-from levelup.scripts.scrapers.bbc import BBCEntryManager
-from levelup.scripts.vocabulary import VocabularyMapper
+from tangocollector.scripts.scrapers.session import InitializeDatabase, ScrapeSession
+from tangocollector.scripts.orm.metrics import WordMetrics
+from tangocollector.scripts.scrapers.bbc import BBCEntryManager
+from tangocollector.scripts.vocabulary import VocabularyMapper
 
 class TestInitializeDatabase(unittest.TestCase):
 
     def setUp(self):
-        self.path_postgres = 'postgresql+psycopg2://postgres:postgres@127.0.0.1/levelup_init'
-        self.path_json = 'levelup/tests/test_data/test_init.json'
+        self.path_postgres = 'postgresql+psycopg2://postgres:postgres@127.0.0.1/tangocollector_init'
+        self.path_json = 'tangocollector/tests/test_data/test_init.json'
 
     def test_initialization(self):
         init = InitializeDatabase('test', self.path_postgres)
@@ -53,8 +53,8 @@ class TestInitializeDatabase(unittest.TestCase):
 class TestVocabularyCache(unittest.TestCase):
     
     def setUp(self):
-        PATH_POSTGRES = 'postgresql+psycopg2://postgres:postgres@127.0.0.1/levelup_test_run1'
-        PATH_MANAGER_CACHE = 'levelup/test_run1/data/bbc_manager_cache.pickle'
+        PATH_POSTGRES = 'postgresql+psycopg2://postgres:postgres@127.0.0.1/tangocollector_test_run1'
+        PATH_MANAGER_CACHE = 'tangocollector/test_run1/data/bbc_manager_cache.pickle'
     
         manager = BBCEntryManager(PATH_MANAGER_CACHE)
         manager.update()
