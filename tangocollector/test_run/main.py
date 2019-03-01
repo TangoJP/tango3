@@ -15,10 +15,10 @@ from tangocollector.scripts.session import InitializeDatabase, ScrapeSession
 
 # NAME:ENTRY_MANAGER MAPPER
 entry_manager_classes = {
-    "BBC": BBCEntryManager,
-    "CNBC": CNBCEntryManager,
-    "ABC": ABCEntryManager,
-    "Reuters": ReutersEntryManager
+    "BBC": BBCEntryManager#,
+    # "CNBC": CNBCEntryManager,
+    # "ABC": ABCEntryManager,
+    # "Reuters": ReutersEntryManager
 }
 
 # Load config from a json file
