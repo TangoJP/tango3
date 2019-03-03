@@ -27,15 +27,23 @@ try:
     print("Successfully connected to Backend DB...")
 
     print('Retrieving aggregated appearance data...')
-    df_num_appr = pd.read_sql(queries.num_appr, engine_backend)
-    df_num_appr['frequency_score'] = \
-        0.6*df_num_appr['num_appr_7days'] \
-      + 0.3*df_num_appr['num_appr_30days'] \
-      + 0.1*df_num_appr['num_appr_1year']
+    df_word_num_appr = pd.read_sql(queries.word_num_appr, engine_backend)
+    df_word_num_appr['frequency_score'] = \
+        0.6*df_word_num_appr['num_appr_7days'] \
+      + 0.3*df_word_num_appr['num_appr_30days'] \
+      + 0.1*df_word_num_appr['num_appr_1year']
+
+    df_nchunk_num_appr = pd.read_sql(queries.nchunk_num_appr, engine_backend)
+    df_nchunk_num_appr['frequency_score'] = \
+        0.6*df_nchunk_num_appr['num_appr_7days'] \
+      + 0.3*df_nchunk_num_appr['num_appr_30days'] \
+      + 0.1*df_nchunk_num_appr['num_appr_1year']
+
 
     print('Retrieving aggregated ranking data...')
-    df_ranking = pd.read_sql(queries.ranking, engine_backend)
-    
+    df_word_ranking = pd.read_sql(queries.word_ranking, engine_backend)
+    df_nchunk_ranking = pd.read_sql(queries.nchunk_ranking, engine_backend)
+
     print("... Data retrieval complete.")
 
 except Exception as e:
@@ -43,8 +51,11 @@ except Exception as e:
 
 
 # Connect to django (test) database
-TABLE_NUM_APPR = 'single_word_wordfrequency'
-TABLE_RANKING = 'single_word_wordrank'
+TABLE_WORD_NUM_APPR = 'single_word_wordfrequency'
+TABLE_WORD_RANKING = 'single_word_wordrank'
+TABLE_NCHUNK_NUM_APPR = 'single_word_nchunkfrequency'
+TABLE_NCHUNK_RANKING = 'single_word_nchunkrank'
+
 try:
     # conn_django = psycopg2.connect(**DJANGO_DB_CONFIG)
     print("Successfully connected to Django DB...")
@@ -53,10 +64,12 @@ try:
     engine_backend = create_engine(DJANGO_DB_PATH)
 
     print('Inserting retrieved appearance data...')
-    df_num_appr.to_sql(TABLE_NUM_APPR, engine_backend, if_exists='replace')
+    df_word_num_appr.to_sql(TABLE_WORD_NUM_APPR, engine_backend, if_exists='replace', index=False)
+    df_nchunk_num_appr.to_sql(TABLE_NCHUNK_NUM_APPR, engine_backend, if_exists='replace', index=False)
 
     print('Inserting retrieved ranking data...')
-    df_ranking.to_sql(TABLE_RANKING, engine_backend, if_exists='replace')
+    df_word_ranking.to_sql(TABLE_WORD_RANKING, engine_backend, if_exists='replace', index=False)
+    df_nchunk_ranking.to_sql(TABLE_NCHUNK_RANKING, engine_backend, if_exists='replace', index=False)
 
     # conn_django.close()
     print("...Data insertoion complete.")
