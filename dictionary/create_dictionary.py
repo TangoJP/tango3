@@ -27,7 +27,7 @@ import psycopg2
 DB_SQL3 = 'dictionary/ejdict.sqlite3'
 DB_POSTGRES = {
     'host': 'localhost',
-    'database': 'dictionary',#django_test_copy', # For now, test on test_copy DB
+    'database': 'django_test_copy', # For now, test on test_copy DB
     'user': 'postgres',
     'password': 'postgres'
 }
@@ -64,7 +64,7 @@ if rows_sql3:
 
         # Insert into 'jisho' table
         sql_insert = '''
-            INSERT INTO jisho (item_id, word, meaning, difficulty) VALUES (%s, %s, %s, %s)
+            INSERT INTO single_word_jisho (item_id, word, meaning, difficulty) VALUES (%s, %s, %s, %s)
         '''
         for i, row in enumerate(rows_sql3):
             cursor_postgres.execute(sql_insert, row)

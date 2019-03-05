@@ -37,14 +37,9 @@ print("# of words without word_id: {}".format(len(check_list)))
 
 try:
     conn_backend = psycopg2.connect(**BACKEND_DB)
-except:
-    print("...Connecting to Backend failed.")
-try:
     conn_dict = psycopg2.connect(**DICT_DB)
-except:
     print("...Connecting to dictionary failed.")
 
-if conn_backend and conn_dict:
     cursor_backend = conn_backend.cursor()
     cursor_dict = conn_dict.cursor()
 
@@ -73,6 +68,10 @@ if conn_backend and conn_dict:
 
     # conn_dict.commit()
 
+except:
+    print("...Insertion Session failed.")
+
+finally:
     conn_backend.close()
     conn_dict.close()
 
