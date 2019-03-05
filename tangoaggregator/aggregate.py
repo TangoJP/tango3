@@ -61,15 +61,15 @@ try:
     print("Successfully connected to Django DB...")
 
     # Replace with new data
-    engine_backend = create_engine(DJANGO_DB_PATH)
+    engine_django = create_engine(DJANGO_DB_PATH)
 
     print('Inserting retrieved appearance data...')
-    df_word_num_appr.to_sql(TABLE_WORD_NUM_APPR, engine_backend, if_exists='replace', index=False)
-    df_nchunk_num_appr.to_sql(TABLE_NCHUNK_NUM_APPR, engine_backend, if_exists='replace', index=False)
+    df_word_num_appr.to_sql(TABLE_WORD_NUM_APPR, engine_django, if_exists='replace', index=False)
+    df_nchunk_num_appr.to_sql(TABLE_NCHUNK_NUM_APPR, engine_django, if_exists='replace', index=False)
 
     print('Inserting retrieved ranking data...')
-    df_word_ranking.to_sql(TABLE_WORD_RANKING, engine_backend, if_exists='replace', index=False)
-    df_nchunk_ranking.to_sql(TABLE_NCHUNK_RANKING, engine_backend, if_exists='replace', index=False)
+    df_word_ranking.to_sql(TABLE_WORD_RANKING, engine_django, if_exists='replace', index=False)
+    df_nchunk_ranking.to_sql(TABLE_NCHUNK_RANKING, engine_django, if_exists='replace', index=False)
 
     # conn_django.close()
     print("...Data insertoion complete.")
