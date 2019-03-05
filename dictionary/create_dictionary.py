@@ -27,60 +27,57 @@ import psycopg2
 DB_SQL3 = 'dictionary/ejdict.sqlite3'
 DB_POSTGRES = {
     'host': 'localhost',
-    'database': 'dictionary',
+    'database': 'dictionary',#django_test_copy', # For now, test on test_copy DB
     'user': 'postgres',
     'password': 'postgres'
 }
 
-# Connect to sqlite3
+# Connect to sqlite3 and retrieve data
 try:
     conn_sql3 = sqlite3.connect(DB_SQL3)
     cursor_sql3 = conn_sql3.cursor()
     print("SQLite3 connection made...")
-except Exception as e:
-    print("SQLite3 connection failed: {}".format(e))
 
-# Fetch data from sqlite3
-try:
+    print("Fetching data from sqlite3...")
     sql_fetch = '''
         SELECT * 
         FROM items
         ORDER BY item_id;
     '''
     cursor_sql3.execute(sql_fetch)
-
     rows_sql3 = cursor_sql3.fetchall()
-    # for row in rows_sql3[:50]:
-    #     print(row)
-    print("Fetching failed succeeded...")
+
 except Exception as e:
-    print("Fetching failed: {}".format(e))
+    print("SQLite3 connection failed: {}".format(e))
 
-# Connect to postgres
-try:
-    conn_postgres = psycopg2.connect(**DB_POSTGRES)
-    cursor_postgres = conn_postgres.cursor()
-    print("Postgres connection made...")
-except:
-    print("Postgres connection failed: {}".format(e))
+finally:
+    if conn_sql3:
+        conn_sql3.close()
+    print("Closing sqlite3 connection...")
 
-# Insert into postgres
-try:
-    sql_insert = '''
-        INSERT INTO items (item_id, word, meaning, difficulty) VALUES (%s, %s, %s, %s)
-    '''
-    for i, row in enumerate(rows_sql3):
-        cursor_postgres.execute(sql_insert, row)
-        print("Inserting item #{}".format(i+1))
-    print("...Insertion complete.")
+# Connect to postgres and insert data into the table
+if rows_sql3:
+    try:
+        conn_postgres = psycopg2.connect(**DB_POSTGRES)
+        cursor_postgres = conn_postgres.cursor()
+        print("Postgres connection made...")
 
-except:
-    print("Insertion failed: {}".format(e))
+        # Insert into 'jisho' table
+        sql_insert = '''
+            INSERT INTO jisho (item_id, word, meaning, difficulty) VALUES (%s, %s, %s, %s)
+        '''
+        for i, row in enumerate(rows_sql3):
+            cursor_postgres.execute(sql_insert, row)
+            print("Inserting item #{}...".format(i+1))
+        print("...Insertion complete.")
 
-# Close connections
-if conn_sql3:
-    conn_sql3.close()
+        conn_postgres.commit()
+
+    except:
+        print("Postgres connection failed: {}".format(e))
+
+    finally:
+        if conn_postgres:
+            conn_postgres.close()
+        print("...Session complete.")
     
-if conn_postgres:
-    conn_postgres.commit()
-    conn_postgres.close()
