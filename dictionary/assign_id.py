@@ -3,8 +3,7 @@ import psycopg2
 import sqlalchemy
 from sqlalchemy import create_engine, inspect
 
-# BACKEND_DB_PATH = 'postgresql+psycopg2://postgres:postgres@127.0.0.1/levelup_test_run'
-# DICT_DB_PATH = 'postgresql+psycopg2://postgres:postgres@127.0.0.1/dictionary'
+# Database conifgurations
 BACKEND_DB = {
     'host': 'localhost',
     'database': 'levelup_test_run',
@@ -19,29 +18,15 @@ DICT_DB = {
     'password': 'postgres'
 }
 
-# engine_backend = create_engine(BACKEND_DB_PATH)
-# engine_dict = create_engine(DICT_DB_PATH)
-
-# query_words2retrieve = '''
-#     SELECT word
-#     FROM items
-#     WHERE word_id IS NULL;
-# '''
-
-# df_word_list = pd.read_sql(query_words2retrieve, engine_dict)
-# df_word_list.drop_duplicates(inplace=True)
-# check_list = sorted(list(df_word_list['word']))
-
-# # print(check_list)
-# print("# of words without word_id: {}".format(len(check_list)))
-
 try:
+    # Connect to DBs and create cursors
     conn_dict = psycopg2.connect(**DICT_DB)
     conn_backend = psycopg2.connect(**BACKEND_DB)
     
     cursor_dict = conn_dict.cursor()
     cursor_backend = conn_backend.cursor()
     
+    # Create a list of words to check
     query_words2retrieve = '''
         SELECT word
         FROM jisho
@@ -52,18 +37,21 @@ try:
     check_list = [row[0] for row in rows_words2check]
     print("# of words without word_id: {}".format(len(check_list)))
 
+    # query for getting word_id from backend DB
     query_get_word_id = '''
         SELECT word_id
         FROM words
         WHERE lemmatized_word = %s;
     '''
 
+    # query for inserting word_id to the dictionary DB/table
     query_insert_word_id = '''
         UPDATE jisho
         SET word_id = %s
         WHERE word = %s;
     '''
 
+    # Iterate over the check_list and insert word_id
     for w in check_list:
         try:
             cursor_backend.execute(query_get_word_id, (w,))
