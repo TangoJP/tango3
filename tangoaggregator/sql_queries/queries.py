@@ -68,7 +68,7 @@ ORDER BY 1;
 
 nchunk_num_appr = '''
 SELECT
-	distinct(base.noun_chunk_id),
+	distinct(base.noun_chunk_id) as nchunk_id,
 	seven_day.num_appr_7days,
 	thirty_day.num_appr_30days,
 	one_year.num_appr_1year
@@ -102,7 +102,7 @@ ORDER BY 1;
 
 nchunk_ranking = '''
 SELECT
-	distinct(base.noun_chunk_id),
+	distinct(base.noun_chunk_id) as nchunk_id,
 	seven_day.rank_7days,
 	thirty_day.rank_30days,
 	one_year.rank_1year
