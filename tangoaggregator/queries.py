@@ -133,3 +133,20 @@ LEFT JOIN
 ON base.noun_chunk_id = one_year.noun_chunk_id
 ORDER BY 1;
 '''
+
+sent_example = '''
+SELECT
+	appr.word_id,
+	appr.sentence_id,
+	sent.document_id,
+	appr.date_appearance,
+	sent.raw_text
+FROM (
+	SELECT
+		*,
+		row_number() OVER (PARTITION BY word_id ORDER BY date_appearance DESC) AS row_num
+	FROM word_appearance t) as appr
+LEFT JOIN sentences sent ON appr.sentence_id = sent.sentence_id
+WHERE row_num <=3
+ORDER BY appr.word_id;
+'''

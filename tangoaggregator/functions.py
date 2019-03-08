@@ -1,0 +1,61 @@
+import pandas as pd
+from tangoaggregator import queries
+
+
+def update_word_num_appr(engine_backend, engine_django, table='single_word_wordfrequency'):
+    try:
+        print('Retrieving aggregated word appearance data...')
+        df_word_num_appr = pd.read_sql(queries.word_num_appr, engine_backend)
+        df_word_num_appr['frequency_score'] = \
+            0.6*df_word_num_appr['num_appr_7days'] \
+        + 0.3*df_word_num_appr['num_appr_30days'] \
+        + 0.1*df_word_num_appr['num_appr_1year']
+
+        print('Inserting word appearance data...')
+        df_word_num_appr.to_sql(table, engine_django, if_exists='replace', index=False)
+    except Exception as e:
+        print('Updating {} failed: {}'.format(table, e))
+
+def update_word_rank(engine_backend, engine_django, table='single_word_wordrank'):
+    try:
+        print('Retrieving aggregated word ranking data...')
+        df_word_ranking = pd.read_sql(queries.word_ranking, engine_backend)
+        
+        print('Inserting word ranking data...')
+        df_word_ranking.to_sql(table, engine_django, if_exists='replace', index=False)
+    except Exception as e:
+        print('Updating {} failed: {}'.format(table, e))
+    
+
+
+
+
+
+
+
+def update_nchunk_num_appr(engine_backend, engine_django, table='single_word_nchunkfrequency'):
+    try:
+        print('Retrieving aggregated noun_chunk appearance data...')
+        df_nchunk_num_appr = pd.read_sql(queries.nchunk_num_appr, engine_backend)
+        df_nchunk_num_appr['frequency_score'] = \
+            0.6*df_nchunk_num_appr['num_appr_7days'] \
+        + 0.3*df_nchunk_num_appr['num_appr_30days'] \
+        + 0.1*df_nchunk_num_appr['num_appr_1year']
+
+        print('Inserting noun_chunk (phrase) appearance data...')
+        df_nchunk_num_appr.to_sql(table, engine_django, if_exists='replace', index=False)
+    except Exception as e:
+        print('Updating {} failed: {}'.format(table, e))
+
+def update_nchunk_rank(engine_backend, engine_django, table='single_word_nchunkrank'):
+    try:
+        print('Retrieving aggregated noun_chunk (phrase) ranking data...')
+        df_nchunk_ranking = pd.read_sql(queries.nchunk_ranking, engine_backend)
+
+        print('Inserting noun)chunk (phrase) ranking data...')
+        df_nchunk_ranking.to_sql(table, engine_django, if_exists='replace', index=False)
+    except Exception as e:
+        print('Updating {} failed: {}'.format(table, e))
+
+
+        

@@ -1,7 +1,7 @@
 import pandas as pd
 import psycopg2
 from sqlalchemy import create_engine, inspect
-from tangoaggregator.sql_queries import queries
+from tangoaggregator import queries
 
 BACKEND_DB_CONFIG = {
     'host': 'localhost',
