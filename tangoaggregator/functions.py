@@ -13,8 +13,10 @@ def update_word_num_appr(engine_backend, engine_django, table='single_word_wordf
 
         print('Inserting word appearance data...')
         df_word_num_appr.to_sql(table, engine_django, if_exists='replace', index=False)
+
     except Exception as e:
         print('Updating {} failed: {}'.format(table, e))
+
 
 def update_word_rank(engine_backend, engine_django, table='single_word_wordrank'):
     try:
@@ -23,11 +25,21 @@ def update_word_rank(engine_backend, engine_django, table='single_word_wordrank'
         
         print('Inserting word ranking data...')
         df_word_ranking.to_sql(table, engine_django, if_exists='replace', index=False)
+
     except Exception as e:
         print('Updating {} failed: {}'.format(table, e))
     
 
+def update_word_examples(engine_backend, engine_django, table=''):
+    try:
+        print('Retrieving word examples...')
+        df_word_example = pd.read_sql(queries.sent_word_example, engine_backend)
 
+        print('Inserting word examples...')
+        df_word_example.to_sql(table, engine_django, if_exists='replace', index=False)
+
+    except Exception as e:
+        print('Updating {} failed: {}'.format(table, e))
 
 
 
@@ -44,18 +56,30 @@ def update_nchunk_num_appr(engine_backend, engine_django, table='single_word_nch
 
         print('Inserting noun_chunk (phrase) appearance data...')
         df_nchunk_num_appr.to_sql(table, engine_django, if_exists='replace', index=False)
+
     except Exception as e:
         print('Updating {} failed: {}'.format(table, e))
+
 
 def update_nchunk_rank(engine_backend, engine_django, table='single_word_nchunkrank'):
     try:
         print('Retrieving aggregated noun_chunk (phrase) ranking data...')
         df_nchunk_ranking = pd.read_sql(queries.nchunk_ranking, engine_backend)
 
-        print('Inserting noun)chunk (phrase) ranking data...')
+        print('Inserting noun_chunk (phrase) ranking data...')
         df_nchunk_ranking.to_sql(table, engine_django, if_exists='replace', index=False)
+
     except Exception as e:
         print('Updating {} failed: {}'.format(table, e))
 
 
-        
+def update_nchunk_examples(engine_backend, engine_django, table=''):
+    try:
+        print('Retrieving noun_chunk (phrase) examples...')
+        df_nchunk_example = pd.read_sql(queries.sent_nchunk_example, engine_backend)
+
+        print('Inserting noun_chunk (phrase) examples...')
+        df_nchunk_example.to_sql(table, engine_django, if_exists='replace', index=False)
+
+    except Exception as e:
+        print('Updating {} failed: {}'.format(table, e))
