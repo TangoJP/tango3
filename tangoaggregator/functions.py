@@ -1,6 +1,21 @@
 import pandas as pd
 from tangoaggregator import queries
 
+def update_wordbase(engine_backend, engine_django, table='single_word_wordbase'):
+    try:
+        print('Retrieving aggregated basic word data...')
+        df_words_cuurent = pd.read_sql(queries.wordbase_existing, engine_django)
+        df_words_backend = pd.read_sql(queries.wordbase_backend, engine_backend)
+        word_ids_current = list(df_words_cuurent['word_id']) if not df_words_cuurent.empty else []
+        df_words2insert = df_words_backend[~df_words_backend['word_id'].isin(word_ids_current)]
+        print(df_words2insert.head())
+
+        print('Inserting basic word data...')
+        df_words2insert.to_sql(table, engine_django, if_exists='replace', index=False)
+
+    except Exception as e:
+        print('Updating {} failed: {}'.format(table, e))
+
 
 def update_word_num_appr(engine_backend, engine_django, table='single_word_wordfrequency'):
     try:

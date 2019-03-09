@@ -23,6 +23,7 @@ BACKEND_DB_PATH = 'postgresql+psycopg2://postgres:postgres@127.0.0.1/levelup_tes
 DJANGO_DB_PATH = 'postgresql+psycopg2://postgres:postgres@127.0.0.1/django_test_copy'
 
 # Connect to django (test) database
+TABLE_WORDBASE = 'single_word_wordbase'
 TABLE_WORD_NUM_APPR = 'single_word_wordfrequency'
 TABLE_WORD_RANKING = 'single_word_wordrank'
 TABLE_WORD_EXAMPLE = 'single_word_wordexample'
@@ -36,6 +37,7 @@ try:
     engine_django = create_engine(DJANGO_DB_PATH)
     # print("Successfully connected to Backend DB...")
 
+    func.update_wordbase(engine_backend, engine_django, table=TABLE_WORDBASE)
     func.update_word_num_appr(engine_backend, engine_django, table=TABLE_WORD_NUM_APPR)
     func.update_word_rank(engine_backend, engine_django, table=TABLE_WORD_RANKING)
     func.update_word_examples(engine_backend, engine_django, table=TABLE_WORD_EXAMPLE)

@@ -1,3 +1,21 @@
+wordbase_backend = '''
+select
+	word_id,
+	lemmatized_word as word,
+	pos_tag as word_pos,
+	null as word_dictionary_link,
+	null as word_wikipedia_link
+from words
+order by word_id;
+'''
+
+wordbase_existing = '''
+select
+	word_id
+from single_word_wordbase;
+'''
+
+
 word_num_appr = '''
 SELECT
 	distinct(base.word_id),
