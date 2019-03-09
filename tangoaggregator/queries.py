@@ -71,7 +71,11 @@ SELECT
 	appr.word_id,
 	appr.sentence_id,
 	sent.document_id,
-	sent.raw_text as text
+	sent.raw_text as text,
+    row_number() OVER (ORDER BY appr.word_id, appr.sentence_id, sent.document_id) AS serial_id,
+    null as "source",
+	null as category,
+	null as link
 FROM (
 	SELECT
 		*,
@@ -157,7 +161,11 @@ select
 	appr.noun_chunk_id as nchunk_id,
 	appr.sentence_id,
 	sent.document_id,
-	sent.raw_text as text
+	sent.raw_text as text,
+    row_number() OVER (ORDER BY appr.noun_chunk_id, appr.sentence_id, sent.document_id) AS serial_id,
+    null as "source",
+	null as category,
+	null as link
 from (
 	select
 		*,
