@@ -30,7 +30,7 @@ def update_word_rank(engine_backend, engine_django, table='single_word_wordrank'
         print('Updating {} failed: {}'.format(table, e))
     
 
-def update_word_examples(engine_backend, engine_django, table=''):
+def update_word_examples(engine_backend, engine_django, table='single_word_wordexample'):
     try:
         print('Retrieving word examples...')
         df_word_example = pd.read_sql(queries.sent_word_example, engine_backend)

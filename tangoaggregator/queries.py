@@ -71,8 +71,7 @@ SELECT
 	appr.word_id,
 	appr.sentence_id,
 	sent.document_id,
-	appr.date_appearance,
-	sent.raw_text
+	sent.raw_text as text
 FROM (
 	SELECT
 		*,
@@ -155,11 +154,10 @@ ORDER BY 1;
 
 sent_nchunk_example = '''
 select
-	appr.noun_chunk_id,
+	appr.noun_chunk_id as nchunk_id,
 	appr.sentence_id,
 	sent.document_id,
-	appr.date_appearance,
-	sent.raw_text
+	sent.raw_text as text
 from (
 	select
 		*,
