@@ -8,10 +8,13 @@ def update_wordbase(engine_backend, engine_django, table='single_word_wordbase')
         df_words_backend = pd.read_sql(queries.wordbase_backend, engine_backend)
         word_ids_current = list(df_words_cuurent['word_id']) if not df_words_cuurent.empty else []
         df_words2insert = df_words_backend[~df_words_backend['word_id'].isin(word_ids_current)]
-        print(df_words2insert.head())
+        # print(df_words2insert.head())
 
-        print('Inserting basic word data...')
-        df_words2insert.to_sql(table, engine_django, if_exists='replace', index=False)
+        if not df_words2insert.empty:
+            print('Inserting basic word data...')
+            df_words2insert.to_sql(table, engine_django, if_exists='replace', index=False)
+        else:
+            print("No basic word info to insert at this time...")
 
     except Exception as e:
         print('Updating {} failed: {}'.format(table, e))
@@ -50,6 +53,8 @@ def update_word_examples(engine_backend, engine_django, table='single_word_worde
         print('Retrieving word examples...')
         df_word_example = pd.read_sql(queries.sent_word_example, engine_backend)
 
+        # Implement function to add link and categories
+        
         print('Inserting word examples...')
         df_word_example.to_sql(table, engine_django, if_exists='replace', index=False)
 
