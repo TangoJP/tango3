@@ -4,9 +4,9 @@ select
 	appr.sentence_id,
 	sent.document_id,
 	appr.date_appearance,
-	sent.raw_text,
-	sent.categories,
-	sent."source",
+	sent.raw_text as text,
+	sent.categories as category,
+	sent.source,
 	sent.document_url as link
 from (
 	select
@@ -26,7 +26,5 @@ left join (
 	on s.document_id = d.document_id
 	) sent 
 on appr.sentence_id = sent.sentence_id
-
 where row_num <=3
 order by appr.word_id;
-
