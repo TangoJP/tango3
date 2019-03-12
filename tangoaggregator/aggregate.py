@@ -27,6 +27,7 @@ TABLE_WORDBASE = 'single_word_wordbase'
 TABLE_WORD_NUM_APPR = 'single_word_wordfrequency'
 TABLE_WORD_RANKING = 'single_word_wordrank'
 TABLE_WORD_EXAMPLE = 'single_word_wordexample'
+TABLE_NCHUNKBASE = 'single_word_nchunkbase'
 TABLE_NCHUNK_NUM_APPR = 'single_word_nchunkfrequency'
 TABLE_NCHUNK_RANKING = 'single_word_nchunkrank'
 TABLE_NCHUNK_EXAMPLE = 'single_word_nchunkexample'
@@ -42,6 +43,7 @@ try:
     func.update_word_rank(engine_backend, engine_django, table=TABLE_WORD_RANKING)
     func.update_word_examples(engine_backend, engine_django, table=TABLE_WORD_EXAMPLE)
 
+    func.update_nchunkbase(engine_backend, engine_django, table=TABLE_NCHUNKBASE)
     func.update_nchunk_num_appr(engine_backend, engine_django, table=TABLE_NCHUNK_NUM_APPR)
     func.update_nchunk_rank(engine_backend, engine_django, table=TABLE_NCHUNK_RANKING)
     func.update_nchunk_examples(engine_backend, engine_django, table=TABLE_NCHUNK_EXAMPLE)

@@ -116,26 +116,24 @@ on appr.sentence_id = sent.sentence_id
 where row_num <=3
 order by appr.word_id;
 '''
-# sent_word_example = '''
-# SELECT
-# 	appr.word_id,
-# 	appr.sentence_id,
-# 	sent.document_id,
-# 	sent.raw_text as text,
-#     row_number() OVER (ORDER BY appr.word_id, appr.sentence_id, sent.document_id) AS serial_id,
-#     null as "source",
-# 	null as category,
-# 	null as link
-# FROM (
-# 	SELECT
-# 		*,
-# 		row_number() OVER (PARTITION BY word_id ORDER BY date_appearance DESC) AS row_num
-# 	FROM word_appearance t) as appr
-# LEFT JOIN sentences sent ON appr.sentence_id = sent.sentence_id
-# WHERE row_num <=3
-# ORDER BY appr.word_id;
-# '''
 
+
+
+nchunkbase_backend = '''
+select
+	noun_chunk_id as nchunk_id,
+	noun_chunk as nchunk,
+	null as nchunk_dictionary_link,
+	null as nchunk_wikipedia_link
+from noun_chunks
+order by nchunk_id;
+'''
+
+nchunkbase_existing = '''
+select
+	nchunk_id
+from single_word_nchunkbase;
+'''
 
 
 nchunk_num_appr = '''

@@ -64,6 +64,25 @@ def update_word_examples(engine_backend, engine_django, table='single_word_worde
 
 
 
+# Noun Chunk Functions
+def update_nchunkbase(engine_backend, engine_django, table='single_word_nchunkbase'):
+    try:
+        print('Retrieving aggregated basic noun chunk data...')
+        df_nchunks_cuurent = pd.read_sql(queries.nchunkbase_existing, engine_django)
+        df_nchunks_backend = pd.read_sql(queries.nchunkbase_backend, engine_backend)
+        nchunk_ids_current = list(df_nchunks_cuurent['nchunk_id']) if not df_nchunks_cuurent.empty else []
+        df_nchunks2insert = df_nchunks_backend[~df_nchunks_backend['nchunk_id'].isin(nchunk_ids_current)]
+        # print(df_nchunks2insert.head())
+
+        if not df_nchunks2insert.empty:
+            print('Inserting basic noun chunk data...')
+            df_nchunks2insert.to_sql(table, engine_django, if_exists='replace', index=False)
+        else:
+            print("No basic noun chunk info to insert at this time...")
+
+    except Exception as e:
+        print('Updating {} failed: {}'.format(table, e))
+        
 
 def update_nchunk_num_appr(engine_backend, engine_django, table='single_word_nchunkfrequency'):
     try:

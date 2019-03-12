@@ -244,7 +244,7 @@ class SentenceParser(BaseParser):
             'June', 'July', 'August',
             'September', 'October', 'November', 'December'
         ]
-        to_remove = remove_list1 + remove_list2
+        # to_remove = remove_list1 + remove_list2
 
         for chunk in self.sentence.noun_chunks:
             nchunk_text = None
@@ -258,7 +258,9 @@ class SentenceParser(BaseParser):
             else:
                 nchunk_text = chunk.text.replace('\n', ' ').strip()
             
-            if (nchunk_text is not None) and (nchunk_text not in to_remove):
+            if (nchunk_text is not None) \
+                and (nchunk_text.lower not in remove_list1) \
+                and (nchunk_text not in remove_list2):
                 nchunk_parser = NounChunkParser(nchunk_text, self.scrape_session)
                 self.metrics.noun_chunk_ids.append(nchunk_parser.noun_chunk_id)
                 nchunk_parser.metrics.num_appearance_cumulative += 1
