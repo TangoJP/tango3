@@ -228,23 +228,25 @@ class SentenceParser(BaseParser):
             re.IGNORECASE
         )
         remove_list1 = [
-            'I', 'you', 'he', 'she', 'they', 'we', 'it',
+            'i', 'you', 'he', 'she', 'they', 'we', 'it',
             'me', 'him', 'them', 'us',
             'my', 'your', 'his', 'her', 'their', 'its', '\'s',
             'mine', 'yours', 'hers', 'theirs',
             'myself', 'yourself', 'himself', 'herself', 
             'themselves', 'ourselves', 'itself', 'oneself',
             'who', 'when', 'what', 'where', 'which', 'that',
-            'anyone', 'someone'
+            'anyone', 'someone', '\'s'
         ]
         remove_list2 = [
             'Sunday', 'Monday', 'Tuesday', 'Wednesday', 
             'Thursday', 'Friday', 'Saturday',
             'January', 'February', 'March', 'April', #'May', 
             'June', 'July', 'August',
-            'September', 'October', 'November', 'December'
+            'September', 'October', 'November', 'December',
+            'Jan.', 'Feb.', 'Mar.', 'Apr.', 'Jun.', 'Jul.', 'Aug.',
+            'Sep.', 'Oct.', 'Nov.', 'Dec.',
+            'day', 'month', 'year'
         ]
-        # to_remove = remove_list1 + remove_list2
 
         for chunk in self.sentence.noun_chunks:
             nchunk_text = None
@@ -257,10 +259,19 @@ class SentenceParser(BaseParser):
                     nchunk_text = remove_pattern2.sub('', chunk.text).strip()
             else:
                 nchunk_text = chunk.text.replace('\n', ' ').strip()
+
+                # Strip things like brackets
+                nchunk_text = nchunk_text.strip("()\{\}[]<>/?!#$%*\"")
             
+            # If all Uppercase, conver to title format
+            if re.match(r'^([A-Z \':]+)$', nchunk_text, re.M):
+                nchunk_text = nchunk_text.title()
+
             if (nchunk_text is not None) \
-                and (nchunk_text.lower not in remove_list1) \
-                and (nchunk_text not in remove_list2):
+                and not (nchunk_text.lower() in remove_list1) \
+                and not (nchunk_text in remove_list2):
+
+                # Run parser
                 nchunk_parser = NounChunkParser(nchunk_text, self.scrape_session)
                 self.metrics.noun_chunk_ids.append(nchunk_parser.noun_chunk_id)
                 nchunk_parser.metrics.num_appearance_cumulative += 1
