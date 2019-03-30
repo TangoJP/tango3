@@ -1,6 +1,7 @@
 
 import sqlalchemy
 import json
+import time
 import pandas as pd
 import datetime as dt
 from sqlalchemy import create_engine, inspect
@@ -148,7 +149,8 @@ class ScrapeSession(SQLAlchemySession):
     def __init__(self, 
                  path_database,
                  entry_manager,
-                 documents_table_name='documents'):
+                 documents_table_name='documents', 
+                 wait=2):
         """
         INPUTS:
         =======
@@ -178,6 +180,9 @@ class ScrapeSession(SQLAlchemySession):
         
         # Name for documents
         self.documents_table_name = documents_table_name
+
+        # Wait time between accessing server
+        self.wait = wait
 
     def _load_vocabulary_from_postgres(self, words_db="words"):
         sql = "SELECT lemmatized_word, word_id FROM " + words_db + ";"
@@ -232,6 +237,7 @@ class ScrapeSession(SQLAlchemySession):
                 entry.map2orm(i + self.next_id, self)#, self.path_mapper_vocab)
                 self.manager.mark_as_checked(id_)
                 counter += 1
+                time.sleep(self.wait)
         else:
             raise AttributeError("\
                 ScrapeSession._get_next_docment_id() returned None. \

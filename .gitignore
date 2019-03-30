@@ -4,6 +4,8 @@ levelup/test_run1/data/*
 
 .vscode/*
 
+*_cache.pickle
+
 # Byte-compiled / optimized / DLL files
 __pycache__/
 *.py[cod]
