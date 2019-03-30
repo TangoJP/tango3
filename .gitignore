@@ -1,5 +1,10 @@
-.vscode/*
+# Project-specific untrackings
 levelup/scripts/retired/*
+levelup/test_run1/data/*
+
+.vscode/*
+
+*_cache.pickle
 
 # Byte-compiled / optimized / DLL files
 __pycache__/
