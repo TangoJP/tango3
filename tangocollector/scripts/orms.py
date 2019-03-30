@@ -72,7 +72,7 @@ class SentenceMetrics(ORMBase):
     pos_structure = Column(String)              # Use of part-of-speech structures
     relative_pronouns = Column(ARRAY(String))   # Use of relative pronouns
     tense = Column(ARRAY(String))                      # Tense of the sentence
-    difficualty = Column(Float, default=0.)                 # Assigned measure of difficult        
+    difficulty = Column(Float, default=0.)                 # Assigned measure of difficult        
     date_added = Column(DateTime)
 
     def __repr__(self):
@@ -103,11 +103,13 @@ class DocumentMetrics(ORMBase):
     categories = Column(ARRAY(String))
     source = Column(String)
     document_url = Column(String)
+    doi = Column(String)
+
     num_characters = Column(Integer)    # w/o white spaces
     num_words = Column(Integer)
     num_sentences = Column(Integer)
     
-    difficualty = Column(Float)                 # Assigned measure of difficult    
+    difficulty = Column(Float)                 # Assigned measure of difficult    
 
     date_added = Column(DateTime)
     date_updated = Column(DateTime)
@@ -129,12 +131,14 @@ class DocumentMetrics(ORMBase):
         self.categories = []
         self.source = ""
         self.document_url = ""
+        self.doi = ""
+        
         self.num_characters = 0
         self.num_words = 0
         self.num_sentences = 0
 
         # Difficulty of the document to be assinged later
-        self.difficualty = 0.
+        self.difficulty = 0.
 
         # Date related info
         self.date_added = dt.datetime.now()

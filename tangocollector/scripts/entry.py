@@ -23,7 +23,10 @@ class AbstractSingleEntry(ABC):
         self.id_ = entry.id
         self.url = entry.link
         self.title = entry.title
-        self.date_published = entry.published
+        try:
+            self.date_published = entry.published
+        except:
+            self.date_published = None
         self.text = ""
 
     @abstractmethod
